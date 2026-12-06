@@ -198,12 +198,12 @@ def cmd_almanac(args) -> int:
     almanac.BRAND = os.environ.get("ALMANAC_BRAND") or almanac.BRAND      # unset GitHub vars arrive as ""
     almanac.HANDLE = os.environ.get("ALMANAC_HANDLE") or almanac.HANDLE
     if not args.dry_run:
-        uid, tok = os.environ.get("ALMANAC_IG_USER_ID", ""), os.environ.get("ALMANAC_IG_ACCESS_TOKEN", "")
+        uid, tok = os.environ.get("ALMANAC_IG_USER_ID") or almanac.IG_USER_ID, os.environ.get("ALMANAC_IG_ACCESS_TOKEN", "")
         if not (uid and tok):
             log.info("ALMANAC_IG_USER_ID / ALMANAC_IG_ACCESS_TOKEN not set; almanac is off")
             return 0
         publish.use_account(uid, tok, os.environ.get("ALMANAC_IG_GRAPH_HOST") or "https://graph.facebook.com")
-        resolved = publish.resolve_ig_user(uid, os.environ.get("ALMANAC_BUSINESS_ID"), almanac.HANDLE)
+        resolved = publish.resolve_ig_user(uid, (os.environ.get("ALMANAC_BUSINESS_ID") or almanac.BUSINESS_ID), almanac.HANDLE)
         if resolved != uid:
             log.info("using Instagram user id %s (set ALMANAC_IG_USER_ID to this to skip the lookup)", resolved)
         publish.use_account(resolved, tok, os.environ.get("ALMANAC_IG_GRAPH_HOST", "https://graph.facebook.com"))
@@ -222,13 +222,13 @@ def cmd_almanac(args) -> int:
 def cmd_almanac_check(args) -> int:
     """Confirm the Almanac's token works and print the account it will post to (no posting)."""
     from . import almanac
-    uid, tok = os.environ.get("ALMANAC_IG_USER_ID", ""), os.environ.get("ALMANAC_IG_ACCESS_TOKEN", "")
+    uid, tok = os.environ.get("ALMANAC_IG_USER_ID") or almanac.IG_USER_ID, os.environ.get("ALMANAC_IG_ACCESS_TOKEN", "")
     if not (uid and tok):
         print("ALMANAC_IG_USER_ID / ALMANAC_IG_ACCESS_TOKEN not set")
         return 1
     host = os.environ.get("ALMANAC_IG_GRAPH_HOST", "https://graph.facebook.com")
     publish.use_account(uid, tok, host)
-    rid = publish.resolve_ig_user(uid, os.environ.get("ALMANAC_BUSINESS_ID"),
+    rid = publish.resolve_ig_user(uid, (os.environ.get("ALMANAC_BUSINESS_ID") or almanac.BUSINESS_ID),
                                   os.environ.get("ALMANAC_HANDLE") or almanac.HANDLE)
     publish.use_account(rid, tok, host)
     print("posting as:", publish.whoami())
