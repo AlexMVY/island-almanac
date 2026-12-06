@@ -161,12 +161,19 @@ def resolve_ig_user(candidate: str, business_id: str | None, username: str | Non
     except PublishError as e:
         log.info("id %s not usable directly (%s); looking it up", candidate, e)
     if business_id:
-        for edge in ("owned_instagram_accounts", "instagram_accounts"):
+        # instagram_business_accounts returns the IG user IDs the publishing API uses (1784...)
+        for edge in ("instagram_business_accounts", "owned_instagram_accounts", "client_instagram_accounts",
+                     "instagram_accounts"):
             try:
                 for acct in _api("GET", f"{business_id}/{edge}", fields="id,username").get("data", []):
                     if not username or acct.get("username", "").lower() == username.lower().lstrip("@"):
-                        return acct["id"]
-            except PublishError:
+                        try:   # make sure the publishing API accepts this ID
+                            if _api("GET", acct["id"], fields="id,username").get("username"):
+                                return acct["id"]
+                        except PublishError:
+                            continue
+            except PublishError as e:
+                log.info("lookup via %s failed: %s", edge, e)
                 continue
     raise PublishError("couldn't find the Instagram account ID; check ALMANAC_IG_USER_ID / ALMANAC_BUSINESS_ID")
 
