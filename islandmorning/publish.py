@@ -149,6 +149,45 @@ def publish_image(image_url: str, caption: str | None = None, story: bool = Fals
     return media_id
 
 
+def publish_reel(video: Path, caption: str | None = None, location_id: str | None = None,
+                 thumb_offset_ms: int = 300) -> str:
+    """Upload an MP4 straight to Meta (resumable upload, no hosting needed) and publish it as a Reel."""
+    params = {"media_type": "REELS", "upload_type": "resumable", "share_to_feed": "true",
+              "thumb_offset": str(thumb_offset_ms)}
+    if caption:
+        params["caption"] = caption[:2200]
+    if location_id:
+        params["location_id"] = location_id
+    try:
+        created = _api("POST", f"{_uid()}/media", **params)
+    except PublishError:
+        if "location_id" not in params:
+            raise
+        params.pop("location_id")
+        created = _api("POST", f"{_uid()}/media", **params)
+    cid = created["id"]
+    upload_uri = created.get("uri") or f"https://rupload.facebook.com/ig-api-upload/{C.IG_API_VERSION}/{cid}"
+    data = video.read_bytes()
+    token = ACCOUNT["token"] or C.IG_ACCESS_TOKEN
+    r = requests.post(upload_uri, data=data, timeout=300,
+                      headers={"Authorization": f"OAuth {token}", "offset": "0", "file_size": str(len(data))})
+    if r.status_code >= 400:
+        raise PublishError(f"video upload failed: {r.status_code} {r.text[:300]}")
+    for _ in range(60):                      # video processing: allow up to ~5 minutes
+        status = _api("GET", cid, fields="status_code,status").get("status_code")
+        if status == "FINISHED":
+            break
+        if status in ("ERROR", "EXPIRED"):
+            detail = _api("GET", cid, fields="status").get("status")
+            raise PublishError(f"reel container {cid} {status}: {detail}")
+        time.sleep(5)
+    else:
+        raise PublishError(f"reel container {cid} never finished processing")
+    media_id = _api("POST", f"{_uid()}/media_publish", creation_id=cid)["id"]
+    log.info("published reel %s", media_id)
+    return media_id
+
+
 def resolve_ig_user(candidate: str, business_id: str | None, username: str | None) -> str:
     """Return the Instagram user ID the publishing API accepts.
 

@@ -210,8 +210,25 @@ def cmd_almanac(args) -> int:
     e = almanac.build(now.date())
     path = render.render_almanac(e, C.OUT_DIR / f"almanac-{now:%Y%m%d}.jpg", brand=almanac.BRAND, handle=almanac.HANDLE)
     town = e["town"] if e["town"] in tagging.LOCATION_ENV else None
-    _ship(path, f"{now:%Y/%m/%d}/almanac-{now:%H%M%S}.jpg", almanac.caption(e), False, args,
-          location_id=tagging.location_id(town), alt_text=almanac.alt_text(e))
+    cap, loc = almanac.caption(e), tagging.location_id(town)
+    fmt = (os.environ.get("ALMANAC_FORMAT") or "reel").lower()
+    posted = False
+    if fmt == "reel":
+        from . import reel
+        try:
+            mp4 = reel.render(path, now.date(), C.OUT_DIR / f"almanac-{now:%Y%m%d}.mp4")
+            if args.dry_run:
+                log.info("[dry-run] would publish reel %s", mp4)
+                mp4.with_suffix(".txt").write_text(cap)
+            else:
+                publish.publish_reel(mp4, caption=cap, location_id=loc)
+            posted = True
+            print(mp4)
+        except Exception as ex:  # noqa: BLE001  - never miss a day: fall back to the photo post
+            log.error("reel failed (%s); posting the card as a photo instead", ex)
+    if not posted:
+        _ship(path, f"{now:%Y/%m/%d}/almanac-{now:%H%M%S}.jpg", cap, False, args,
+              location_id=loc, alt_text=almanac.alt_text(e))
     if not args.dry_run:
         st["posted"]["almanac"] = now.date().isoformat()
         state.save(st)
