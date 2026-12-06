@@ -159,9 +159,41 @@ def write_wav(samples: np.ndarray, path: Path) -> Path:
     return path
 
 
+def excerpt(src: Path, day: dt.date, seconds: float, out: Path) -> Path:
+    """Cut a lively `seconds`-long section from a song: skip quiet intros, vary the spot by date."""
+    import subprocess
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(src), "-f", "s16le", "-ac", "2", "-ar", str(SR), "-"],
+                         check=True, capture_output=True).stdout
+    x = np.frombuffer(raw, dtype="<i2").reshape(-1, 2).astype(np.float32) / 32768
+    need = int(seconds * SR)
+    if len(x) <= need:
+        clip = x
+    else:
+        hop = SR // 2
+        energy = np.sqrt((x.mean(axis=1) ** 2)[: len(x) // hop * hop].reshape(-1, hop).mean(axis=1))
+        span = int(seconds * 2)
+        windows = np.convolve(energy, np.ones(span) / span, mode="valid")    # avg loudness per start
+        starts = np.nonzero(windows >= 0.85 * windows.max())[0]                # the strong sections
+        starts = starts[starts * hop + need <= len(x)]
+        pick = starts[day.toordinal() % len(starts)] if len(starts) else int(np.argmax(windows))
+        clip = x[pick * hop: pick * hop + need]
+    t = np.arange(len(clip)) / SR
+    fade = (np.minimum(1, t / 0.4) * np.minimum(1, (t[-1] - t) / 1.5).clip(0, 1))[:, None]
+    clip = clip * fade
+    clip = 0.8 * clip / (np.abs(clip).max() + 1e-9)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(out), "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes((np.clip(clip, -1, 1) * 32767).astype("<i2").tobytes())
+    return out
+
+
 def track_for(day: dt.date, out_dir: Path, seconds: float = 12.0) -> Path:
-    """Your own file from music/ if any, otherwise a generated tune for this date."""
+    """A section of one of your songs in music/ (rotated by date), else a generated tune."""
     own = sorted(p for p in MUSIC_DIR.glob("*") if p.suffix.lower() in (".mp3", ".wav", ".m4a", ".aac"))
     if own:
-        return own[day.toordinal() % len(own)]
+        src = own[day.toordinal() % len(own)]
+        return excerpt(src, day, seconds, out_dir / f"music-{day:%m%d}.wav")
     return write_wav(compose(day.toordinal(), seconds), out_dir / f"music-{day:%m%d}.wav")
