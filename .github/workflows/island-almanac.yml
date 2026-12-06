@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 10
     env:
       IM_USER_AGENT: ${{ secrets.IM_USER_AGENT }}
-      ALMANAC_IG_USER_ID: ${{ secrets.ALMANAC_IG_USER_ID }}
+      ALMANAC_IG_USER_ID: ${{ vars.ALMANAC_IG_USER_ID || secrets.ALMANAC_IG_USER_ID }}
       ALMANAC_IG_ACCESS_TOKEN: ${{ secrets.ALMANAC_IG_ACCESS_TOKEN }}
       ALMANAC_IG_GRAPH_HOST: https://graph.facebook.com
       ALMANAC_BUSINESS_ID: ${{ vars.ALMANAC_BUSINESS_ID }}
