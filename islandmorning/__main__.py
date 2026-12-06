@@ -228,6 +228,14 @@ def cmd_almanac_check(args) -> int:
         return 1
     host = os.environ.get("ALMANAC_IG_GRAPH_HOST", "https://graph.facebook.com")
     publish.use_account(uid, tok, host)
+    try:   # what the token can do (no secret printed)
+        info = publish._api("GET", "debug_token", input_token=tok).get("data", {})
+        print("token app:", info.get("application"), "| valid:", info.get("is_valid"),
+              "| expires:", info.get("expires_at") or "never", "| scopes:", ", ".join(info.get("scopes", [])))
+        for g in info.get("granular_scopes", []):
+            print("   ", g.get("scope"), "->", g.get("target_ids", "all"))
+    except Exception as e:  # noqa: BLE001
+        print("token debug unavailable:", e)
     rid = publish.resolve_ig_user(uid, (os.environ.get("ALMANAC_BUSINESS_ID") or almanac.BUSINESS_ID),
                                   os.environ.get("ALMANAC_HANDLE") or almanac.HANDLE)
     publish.use_account(rid, tok, host)
