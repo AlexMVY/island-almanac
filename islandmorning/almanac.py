@@ -27,7 +27,7 @@ CACHE = C.ROOT / "acis_edgartown.json"
 BRAND = "Island Almanac"
 # Not secret: which Instagram account and Meta business portfolio to post through.
 # (Repository variables ALMANAC_IG_USER_ID / ALMANAC_BUSINESS_ID override these.)
-IG_USER_ID = "1591577657364037"
+IG_USER_ID = "17841466156944787"
 BUSINESS_ID = "1025671863927282"
 HANDLE = "@island_almanac"
 HASHTAGS = ["#marthasvineyard", "#islandalmanac", "#mvhistory", "#onthisday"]
