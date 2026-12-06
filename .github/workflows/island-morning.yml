@@ -1,0 +1,71 @@
+# Alternative to cron: runs on GitHub's servers. GitHub's schedules are UTC and can
+# start 5–30 min late, so each job runs twice and the script's --window keeps one post per day.
+name: island-morning
+on:
+  # Schedules are off until Island Morning's keys are added. To turn them on, uncomment the five lines below
+  # (remove "#disabled-" and the "#" before each cron).
+  workflow_dispatch:
+    inputs:
+      command:
+        description: "daily | alerts | weekend | traffic | check"
+        default: check
+  #disabled-schedule:
+  #  - cron: "30 10,11 * * *"   # daily post: 6:30 ET in EDT (10:30Z) or EST (11:30Z)
+  #  - cron: "*/15 * * * *"     # alert check
+  #  - cron: "0 16,17 * * 5"    # Friday weekend outlook around noon ET
+  #  - cron: "35 10,11 * * *"   # harbor traffic Story: 6:35 ET
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    # traffic runs in its own lane (it listens for 5 min) and keeps its own cache file
+    concurrency: island-morning-${{ github.event.schedule == '35 10,11 * * *' && 'traffic' || 'main' }}
+    timeout-minutes: 12
+    env:
+      STATE_FILE: ${{ github.event.schedule == '35 10,11 * * *' && 'ais_registry.json' || 'state.json' }}
+      IM_USER_AGENT: ${{ secrets.IM_USER_AGENT }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      IM_HOST_MODE: s3
+      IM_PUBLIC_BASE_URL: ${{ secrets.IM_PUBLIC_BASE_URL }}
+      IM_S3_BUCKET: ${{ secrets.IM_S3_BUCKET }}
+      IM_S3_ENDPOINT_URL: ${{ secrets.IM_S3_ENDPOINT_URL }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AISSTREAM_API_KEY: ${{ secrets.AISSTREAM_API_KEY }}
+      ALMANAC_IG_USER_ID: ${{ secrets.ALMANAC_IG_USER_ID }}
+      ALMANAC_IG_ACCESS_TOKEN: ${{ secrets.ALMANAC_IG_ACCESS_TOKEN }}
+      ALMANAC_BRAND: ${{ vars.ALMANAC_BRAND }}
+      ALMANAC_HANDLE: ${{ vars.ALMANAC_HANDLE }}
+      IG_LOCATION_MV: ${{ vars.IG_LOCATION_MV }}
+      IG_LOCATION_VINEYARD_HAVEN: ${{ vars.IG_LOCATION_VINEYARD_HAVEN }}
+      IG_LOCATION_OAK_BLUFFS: ${{ vars.IG_LOCATION_OAK_BLUFFS }}
+      IG_LOCATION_EDGARTOWN: ${{ vars.IG_LOCATION_EDGARTOWN }}
+      IG_LOCATION_WEST_TISBURY: ${{ vars.IG_LOCATION_WEST_TISBURY }}
+      IG_LOCATION_CHILMARK: ${{ vars.IG_LOCATION_CHILMARK }}
+      IG_LOCATION_AQUINNAH: ${{ vars.IG_LOCATION_AQUINNAH }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - name: Restore state (what's already been posted)
+        uses: actions/cache/restore@v4
+        with: { path: "${{ env.STATE_FILE }}", key: "${{ env.STATE_FILE }}-${{ github.run_id }}", restore-keys: "${{ env.STATE_FILE }}-" }
+      - name: Run
+        run: |
+          case "${{ github.event.schedule }}" in
+            "30 10,11 * * *") python -m islandmorning daily   --window 06:25-09:30 ;;
+            "*/15 * * * *")   python -m islandmorning alerts ;;
+            "0 16,17 * * 5")  python -m islandmorning weekend --window 11:55-15:00 ;;
+            "35 10,11 * * *") python -m islandmorning traffic --window 06:30-09:30 ;;
+            *)                python -m islandmorning "${{ inputs.command }}" ;;
+          esac
+      - name: Save state
+        if: always()
+        uses: actions/cache/save@v4
+        with: { path: "${{ env.STATE_FILE }}", key: "${{ env.STATE_FILE }}-${{ github.run_id }}" }
+      - name: Keep rendered images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "images-${{ github.run_id }}", path: out/, retention-days: 7, if-no-files-found: ignore }

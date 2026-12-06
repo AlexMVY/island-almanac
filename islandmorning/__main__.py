@@ -1,0 +1,316 @@
+"""Island Morning command line.
+
+    python -m islandmorning daily     [--dry-run] [--sample] [--force]
+    python -m islandmorning alerts    [--dry-run] [--sample]
+    python -m islandmorning weekend   [--dry-run] [--sample] [--force]
+    python -m islandmorning traffic   [--dry-run] [--sample]   # harbor traffic Story (AIS)
+    python -m islandmorning almanac   [--dry-run] [--sample]   # Island Almanac "on this day" post
+    python -m islandmorning check     # verify station/zone ids + Instagram credentials
+    python -m islandmorning avatar    # render the profile picture
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import logging
+import os
+import sys
+from pathlib import Path
+
+
+def _load_env() -> None:
+    """Minimal .env loader (KEY=VALUE lines) so there's no extra dependency."""
+    for p in (Path.cwd() / ".env", Path(__file__).resolve().parent.parent / ".env"):
+        if p.exists():
+            for line in p.read_text().splitlines():
+                line = line.strip()
+                if line and not line.startswith("#") and "=" in line:
+                    k, v = line.split("=", 1)
+                    os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+            break
+
+
+_load_env()
+
+from zoneinfo import ZoneInfo  # noqa: E402
+
+from . import build, fetch, publish, render, state, tagging  # noqa: E402
+from . import config as C  # noqa: E402
+
+log = logging.getLogger("islandmorning")
+TZ = ZoneInfo(C.TZ)
+ALERT_GRACE = dt.timedelta(hours=3)   # don't re-post if an alert flickers out of the feed briefly
+
+
+def _now(args) -> dt.datetime:
+    if args.sample:
+        return dt.datetime(2026, 12, 5, 6, 30, tzinfo=TZ)
+    return dt.datetime.now(TZ).replace(microsecond=0)
+
+
+def _in_window(now: dt.datetime, args) -> bool:
+    """For UTC-only schedulers: only act between HH:MM-HH:MM local time."""
+    if not args.window:
+        return True
+    lo, hi = (dt.time.fromisoformat(x) for x in args.window.split("-"))
+    ok = lo <= now.time() <= hi
+    if not ok:
+        log.info("%s is outside window %s; skipping", now.strftime("%H:%M"), args.window)
+    return ok
+
+
+def _ship(path: Path, key: str, caption: str | None, story: bool, args,
+          location_id: str | None = None, alt_text: str | None = None) -> str | None:
+    if args.dry_run:
+        log.info("[dry-run] would publish %s %s (location_id=%s)", "story" if story else "post", path, location_id)
+        if caption:
+            path.with_suffix(".txt").write_text(caption + (f"\n\n[alt text] {alt_text}" if alt_text else ""))
+        return None
+    url = publish.host_image(path, key)
+    return publish.publish_image(url, caption=caption, story=story, location_id=location_id, alt_text=alt_text)
+
+
+def cmd_daily(args) -> int:
+    now = _now(args)
+    st = state.load()
+    if not _in_window(now, args):
+        return 0
+    if st["posted"].get("daily") == now.date().isoformat() and not args.force:
+        log.info("daily already posted for %s", now.date())
+        return 0
+    d = build.daily(now)
+    path = render.render_daily(d, C.OUT_DIR / f"daily-{now:%Y%m%d}.jpg")
+    cap = build.daily_caption(d)
+    town, _ = tagging.town_of_day(now.date())
+    mid = _ship(path, f"{now:%Y/%m/%d}/daily-{now:%H%M%S}.jpg", cap, False, args,
+                location_id=tagging.location_id(town), alt_text=tagging.daily_alt_text(d))
+    if args.also_story:
+        _ship(path, f"{now:%Y/%m/%d}/daily-story-{now:%H%M%S}.jpg", None, True, args)
+    if not args.dry_run:
+        st["posted"]["daily"] = now.date().isoformat()
+        st["posted"]["daily_media_id"] = mid
+        state.save(st)
+    print(path)
+    return 0
+
+
+def cmd_alerts(args) -> int:
+    now = _now(args)
+    st = state.load()
+    seen = {k: dt.datetime.fromisoformat(v) for k, v in st.get("alert_events", {}).items()}
+    active = fetch.alerts()
+    by_event = {}
+    for a in active:  # one story per event type; keep the latest-ending instance
+        cur = by_event.get(a["event"])
+        if not cur or (a["ends"] and cur["ends"] and a["ends"] > cur["ends"]):
+            by_event[a["event"]] = a
+    new = [a for e, a in by_event.items() if e not in seen or now - seen[e] > ALERT_GRACE]
+    log.info("active alert events: %s; new: %s", list(by_event), [a["event"] for a in new])
+
+    outlook = None
+    if new:
+        from . import outlook as ol
+        marine = build._try(fetch.marine_forecast) or []
+        mp = ol.pick_period(marine, ("TODAY", "THIS", "REST", "TONIGHT")) or (marine[0] if marine else None)
+        outlook = ol.assess(mp["text"] if mp else "", list(by_event))
+
+    posted = []
+    for a in new[: C.MAX_ALERT_STORIES_PER_RUN]:
+        slug = "".join(ch for ch in a["event"].lower().replace(" ", "-") if ch.isalnum() or ch == "-")
+        path = render.render_alert_story(a, outlook, now, C.OUT_DIR / f"alert-{now:%Y%m%d-%H%M}-{slug}.jpg")
+        try:
+            _ship(path, f"{now:%Y/%m/%d}/alert-{now:%H%M%S}-{slug}.jpg", None, True, args)
+            posted.append(a["event"])
+        except publish.PublishError as e:
+            log.error("story for %s failed: %s", a["event"], e)
+        print(path)
+
+    if not args.dry_run:
+        for e in by_event:            # refresh last-seen for everything still active
+            if e in seen or e in posted:
+                seen[e] = now
+        seen = {e: t for e, t in seen.items() if now - t <= ALERT_GRACE or e in by_event}
+        st["alert_events"] = {e: t.isoformat() for e, t in seen.items()}
+        state.save(st)
+    return 0
+
+
+def cmd_weekend(args) -> int:
+    now = _now(args)
+    st = state.load()
+    if not _in_window(now, args):
+        return 0
+    if st["posted"].get("weekend") == now.date().isoformat() and not args.force:
+        log.info("weekend already posted today")
+        return 0
+    w = build.weekend(now)
+    path = render.render_weekend(w, C.OUT_DIR / f"weekend-{now:%Y%m%d}.jpg")
+    _ship(path, f"{now:%Y/%m/%d}/weekend-{now:%H%M%S}.jpg", build.weekend_caption(w), False, args,
+          location_id=tagging.location_id(), alt_text=tagging.weekend_alt_text(w))
+    if not args.dry_run:
+        st["posted"]["weekend"] = now.date().isoformat()
+        state.save(st)
+    print(path)
+    return 0
+
+
+def cmd_traffic(args) -> int:
+    """Harbor traffic Story: live passenger-vessel positions from AIS."""
+    from . import ais
+    now = _now(args)
+    if not _in_window(now, args):
+        return 0
+    if not ais.SAMPLE and not os.environ.get("AISSTREAM_API_KEY", "").strip():
+        log.info("no AISSTREAM_API_KEY; harbor traffic is off")
+        return 0
+    reg_file = C.ROOT / "ais_registry.json"     # separate from state.json so runs can't clobber each other
+    try:
+        known = json.loads(reg_file.read_text())
+    except (FileNotFoundError, ValueError):
+        known = {}
+    try:
+        vessels, registry = ais.collect(known, seconds=args.listen or ais.LISTEN_SECONDS)
+    except ais.AISError as e:
+        log.error("AIS: %s", e)
+        return 2
+    if not args.dry_run:
+        reg_file.write_text(json.dumps(registry))   # remembers ship types between runs
+    if not vessels and not args.post_empty:
+        log.info("no passenger vessels reporting; not posting")
+        return 0
+    path = render.render_traffic(vessels, now, C.OUT_DIR / f"traffic-{now:%Y%m%d-%H%M}.jpg")
+    _ship(path, f"{now:%Y/%m/%d}/traffic-{now:%H%M%S}.jpg", None, True, args)
+    print(path)
+    return 0
+
+
+def cmd_almanac(args) -> int:
+    """Island Almanac: daily 'on this day' card, posted to its own Instagram account."""
+    from . import almanac
+    now = _now(args)
+    if not _in_window(now, args):
+        return 0
+    st = state.load()
+    if st["posted"].get("almanac") == now.date().isoformat() and not args.force:
+        log.info("almanac already posted today")
+        return 0
+    almanac.BRAND = os.environ.get("ALMANAC_BRAND") or almanac.BRAND      # unset GitHub vars arrive as ""
+    almanac.HANDLE = os.environ.get("ALMANAC_HANDLE") or almanac.HANDLE
+    if not args.dry_run:
+        uid, tok = os.environ.get("ALMANAC_IG_USER_ID", ""), os.environ.get("ALMANAC_IG_ACCESS_TOKEN", "")
+        if not (uid and tok):
+            log.info("ALMANAC_IG_USER_ID / ALMANAC_IG_ACCESS_TOKEN not set; almanac is off")
+            return 0
+        publish.use_account(uid, tok, os.environ.get("ALMANAC_IG_GRAPH_HOST") or "https://graph.facebook.com")
+        resolved = publish.resolve_ig_user(uid, os.environ.get("ALMANAC_BUSINESS_ID"), almanac.HANDLE)
+        if resolved != uid:
+            log.info("using Instagram user id %s (set ALMANAC_IG_USER_ID to this to skip the lookup)", resolved)
+        publish.use_account(resolved, tok, os.environ.get("ALMANAC_IG_GRAPH_HOST", "https://graph.facebook.com"))
+    e = almanac.build(now.date())
+    path = render.render_almanac(e, C.OUT_DIR / f"almanac-{now:%Y%m%d}.jpg", brand=almanac.BRAND, handle=almanac.HANDLE)
+    town = e["town"] if e["town"] in tagging.LOCATION_ENV else None
+    _ship(path, f"{now:%Y/%m/%d}/almanac-{now:%H%M%S}.jpg", almanac.caption(e), False, args,
+          location_id=tagging.location_id(town), alt_text=almanac.alt_text(e))
+    if not args.dry_run:
+        st["posted"]["almanac"] = now.date().isoformat()
+        state.save(st)
+    print(path)
+    return 0
+
+
+def cmd_almanac_check(args) -> int:
+    """Confirm the Almanac's token works and print the account it will post to (no posting)."""
+    from . import almanac
+    uid, tok = os.environ.get("ALMANAC_IG_USER_ID", ""), os.environ.get("ALMANAC_IG_ACCESS_TOKEN", "")
+    if not (uid and tok):
+        print("ALMANAC_IG_USER_ID / ALMANAC_IG_ACCESS_TOKEN not set")
+        return 1
+    host = os.environ.get("ALMANAC_IG_GRAPH_HOST", "https://graph.facebook.com")
+    publish.use_account(uid, tok, host)
+    rid = publish.resolve_ig_user(uid, os.environ.get("ALMANAC_BUSINESS_ID"),
+                                  os.environ.get("ALMANAC_HANDLE") or almanac.HANDLE)
+    publish.use_account(rid, tok, host)
+    print("posting as:", publish.whoami())
+    print("publishing quota:", publish.publishing_quota())
+    return 0
+
+
+def cmd_refresh_token(args) -> int:
+    """Refresh the Almanac's Instagram Login token; prints only the new token (for the workflow)."""
+    tok = os.environ.get("ALMANAC_IG_ACCESS_TOKEN", "")
+    if not tok:
+        log.info("ALMANAC_IG_ACCESS_TOKEN not set")
+        return 0
+    new, secs = publish.refresh_instagram_token(tok)
+    log.info("token refreshed; valid for %d days", secs // 86400)
+    print(new)
+    return 0
+
+
+def cmd_check(args) -> int:
+    ok = True
+    print(f"User-Agent: {C.USER_AGENT}")
+    for z in [C.OUTLOOK_ZONE] + [z for z in C.ALERT_ZONES if z != C.OUTLOOK_ZONE]:
+        print(f"zone {z}: {fetch.describe_zone(z)}")
+    for name, sid in C.TIDE_STATIONS.items():
+        try:
+            n = len(fetch.tides(sid, dt.date.today()))
+            print(f"tides {name} {sid}: OK ({n} events today)")
+        except Exception as e:  # noqa: BLE001
+            ok = False
+            print(f"tides {name} {sid}: FAILED {e}")
+    for label, fn in (("observation " + C.OBS_STATION, fetch.observation), ("buoy " + C.BUOY_ID, fetch.buoy),
+                      ("marine forecast", fetch.marine_forecast), ("land forecast", fetch.forecast)):
+        try:
+            r = fn()
+            print(f"{label}: OK {r if isinstance(r, dict) else str(r[0])[:120]}")
+        except Exception as e:  # noqa: BLE001
+            ok = False
+            print(f"{label}: FAILED {e}")
+    if C.IG_USER_ID and C.IG_ACCESS_TOKEN:
+        try:
+            print("instagram:", publish.whoami())
+            print("publishing quota:", publish.publishing_quota())
+        except Exception as e:  # noqa: BLE001
+            ok = False
+            print("instagram: FAILED", e)
+    else:
+        print("instagram: IG_USER_ID / IG_ACCESS_TOKEN not set (dry runs only)")
+    return 0 if ok else 1
+
+
+def cmd_avatar(args) -> int:
+    print(render.render_avatar(C.OUT_DIR / "avatar.jpg"))
+    print(render.render_almanac_avatar(C.OUT_DIR / "almanac-avatar.jpg"))
+    return 0
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="islandmorning")
+    ap.add_argument("command", choices=["daily", "alerts", "weekend", "traffic", "almanac", "almanac-check", "refresh-token", "check", "avatar"])
+    ap.add_argument("--dry-run", action="store_true", help="render only; don't upload or publish")
+    ap.add_argument("--sample", action="store_true", help="use bundled fixtures (no network)")
+    ap.add_argument("--force", action="store_true", help="post even if already posted today")
+    ap.add_argument("--also-story", action="store_true", help="daily: also share the card as a Story")
+    ap.add_argument("--window", help="only post between HH:MM-HH:MM local time, e.g. 06:25-09:00 (for UTC schedulers)")
+    ap.add_argument("--listen", type=int, help="traffic: seconds to listen to AIS (default 300)")
+    ap.add_argument("--post-empty", action="store_true", help="traffic: post even if no vessels are reporting")
+    ap.add_argument("-v", "--verbose", action="store_true")
+    args = ap.parse_args(argv)
+    logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
+                        format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    if args.sample:
+        from . import ais, almanac
+        fetch.SAMPLE = ais.SAMPLE = almanac.SAMPLE = True
+        args.dry_run = True
+    try:
+        return {"daily": cmd_daily, "alerts": cmd_alerts, "weekend": cmd_weekend,
+                "traffic": cmd_traffic, "almanac": cmd_almanac, "almanac-check": cmd_almanac_check, "refresh-token": cmd_refresh_token, "check": cmd_check, "avatar": cmd_avatar}[args.command](args)
+    except (fetch.FetchError, publish.PublishError) as e:
+        log.error("%s", e)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

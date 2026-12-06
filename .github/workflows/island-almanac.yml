@@ -1,0 +1,46 @@
+# Island Almanac: daily "on this day" post at 8:00 ET (system-user token: never expires).
+# GitHub schedules are UTC and can start late, so the post runs twice and --window keeps one per day.
+name: island-almanac
+on:
+  schedule:
+    - cron: "0 12,13 * * *"    # 8:00 ET (EDT=12:00Z, EST=13:00Z)
+  workflow_dispatch:
+    inputs:
+      command:
+        description: "almanac-check (test the connection, no post) | almanac (post today's card)"
+        default: almanac-check
+concurrency: island-almanac
+permissions:
+  contents: write   # lets the job commit card images to the "images" branch
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      IM_USER_AGENT: ${{ secrets.IM_USER_AGENT }}
+      ALMANAC_IG_USER_ID: ${{ secrets.ALMANAC_IG_USER_ID }}
+      ALMANAC_IG_ACCESS_TOKEN: ${{ secrets.ALMANAC_IG_ACCESS_TOKEN }}
+      ALMANAC_IG_GRAPH_HOST: https://graph.facebook.com
+      ALMANAC_BUSINESS_ID: ${{ vars.ALMANAC_BUSINESS_ID }}
+      ALMANAC_BRAND: ${{ vars.ALMANAC_BRAND }}
+      ALMANAC_HANDLE: ${{ vars.ALMANAC_HANDLE }}
+      IM_HOST_MODE: github                       # images go to this repo's "images" branch (repo must be public)
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - name: Restore state
+        uses: actions/cache/restore@v4
+        with: { path: state.json, key: "almanac-state-${{ github.run_id }}", restore-keys: "almanac-state-" }
+      - name: Post today's card
+        if: github.event_name == 'schedule'
+        run: python -m islandmorning almanac --window 07:55-11:00
+      - name: Manual run
+        if: github.event_name == 'workflow_dispatch'
+        run: python -m islandmorning ${{ inputs.command }} $([ "${{ inputs.command }}" = almanac ] && echo --force)
+      - name: Save state
+        if: always()
+        uses: actions/cache/save@v4
+        with: { path: state.json, key: "almanac-state-${{ github.run_id }}" }

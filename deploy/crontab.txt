@@ -1,0 +1,9 @@
+# Island Morning: for an always-on machine (Raspberry Pi, small VPS).
+# Set the machine's clock to island time first:  sudo timedatectl set-timezone America/New_York
+# Then: crontab -e  and paste the lines below (adjust the path).
+IM=/opt/island-morning
+30 6 * * *    cd $IM && .venv/bin/python -m islandmorning daily   >> logs/daily.log 2>&1
+*/15 * * * *  cd $IM && .venv/bin/python -m islandmorning alerts  >> logs/alerts.log 2>&1
+0 12 * * 5    cd $IM && .venv/bin/python -m islandmorning weekend >> logs/weekend.log 2>&1
+0 8 * * *     cd $IM && .venv/bin/python -m islandmorning almanac >> logs/almanac.log 2>&1
+35 6 * * *    cd $IM && .venv/bin/python -m islandmorning traffic >> logs/traffic.log 2>&1

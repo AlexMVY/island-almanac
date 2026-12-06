@@ -1,0 +1,179 @@
+"""Image hosting + Instagram Graph API publishing."""
+from __future__ import annotations
+
+import logging
+import shutil
+import time
+from pathlib import Path
+
+import requests
+
+from . import config as C
+
+log = logging.getLogger(__name__)
+
+
+class PublishError(RuntimeError):
+    pass
+
+
+# ---------------------------------------------------------------- hosting
+def host_image(path: Path, key: str) -> str:
+    """Put the JPEG somewhere public and return its URL. Instagram fetches it from there."""
+    if not C.PUBLIC_BASE_URL and C.HOST_MODE != "github":
+        raise PublishError("IM_PUBLIC_BASE_URL is not set")
+    if C.HOST_MODE == "s3":
+        import boto3  # only needed for s3 mode
+        s3 = boto3.client("s3", endpoint_url=C.S3_ENDPOINT_URL)
+        full_key = f"{C.S3_PREFIX}/{key}".lstrip("/")
+        s3.upload_file(str(path), C.S3_BUCKET, full_key,
+                       ExtraArgs={"ContentType": "image/jpeg", "CacheControl": "public, max-age=86400"})
+        url = f"{C.PUBLIC_BASE_URL}/{full_key}"
+    elif C.HOST_MODE == "github":
+        url = _github_upload(path, key)
+    elif C.HOST_MODE == "local":
+        dest = Path(C.LOCAL_WEBROOT) / key
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, dest)
+        url = f"{C.PUBLIC_BASE_URL}/{key}"
+    else:
+        raise PublishError(f"unknown IM_HOST_MODE {C.HOST_MODE}")
+    # Instagram's fetch fails opaquely if the URL isn't public; check first.
+    for _ in range(5):
+        r = requests.head(url, timeout=15, allow_redirects=True)
+        if r.status_code == 200 and "image" in r.headers.get("Content-Type", ""):
+            return url
+        time.sleep(3)
+    raise PublishError(f"hosted image not publicly reachable: {url} ({r.status_code})")
+
+
+def _github_upload(path: Path, key: str) -> str:
+    """Commit the image to an 'images' branch of this (public) repo; return its raw URL.
+
+    Uses the GITHUB_TOKEN that GitHub Actions provides, so no extra account or key."""
+    import base64
+    import os
+    repo, token = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_TOKEN")
+    if not (repo and token):
+        raise PublishError("github hosting needs GITHUB_REPOSITORY and GITHUB_TOKEN (set by GitHub Actions)")
+    api = f"https://api.github.com/repos/{repo}"
+    h = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
+    branch = os.environ.get("IM_GITHUB_IMAGE_BRANCH", "images")
+    if requests.get(f"{api}/branches/{branch}", headers=h, timeout=30).status_code == 404:
+        default = requests.get(api, headers=h, timeout=30).json()["default_branch"]
+        sha = requests.get(f"{api}/git/ref/heads/{default}", headers=h, timeout=30).json()["object"]["sha"]
+        r = requests.post(f"{api}/git/refs", headers=h, json={"ref": f"refs/heads/{branch}", "sha": sha}, timeout=30)
+        if r.status_code >= 400:
+            raise PublishError(f"couldn't create {branch} branch: {r.text}")
+    rel = f"{C.S3_PREFIX}/{key}".lstrip("/")
+    body = {"message": f"image {rel}", "branch": branch,
+            "content": base64.b64encode(path.read_bytes()).decode()}
+    r = requests.put(f"{api}/contents/{rel}", headers=h, json=body, timeout=60)
+    if r.status_code >= 400:
+        raise PublishError(f"GitHub upload failed: {r.status_code} {r.text[:200]}")
+    return f"https://raw.githubusercontent.com/{repo}/{branch}/{rel}"
+
+
+# ---------------------------------------------------------------- instagram
+ACCOUNT = {"user_id": None, "token": None, "host": None}   # override to post to a second account (the almanac)
+
+
+def use_account(user_id: str, token: str, host: str | None = None) -> None:
+    ACCOUNT.update(user_id=user_id, token=token, host=host)
+
+
+def refresh_instagram_token(token: str) -> tuple[str, int]:
+    """Instagram Login tokens last 60 days; refreshing (once the token is a day old) restarts the clock.
+    Returns (new_token, seconds_valid). The new token may differ from the old one, so store it."""
+    r = requests.get("https://graph.instagram.com/refresh_access_token",
+                     params={"grant_type": "ig_refresh_token", "access_token": token}, timeout=30)
+    body = r.json()
+    if r.status_code >= 400 or "access_token" not in body:
+        raise PublishError(f"token refresh failed: {body.get('error', r.text)}")
+    return body["access_token"], int(body.get("expires_in", 0))
+
+
+def _uid() -> str:
+    return ACCOUNT["user_id"] or C.IG_USER_ID
+
+
+def _api(method: str, path: str, **params) -> dict:
+    token = ACCOUNT["token"] or C.IG_ACCESS_TOKEN
+    if not (_uid() and token):
+        raise PublishError("Instagram user id / access token not set")
+    url = f"{ACCOUNT['host'] or C.IG_GRAPH_HOST}/{C.IG_API_VERSION}/{path}"
+    params["access_token"] = token
+    r = requests.request(method, url, data=params if method == "POST" else None,
+                         params=params if method == "GET" else None, timeout=60)
+    body = r.json() if r.headers.get("Content-Type", "").startswith(("application/json", "text/javascript")) else {}
+    if r.status_code >= 400 or "error" in body:
+        raise PublishError(f"{method} {path}: {body.get('error', r.text)}")
+    return body
+
+
+def publish_image(image_url: str, caption: str | None = None, story: bool = False,
+                  location_id: str | None = None, alt_text: str | None = None) -> str:
+    """Create a media container, wait for it, publish it. Returns the IG media id."""
+    params = {"image_url": image_url}
+    if story:
+        params["media_type"] = "STORIES"
+    else:
+        if caption:
+            params["caption"] = caption[:2200]
+        if location_id:
+            params["location_id"] = location_id      # feed posts only
+        if alt_text:
+            params["alt_text"] = alt_text[:1000]     # feed images only (not Stories)
+    try:
+        cid = _api("POST", f"{_uid()}/media", **params)["id"]
+    except PublishError as e:
+        extras = [k for k in ("location_id", "alt_text") if k in params]
+        if not extras:
+            raise
+        # Instagram Login (graph.instagram.com) may not accept every optional field; post without them
+        log.warning("container failed with %s (%s); retrying without", extras, e)
+        for k in extras:
+            params.pop(k)
+        cid = _api("POST", f"{_uid()}/media", **params)["id"]
+    for _ in range(30):  # up to ~90 s
+        status = _api("GET", cid, fields="status_code").get("status_code")
+        if status == "FINISHED":
+            break
+        if status in ("ERROR", "EXPIRED"):
+            raise PublishError(f"container {cid} status {status}")
+        time.sleep(3)
+    else:
+        raise PublishError(f"container {cid} never finished")
+    media_id = _api("POST", f"{_uid()}/media_publish", creation_id=cid)["id"]
+    log.info("published %s %s", "story" if story else "post", media_id)
+    return media_id
+
+
+def resolve_ig_user(candidate: str, business_id: str | None, username: str | None) -> str:
+    """Return the Instagram user ID the publishing API accepts.
+
+    Business settings shows an asset ID that may differ from the API's IG user ID,
+    so try the candidate first, then look it up through the business portfolio."""
+    try:
+        r = _api("GET", candidate, fields="id,username")
+        if r.get("username"):
+            return r["id"]
+    except PublishError as e:
+        log.info("id %s not usable directly (%s); looking it up", candidate, e)
+    if business_id:
+        for edge in ("owned_instagram_accounts", "instagram_accounts"):
+            try:
+                for acct in _api("GET", f"{business_id}/{edge}", fields="id,username").get("data", []):
+                    if not username or acct.get("username", "").lower() == username.lower().lstrip("@"):
+                        return acct["id"]
+            except PublishError:
+                continue
+    raise PublishError("couldn't find the Instagram account ID; check ALMANAC_IG_USER_ID / ALMANAC_BUSINESS_ID")
+
+
+def publishing_quota() -> dict:
+    return _api("GET", f"{_uid()}/content_publishing_limit", fields="config,quota_usage")
+
+
+def whoami() -> dict:
+    return _api("GET", _uid(), fields="username,name,followers_count")
