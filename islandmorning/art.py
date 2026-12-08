@@ -270,3 +270,78 @@ def seal(size: int, ring: bool = True, navy: str = C.NAVY, sand: str = C.SAND, a
     svg_text = seal_svg(ring=ring, navy=navy, sand=sand, accent=accent)
     png = cairosvg.svg2png(bytestring=svg_text.encode(), output_width=size, output_height=size)
     return Image.open(io.BytesIO(png)).convert("RGBA")
+
+
+# ---- animation: the drawing sketches itself -------------------------------
+
+@lru_cache(maxsize=32)
+def _elements(name: str) -> tuple:
+    """(tag, attrs, classes, stroke length) for each element of a drawing, in drawing order."""
+    import math
+    import xml.etree.ElementTree as ET
+    from svgpathtools import parse_path
+    body = DRAWINGS.get(name, DRAWINGS["island"])
+    if "{island}" in body:
+        body = body.replace("{island}", _island_path())
+    out = []
+    for el in ET.fromstring(f"<g>{body}</g>"):
+        a = dict(el.attrib)
+        f = lambda k, d=0.0: float(a.get(k, d))
+        if el.tag == "path":
+            try:
+                length = parse_path(a["d"]).length(error=1e-3)
+            except Exception:
+                length = 2000.0
+        elif el.tag == "circle":
+            length = 2 * math.pi * f("r")
+        elif el.tag == "ellipse":
+            rx, ry = f("rx"), f("ry")
+            length = math.pi * (3 * (rx + ry) - math.sqrt((3 * rx + ry) * (rx + 3 * ry)))
+        else:  # rect
+            length = 2 * (f("width") + f("height"))
+        out.append((el.tag, tuple(a.items()), tuple(a.get("class", "").split()), max(length, 1.0)))
+    return tuple(out)
+
+
+def _ease(x: float) -> float:
+    x = min(1.0, max(0.0, x))
+    return x * x * (3 - 2 * x)
+
+
+def svg_progress(name: str, p: float, navy: str = C.NAVY, accent: str = C.ACCENT, fill: str = "none") -> str:
+    """The drawing at progress p (0 = blank, 1 = finished).
+
+    Strokes ink in one after another (each takes a share of the first 80%,
+    overlapping its neighbours a little); colored fills fade in at the end.
+    """
+    from xml.sax.saxutils import quoteattr
+    els = _elements(name)
+    n = len(els)
+    draw_end, overlap = 0.80, 1.8
+    slot = draw_end / (n + overlap - 1)
+    fill_p = _ease((p - 0.72) / 0.28)
+    parts = []
+    for i, (tag, attrs, classes, length) in enumerate(els):
+        q = _ease((p - i * slot) / (slot * overlap))
+        if q <= 0:
+            continue
+        a = dict(attrs)
+        style = (f"stroke-dasharray:{length + 2:.1f} {length + 2:.1f};"
+                 f"stroke-dashoffset:{(length + 2) * (1 - q):.1f};")
+        if {"a", "dot", "island"} & set(classes):
+            style += f"fill-opacity:{fill_p:.3f};"
+        a["style"] = style
+        attr = " ".join(f"{k}={quoteattr(v)}" for k, v in a.items())
+        parts.append(f"<{tag} {attr}/>")
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">'
+            f'{_STYLE.format(navy=navy, accent=accent, fill=fill)}{"".join(parts)}</svg>')
+
+
+def image_progress(name: str, p: float, size: int, navy: str = C.NAVY, accent: str = C.ACCENT,
+                   fill: str = "none") -> Image.Image:
+    import cairosvg
+    if p >= 1:
+        return image(name, size, navy, accent, fill)
+    png = cairosvg.svg2png(bytestring=svg_progress(name, p, navy, accent, fill).encode(),
+                           output_width=size, output_height=size)
+    return Image.open(io.BytesIO(png)).convert("RGBA")

@@ -216,7 +216,8 @@ def cmd_almanac(args) -> int:
     if fmt == "reel":
         from . import reel
         try:
-            mp4 = reel.render(path, now.date(), C.OUT_DIR / f"almanac-{now:%Y%m%d}.mp4")
+            mp4 = reel.render(path, now.date(), C.OUT_DIR / f"almanac-{now:%Y%m%d}.mp4",
+                              entry={**e, "brand": almanac.BRAND, "handle": almanac.HANDLE})
             if args.dry_run:
                 log.info("[dry-run] would publish reel %s", mp4)
                 mp4.with_suffix(".txt").write_text(cap)

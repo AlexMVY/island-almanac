@@ -494,7 +494,8 @@ def _hex(rgb) -> str:
 
 
 def render_almanac(e: dict, path: Path, brand: str = "Island Almanac", handle: str = "@island_almanac",
-                   theme: dict | None = None) -> Path:
+                   theme: dict | None = None, draw_art: bool = True) -> Path:
+    """The 1080×1350 card. draw_art=False leaves the disc empty so a Reel can animate the drawing on it."""
     from . import art
     t = theme or almanac_theme(e["day"])
     bg, fg, lab = hexrgb(t["bg"]), hexrgb(t["fg"]), hexrgb(t["label"])
@@ -527,8 +528,9 @@ def render_almanac(e: dict, path: Path, brand: str = "Island Almanac", handle: s
     cx, cy = cv.w / 2, 640
     cv.circle((cx, cy), 250, fill=disc)
     size = 420
-    im = art.image(e["art"], size * SS, navy=t["fg"], accent=t["accent"], fill=_hex(disc))
-    cv.img.paste(im, (int((cx - size / 2) * SS), int((cy - size / 2) * SS)), im)
+    im = None if not draw_art else art.image(e["art"], size * SS, navy=t["fg"], accent=t["accent"], fill=_hex(disc))
+    if im is not None:
+        cv.img.paste(im, (int((cx - size / 2) * SS), int((cy - size / 2) * SS)), im)
 
     # fact text
     tf = font("serif", 40)
