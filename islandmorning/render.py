@@ -474,27 +474,60 @@ def render_traffic(vessels: list[dict], updated: dt.datetime, path: Path,
 
 
 # ---------------------------------------------------------------- island almanac (1080×1350)
-def render_almanac(e: dict, path: Path, brand: str = "Island Almanac", handle: str = "@island_almanac") -> Path:
+# Island Almanac color themes, rotated by date so the grid doesn't look the same every day.
+# fg = text and line art, label = small caps kicker, accent = the drawing's warm spot.
+ALMANAC_THEMES = [
+    {"name": "sand",     "bg": "#FAEEDA", "fg": "#042C53", "label": "#2563A6", "accent": "#EF9F27"},
+    {"name": "sky",      "bg": "#E2EEF9", "fg": "#042C53", "label": "#2563A6", "accent": "#EF9F27"},
+    {"name": "harbor",   "bg": "#042C53", "fg": "#FAEEDA", "label": "#8EC0F2", "accent": "#EF9F27"},
+    {"name": "dune",     "bg": "#F5DCBB", "fg": "#042C53", "label": "#9A4E12", "accent": "#EF9F27"},
+    {"name": "seaglass", "bg": "#DDEEE5", "fg": "#0B3A4A", "label": "#25705F", "accent": "#EF9F27"},
+]
+
+
+def almanac_theme(day: dt.date) -> dict:
+    return ALMANAC_THEMES[day.toordinal() % len(ALMANAC_THEMES)]
+
+
+def _hex(rgb) -> str:
+    return "#%02X%02X%02X" % tuple(rgb)
+
+
+def render_almanac(e: dict, path: Path, brand: str = "Island Almanac", handle: str = "@island_almanac",
+                   theme: dict | None = None) -> Path:
     from . import art
-    cv = Canvas(1080, 1350, SAND)
+    t = theme or almanac_theme(e["day"])
+    bg, fg, lab = hexrgb(t["bg"]), hexrgb(t["fg"]), hexrgb(t["label"])
+    muted = mix(t["fg"], t["bg"], 0.30)
+    rule = mix(t["fg"], t["bg"], 0.78)
+    disc = mix(t["bg"], t["fg"], 0.07)
+    cv = Canvas(1080, 1350, bg)
     M = 84
-    header(cv, 62, e["day"].strftime("%B %-d"), margin=M, brand=brand, logo="seal")
-    cv.line((M, 150), (cv.w - M, 150), RULE, 2)
+
+    # header: seal logo (colors follow the theme), wordmark, tagline, date
+    y = 62
+    seal = art.seal(62 * SS, ring=False, navy=t["fg"], sand=t["bg"], accent=t["accent"])
+    cv.img.paste(seal, (int(M * SS), int((y - 8) * SS)), seal)
+    cv.text((M + 74, y + 30), brand, font("serif-sb", 44), fg, anchor="ls")
+    cv.text((M + 76, y + 62), C.TAGLINE.upper(), font("sans-sb", 15), lab, anchor="ls", tracking=3.2)
+    cv.text((cv.w - M, y + 26), e["day"].strftime("%B %-d").upper(), font("sans-md", 20), muted,
+            anchor="rs", tracking=2.5)
+    cv.line((M, 150), (cv.w - M, 150), rule, 2)
 
     # kicker + big line
     if e["kind"] == "dated":
-        label(cv, (M, 196), "On this day in", size=22)
-        cv.text((M - 4, 350), str(e["year"]), font("serif-md", 150), NAVY, anchor="ls")
+        label(cv, (M, 196), "On this day in", color=lab, size=22)
+        cv.text((M - 4, 350), str(e["year"]), font("serif-md", 150), fg, anchor="ls")
     else:
-        label(cv, (M, 196), e["kicker"], size=22)
+        label(cv, (M, 196), e["kicker"], color=lab, size=22)
         big = e["day"].strftime("%B %-d") if e["kind"] == "weather" else e["town"].replace("Island-wide", "The Vineyard")
-        cv.text((M - 2, 330), big, fit_font(cv, big, "serif-md", 110, cv.w - 2 * M, 60), NAVY, anchor="ls")
+        cv.text((M - 2, 330), big, fit_font(cv, big, "serif-md", 110, cv.w - 2 * M, 60), fg, anchor="ls")
 
     # illustration on a soft disc
-    cx, cy, r = cv.w / 2, 640, 250
-    cv.circle((cx, cy), r, fill=mix(C.SAND, C.NAVY, 0.06))
+    cx, cy = cv.w / 2, 640
+    cv.circle((cx, cy), 250, fill=disc)
     size = 420
-    im = art.image(e["art"], size * SS, fill=C.SAND)
+    im = art.image(e["art"], size * SS, navy=t["fg"], accent=t["accent"], fill=_hex(disc))
     cv.img.paste(im, (int((cx - size / 2) * SS), int((cy - size / 2) * SS)), im)
 
     # fact text
@@ -506,16 +539,16 @@ def render_almanac(e: dict, path: Path, brand: str = "Island Almanac", handle: s
     y = 960
     lh = tf.size / SS * 1.34
     for ln in lines:
-        cv.text((M, y), ln, tf, NAVY, anchor="ls")
+        cv.text((M, y), ln, tf, fg, anchor="ls")
         y += lh
 
     # footer: town chip, source, handle
     chip = e["town"].upper()
     cf = font("sans-sb", 18)
     cw = cv.width(chip, cf, 2) + 40
-    cv.rrect((M, 1222, M + cw, 1262), 20, fill=NAVY)
-    cv.text((M + 20, 1249), chip, cf, SAND, anchor="ls", tracking=2)
+    cv.rrect((M, 1222, M + cw, 1262), 20, fill=fg)
+    cv.text((M + 20, 1249), chip, cf, bg, anchor="ls", tracking=2)
     src = "Source: " + e["source"]
-    cv.text((M + cw + 18, 1249), src, fit_font(cv, src, "sans", 19, cv.w - 2 * M - cw - 220, 14), MUTED, anchor="ls")
-    cv.text((cv.w - M, 1249), handle, font("sans-md", 19), BLUE, anchor="rs")
+    cv.text((M + cw + 18, 1249), src, fit_font(cv, src, "sans", 19, cv.w - 2 * M - cw - 220, 14), muted, anchor="ls")
+    cv.text((cv.w - M, 1249), handle, font("sans-md", 19), lab, anchor="rs")
     return cv.save(path)

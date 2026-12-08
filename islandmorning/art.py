@@ -264,8 +264,9 @@ def seal_svg(top: str = "ISLAND ALMANAC", bottom: str = "MARTHA'S VINEYARD", rin
 </svg>"""
 
 
-@lru_cache(maxsize=8)
-def seal(size: int, ring: bool = True) -> Image.Image:
+@lru_cache(maxsize=32)
+def seal(size: int, ring: bool = True, navy: str = C.NAVY, sand: str = C.SAND, accent: str = C.ACCENT) -> Image.Image:
     import cairosvg
-    png = cairosvg.svg2png(bytestring=seal_svg(ring=ring).encode(), output_width=size, output_height=size)
+    svg_text = seal_svg(ring=ring, navy=navy, sand=sand, accent=accent)
+    png = cairosvg.svg2png(bytestring=svg_text.encode(), output_width=size, output_height=size)
     return Image.open(io.BytesIO(png)).convert("RGBA")
