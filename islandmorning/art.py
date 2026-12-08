@@ -210,6 +210,178 @@ DRAWINGS = {
       <path d="M80 340 L140 340"/>""",
 }
 
+# ---- second set: 20 more island subjects + weather ------------------------
+DRAWINGS.update({
+    "gingerbread": """
+      <path d="M110 330 L110 190 L200 82 L290 190 L290 330"/>
+      <path d="M80 330 L320 330"/>
+      <path d="M110 190 q15 16 30 0 t30 0 t30 0 t30 0 t30 0 t30 0" class="thin"/>
+      <path d="M182 168 L182 144 Q200 114 218 144 L218 168 Z" class="a"/>
+      <path d="M176 330 L176 266 Q200 230 224 266 L224 330 M200 248 L200 330" class="thin"/>
+      <path d="M126 236 L274 236 M138 236 L138 214 M162 236 L162 214 M238 236 L238 214 M262 236 L262 214 M126 214 L274 214" class="thin"/>
+      <rect x="128" y="262" width="30" height="44" rx="3" class="thin"/>
+      <rect x="242" y="262" width="30" height="44" rx="3" class="thin"/>""",
+    "tabernacle": """
+      <path d="M60 320 L340 320"/>
+      <path d="M66 250 L200 182 L334 250"/>
+      <rect x="160" y="140" width="80" height="42"/>
+      <path d="M148 140 L200 104 L252 140"/>
+      <path d="M200 104 L200 64 M186 80 L214 80"/>
+      <path d="M90 250 L90 320 M145 250 L145 320 M200 250 L200 320 M255 250 L255 320 M310 250 L310 320"/>
+      <path d="M90 284 Q117 262 145 284 Q172 262 200 284 Q227 262 255 284 Q282 262 310 284" class="thin"/>
+      <circle cx="200" cy="161" r="12" class="a"/>""",
+    "gayhead": WAVES + """
+      <path d="M40 330 L48 236 Q90 214 130 222 L168 200 L262 200 Q306 206 334 240 L356 330"/>
+      <path d="M52 262 Q160 246 340 262" class="accentline"/>
+      <path d="M54 292 Q180 282 348 294" class="thin"/>
+      <path d="M90 226 Q170 214 300 222" class="thin"/>
+      <path d="M200 200 L206 134 L230 134 L236 200"/>
+      <rect x="205" y="112" width="26" height="22" rx="3"/>
+      <path d="M200 112 L218 96 L236 112"/>
+      <circle cx="218" cy="123" r="6" class="a"/>
+      <path d="M244 118 L292 104 M244 126 L292 140" class="thin"/>""",
+    "chappyferry": WAVES + """
+      <path d="M64 274 L336 274 L316 306 L84 306 Z"/>
+      <rect x="184" y="196" width="34" height="44" rx="4"/>
+      <path d="M176 196 L226 196 M201 240 L201 274"/>
+      <path d="M92 274 L92 252 L106 252 L118 232 L150 232 L164 252 L174 252 L174 274" class="thin"/>
+      <circle cx="112" cy="270" r="8" class="dot"/><circle cx="156" cy="270" r="8" class="dot"/>
+      <path d="M228 274 L228 252 L242 252 L254 232 L286 232 L300 252 L310 252 L310 274 Z" class="a"/>
+      <circle cx="248" cy="272" r="8" class="dot"/><circle cx="292" cy="272" r="8" class="dot"/>""",
+    "whale": WAVES + """
+      <path d="M188 304 C192 256 194 214 196 184 C160 180 118 162 96 124 C140 144 172 150 200 162 C228 150 260 144 304 124 C282 162 240 180 204 184 C206 214 208 256 212 304"/>
+      <path d="M110 304 q22 -12 44 0 t44 0 t44 0 t44 0 t44 0"/>
+      <path d="M200 162 L200 184" class="thin"/>
+      <circle cx="140" cy="96" r="8" class="a"/><circle cx="262" cy="90" r="10" class="a"/><circle cx="200" cy="78" r="7" class="a"/>""",
+    "quahog": """
+      <path d="M80 318 L320 318"/>
+      <path d="M200 142 C252 142 302 182 302 230 C302 272 252 294 200 294 C148 294 98 272 98 230 C98 182 148 142 200 142 Z"/>
+      <ellipse cx="200" cy="212" rx="72" ry="54" class="thin"/>
+      <ellipse cx="200" cy="190" rx="40" ry="30" class="thin"/>
+      <path d="M116 268 C160 294 240 294 284 268" class="accentline"/>
+      <path d="M184 146 Q200 122 216 146" class="thin"/>""",
+    "cranberry": """
+      <path d="M110 330 C140 270 180 200 270 112"/>
+      <path d="M168 236 q-34 -8 -44 -42 q36 6 44 42 Z" class="thin"/>
+      <path d="M222 166 q-6 -34 22 -56 q10 36 -22 56 Z" class="thin"/>
+      <path d="M146 276 q32 8 54 -14 q-36 -12 -54 14 Z" class="thin"/>
+      <path d="M190 212 L196 238 M230 172 L234 198 M246 150 L262 166" class="thin"/>
+      <circle cx="196" cy="254" r="17" class="a"/>
+      <circle cx="236" cy="214" r="15" class="a"/>
+      <circle cx="270" cy="180" r="13" class="a"/>""",
+    "sheep": """
+      <path d="M70 322 L330 322"/>
+      <path d="M140 196 q14 -24 40 -16 q18 -20 44 -6 q28 -8 36 20 q22 14 6 36 q10 26 -18 30 q-12 20 -38 10 q-20 16 -42 2 q-26 8 -38 -14 q-24 -10 -12 -34 q-10 -22 22 -28 Z"/>
+      <path d="M156 268 L156 320 M186 276 L186 320 M224 276 L224 320 M252 270 L252 320"/>
+      <ellipse cx="284" cy="214" rx="20" ry="28" class="dot"/>
+      <path d="M270 196 L248 186"/>
+      <circle cx="104" cy="104" r="24" class="a"/>""",
+    "stonewall": """
+      <path d="M40 236 Q140 186 240 214 T360 200" class="thin"/>
+      <circle cx="290" cy="146" r="32" class="a"/>
+      <ellipse cx="80" cy="300" rx="34" ry="20"/><ellipse cx="150" cy="302" rx="34" ry="18"/>
+      <ellipse cx="222" cy="300" rx="36" ry="20"/><ellipse cx="296" cy="302" rx="34" ry="18"/>
+      <ellipse cx="114" cy="264" rx="32" ry="17"/><ellipse cx="186" cy="264" rx="34" ry="17"/>
+      <ellipse cx="260" cy="264" rx="32" ry="17"/>
+      <ellipse cx="150" cy="232" rx="28" ry="15"/><ellipse cx="222" cy="232" rx="30" ry="15"/>
+      <path d="M40 322 L360 322"/>""",
+    "heathhen": """
+      <path d="M100 326 L304 326"/>
+      <path d="M110 268 C110 220 160 190 220 196 C246 168 284 164 298 186 C306 200 298 212 284 214 C290 240 270 280 220 290 C170 298 120 296 110 268 Z"/>
+      <path d="M282 174 L264 128 M292 172 L286 126"/>
+      <path d="M300 186 L316 192 L300 198" class="thin"/>
+      <circle cx="288" cy="182" r="4" class="dot"/>
+      <circle cx="270" cy="226" r="14" class="a"/>
+      <path d="M152 240 q20 -8 40 0 M164 262 q20 -8 40 0 M190 220 q20 -8 40 0" class="thin"/>
+      <path d="M112 264 L76 236 M114 256 L82 222"/>
+      <path d="M192 292 L186 326 M226 288 L232 326"/>""",
+    "grapes": """
+      <path d="M208 134 C206 110 196 96 180 84"/>
+      <path d="M222 132 C232 92 280 82 312 98 C302 130 270 148 230 138 Z" class="a"/>
+      <path d="M230 134 L290 104" class="thin"/>
+      <circle cx="160" cy="152" r="17"/><circle cx="194" cy="152" r="17"/><circle cx="228" cy="152" r="17"/>
+      <circle cx="176" cy="182" r="17"/><circle cx="210" cy="182" r="17"/><circle cx="244" cy="178" r="15"/>
+      <circle cx="192" cy="212" r="17"/><circle cx="226" cy="210" r="16"/>
+      <circle cx="208" cy="242" r="16"/><circle cx="210" cy="272" r="14"/>
+      <path d="M186 96 q-22 -4 -24 -22 q12 -4 14 8" class="thin"/>""",
+    "lobsterpot": """
+      <path d="M60 322 L340 322"/>
+      <path d="M90 322 L90 232 Q200 182 310 232 L310 322 Z"/>
+      <path d="M90 262 L310 262 M90 292 L310 292" class="thin"/>
+      <path d="M150 322 L150 212 M200 322 L200 204 M250 322 L250 212" class="thin"/>
+      <path d="M310 244 C346 222 336 168 292 150"/>
+      <path d="M264 142 C264 118 272 98 290 92 C308 98 316 118 316 142 C316 154 264 154 264 142 Z" class="a"/>
+      <path d="M290 92 L290 62"/>""",
+    "captainhouse": """
+      <path d="M70 330 L330 330"/>
+      <rect x="100" y="180" width="200" height="150"/>
+      <path d="M90 180 L132 132 L268 132 L310 180"/>
+      <path d="M160 132 L160 108 L240 108 L240 132"/>
+      <path d="M176 108 L176 132 M192 108 L192 132 M208 108 L208 132 M224 108 L224 132" class="thin"/>
+      <path d="M132 132 L132 102 L150 102 L150 132 M250 132 L250 102 L268 102 L268 132"/>
+      <rect x="120" y="200" width="26" height="34" class="thin"/><rect x="160" y="200" width="26" height="34" class="thin"/>
+      <rect x="214" y="200" width="26" height="34" class="thin"/><rect x="254" y="200" width="26" height="34" class="thin"/>
+      <rect x="120" y="262" width="26" height="34" class="thin"/><rect x="254" y="262" width="26" height="34" class="thin"/>
+      <rect x="184" y="270" width="32" height="60" class="thin"/>
+      <path d="M184 270 Q200 248 216 270 Z" class="a"/>""",
+    "compass": """
+      <circle cx="200" cy="206" r="112"/>
+      <circle cx="200" cy="206" r="84" class="thin"/>
+      <path d="M200 86 L220 186 L320 206 L220 226 L200 326 L180 226 L80 206 L180 186 Z"/>
+      <path d="M200 86 L220 186 L200 206 L180 186 Z" class="a"/>
+      <path d="M200 206 L246 160 M200 206 L154 252 M200 206 L246 252 M200 206 L154 160" class="thin"/>
+      <path d="M190 64 L190 40 L210 64 L210 40" class="thin"/>""",
+    "bike": """
+      <path d="M50 330 L350 330"/>
+      <circle cx="120" cy="272" r="54"/><circle cx="284" cy="272" r="54"/>
+      <path d="M120 272 L198 272 L176 196 Z M176 196 L264 200 L198 272 M264 200 L284 272"/>
+      <path d="M264 200 L258 178 L284 172"/>
+      <path d="M160 190 L192 190"/>
+      <circle cx="198" cy="272" r="12" class="a"/>""",
+    "flower": """
+      <path d="M200 214 C212 268 244 302 306 330"/>
+      <path d="M250 300 q10 -34 44 -40 q-4 36 -44 40 Z" class="thin"/>
+      <path d="M200 192 C168 160 170 110 190 96 L200 106 L210 96 C230 110 232 160 200 192 Z" class="island"/>
+      <path d="M200 192 C168 160 170 110 190 96 L200 106 L210 96 C230 110 232 160 200 192 Z" transform="rotate(90 200 200)" class="island"/>
+      <path d="M200 192 C168 160 170 110 190 96 L200 106 L210 96 C230 110 232 160 200 192 Z" transform="rotate(180 200 200)" class="island"/>
+      <path d="M200 192 C168 160 170 110 190 96 L200 106 L210 96 C230 110 232 160 200 192 Z" transform="rotate(270 200 200)" class="island"/>
+      <circle cx="200" cy="200" r="16" class="a"/>""",
+    "scroll": """
+      <path d="M120 100 L290 100 L290 310 L120 310 Z"/>
+      <path d="M120 100 C98 100 98 130 120 130 M290 310 C312 310 312 280 290 280"/>
+      <path d="M146 146 L264 146 M146 174 L264 174 M146 202 L264 202 M146 230 L230 230" class="thin"/>
+      <path d="M240 290 L232 330 L246 320 L254 334 L258 292" class="thin"/>
+      <circle cx="250" cy="270" r="22" class="a"/>""",
+    "book": """
+      <path d="M200 140 C160 120 110 120 70 134 L70 300 C110 286 160 286 200 306 C240 286 290 286 330 300 L330 134 C290 120 240 120 200 140 Z"/>
+      <path d="M200 140 L200 306"/>
+      <path d="M96 166 C126 158 156 158 180 168 M96 196 C126 188 156 188 180 198 M96 226 C126 218 156 218 180 228 M96 256 C126 248 156 248 180 258" class="thin"/>
+      <path d="M220 168 C244 158 274 158 304 166 M220 198 C244 188 274 188 304 196" class="thin"/>
+      <path d="M264 124 L282 124 L282 338 L273 326 L264 338 Z" class="a"/>""",
+    "lens": """
+      <path d="M134 300 C120 220 140 150 200 108 C260 150 280 220 266 300 Z"/>
+      <path d="M160 300 L240 300 L232 336 L168 336 Z"/>
+      <path d="M170 140 L230 140 M150 170 L250 170 M138 200 L262 200 M134 250 L266 250 M134 278 L266 278" class="thin"/>
+      <ellipse cx="200" cy="224" rx="44" ry="18" class="a"/>
+      <path d="M118 222 L66 212 M282 222 L334 212 M120 238 L70 252 M280 238 L330 252" class="thin"/>""",
+    "umbrella": """
+      <path d="M60 320 L340 320"/>
+      <path d="M200 138 L200 320"/>
+      <path d="M90 196 C112 132 288 132 310 196 Q290 182 270 196 Q250 182 230 196 Q210 182 190 196 Q170 182 150 196 Q130 182 110 196 Q100 186 90 196 Z" class="a"/>
+      <path d="M200 140 L150 196 M200 140 L250 196 M200 140 L110 196 M200 140 L290 196" class="thin"/>
+      <path d="M224 302 L324 302 L306 318 L206 318 Z" class="thin"/>
+      <circle cx="200" cy="132" r="6" class="dot"/>""",
+    "sun": WAVES + """
+      <circle cx="200" cy="190" r="56" class="a"/>
+      <path d="M200 100 L200 72 M200 280 L200 308 M110 190 L82 190 M290 190 L318 190 M136 126 L116 106 M264 126 L284 106 M136 254 L116 274 M264 254 L284 274" class="thin"/>""",
+    "rain": """
+      <path d="M120 222 C88 222 88 172 128 170 C134 130 190 120 210 150 C240 128 292 148 282 190 C312 196 308 222 280 222 Z"/>
+      <path d="M140 250 L128 280 M190 250 L178 280 M240 250 L228 280 M164 292 L152 322 M214 292 L202 322 M264 292 L252 322" class="thin"/>
+      <path d="M270 246 q-12 18 0 26 q12 -8 0 -26 Z" class="a"/>
+      <path d="M118 294 q-12 18 0 26 q12 -8 0 -26 Z" class="a"/>""",
+})
+
+
 _STYLE = """<style>
   path, rect, circle, ellipse {{ fill: none; stroke: {navy}; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }}
   .thin {{ stroke-width: 4; }}

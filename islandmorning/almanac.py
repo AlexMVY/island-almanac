@@ -129,6 +129,26 @@ def records_text(day: dt.date, rec: dict, short: bool = False) -> str:
     return ("On the books since " + str(rec["first_year"]) + ", Edgartown's " + "; ".join(parts) + ".")
 
 
+ART_NAMES = {"gingerbread": "a gingerbread cottage", "tabernacle": "the Campground Tabernacle",
+             "gayhead": "the Gay Head cliffs and lighthouse", "chappyferry": "the Chappy ferry",
+             "whale": "a whale's tail", "quahog": "a quahog shell", "cranberry": "a cranberry sprig",
+             "heathhen": "a heath hen", "lobsterpot": "a lobster pot and buoy",
+             "captainhouse": "a captain's house with a widow's walk", "compass": "a compass rose",
+             "stonewall": "a stone wall", "lens": "a Fresnel lens", "umbrella": "a beach umbrella",
+             "flower": "a dogwood blossom", "scroll": "a charter scroll", "fin": "a shark fin"}
+
+
+def weather_art(day: dt.date, rec: dict) -> str:
+    """A drawing that fits the season and the day's records, rotated so weather days don't all look alike."""
+    if rec.get("snow") and rec["snow"][0] >= 1:
+        pool = ["snow", "thermometer", "snow", "stonewall"]
+    elif 5 <= day.month <= 9:
+        pool = ["sun", "umbrella", "rain", "sailboat", "thermometer", "bike", "quahog"]
+    else:
+        pool = ["rain", "thermometer", "lighthouse", "storm", "island", "stonewall", "sheep"]
+    return pool[day.toordinal() % len(pool)]
+
+
 # ---------------------------------------------------------------- build the post
 def build(day: dt.date) -> dict:
     """Everything the card and caption need for one day."""
@@ -136,8 +156,7 @@ def build(day: dt.date) -> dict:
     rec = records(day)
     if e["kind"] == "weather":
         if rec:
-            snowy = rec.get("snow") and rec["snow"][0] >= 1
-            e.update(text=records_text(day, rec), art="snow" if snowy else "thermometer")
+            e.update(text=records_text(day, rec), art=weather_art(day, rec))
         else:
             e = fallback_fact(day)
     e["bonus"] = records_text(day, rec, short=True) if rec and e["kind"] != "weather" else ""
@@ -160,5 +179,5 @@ def caption(e: dict) -> str:
 
 
 def alt_text(e: dict) -> str:
-    return (f"{BRAND} card for {e['day'].strftime('%B %-d')}: line drawing ({e['art']}) and the text: "
+    return (f"{BRAND} card for {e['day'].strftime('%B %-d')}: line drawing ({ART_NAMES.get(e['art'], e['art'])}) and the text: "
             f"{e['kicker']}. {e['text']}")
