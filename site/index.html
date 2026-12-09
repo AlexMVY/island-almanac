@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Island Almanac</title>
+<meta name="claude:search" content="Landing page for a daily Martha's Vineyard history account. It shows today's island fact with a line drawing that sketches itself in, a date picker to look up what happened on any day such as a birthday, and an about section listing sources. It looks like an almanac card in sand, sky and harbor colors.">
+<meta name="description" content="On this day on Martha's Vineyard: a short island fact for every day of the year, with an original line drawing.">
+<meta property="og:title" content="Island Almanac · Martha's Vineyard">
+<meta property="og:description" content="What happened on this day on Martha's Vineyard? Look up any date, including your birthday.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly local almanac, unhurried, a little nostalgic.
+   IDEA: the page is the day's almanac card, blown up to fill the screen.
+   PICTURE: the day's line drawing on a soft disc, inking itself in, then bobbing like a moored boat.
+   COLOUR and TYPE: the day's card theme (sand, sky, harbor, dune, seaglass) in a flat full-width field; Lora + Inter, as on the cards.
+   LAYOUT: hero card first, then the birthday lookup, then about and sources. */
+:root{color-scheme:light dark;--page:light-dark(#FAEEDA,#031F3B);--ink:light-dark(#042C53,#F3E6CF);--soft:light-dark(#4F6077,#B9C2CC);--line:light-dark(#E3D2B6,#173A5C);--chip:light-dark(#FFF8EC,#0A2D4F)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lora,Georgia,serif;font-weight:500;line-height:1.05;text-wrap:balance;margin:0}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;font:600 15px Inter,sans-serif;text-decoration:none;border:2px solid currentColor;background:none;color:inherit;cursor:pointer}
+.btn.solid{background:var(--fg,var(--ink));color:var(--bg,var(--page));border-color:var(--fg,var(--ink))}
+.btn:focus-visible,select:focus-visible{outline:3px solid #EF9F27;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.art{width:100%;height:100%;overflow:visible}
+.art path,.art circle,.art rect,.art ellipse{fill:none;stroke:var(--fg);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.art .thin{stroke-width:4}.art .bold{stroke-width:12}
+.art .a{fill:var(--accent);stroke-width:5}.art .dot{fill:var(--fg)}.art .island{fill:var(--disc)}
+.art .accentline{stroke:var(--accent);stroke-width:12}
+.art.go>*{animation:ink var(--d) ease-in-out var(--t) both}
+.art.go>.a,.art.go>.dot,.art.go>.island{animation:ink var(--d) ease-in-out var(--t) both,fillin .7s ease var(--f) both}
+@keyframes ink{0%{opacity:0;stroke-dasharray:1 1;stroke-dashoffset:1}1%{opacity:1}100%{opacity:1;stroke-dasharray:1 1;stroke-dashoffset:0}}
+@keyframes fillin{from{fill-opacity:0}to{fill-opacity:1}}
+.art.float{animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.disc{aspect-ratio:1;border-radius:50%;background:var(--disc);display:grid;place-items:center}
+.disc>div{width:84%;height:84%}
+
+.hero{background:var(--bg,#FAEEDA);color:var(--fg,#042C53);transition:background .4s}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:18px;border-bottom:2px solid var(--rule,#E3D2B6)}
+.logo{width:46px;height:46px;flex:none}
+.logo svg{width:100%;height:100%}
+.brand{font:600 24px/1 Lora,serif;text-decoration:none}
+.brand small{display:block;font:600 11px Inter,sans-serif;letter-spacing:.2em;color:var(--label);margin-top:5px;text-transform:uppercase}
+@media(max-width:480px){.wide{display:none}}
+.top .btn{margin-left:auto;min-height:40px;padding:0 16px;font-size:14px}
+.herogrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center;padding-top:clamp(24px,4vw,56px)}
+.today{font:500 14px Inter,sans-serif;color:var(--muted)}
+.kick{font:600 15px Inter,sans-serif;color:var(--label);margin:20px 0 6px}
+.big{font-size:clamp(56px,9vw,120px);letter-spacing:-.01em}
+.big.word{font-size:clamp(44px,6.5vw,84px)}
+.fact{font:400 clamp(20px,2.3vw,26px)/1.42 Lora,serif;margin:22px 0 14px;max-width:34ch}
+.src{font-size:14px;color:var(--muted)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.hero .disc{width:min(100%,480px);justify-self:center}
+@media(max-width:760px){
+  .herogrid{grid-template-columns:minmax(0,1fr)}
+  .hero .disc{width:min(82vw,360px);order:-1}
+  .fact{margin-top:14px}
+}
+</style>
+<header class="hero band" id="hero">
+  <div class="wrap">
+    <nav class="top">
+      <span class="logo" id="logo" aria-hidden="true"></span>
+      <a class="brand" href="#">Island Almanac<small>Martha's Vineyard</small></a>
+      <a class="btn solid" href="https://www.instagram.com/island_almanac/">Follow<span class="wide">&nbsp;on Instagram</span></a>
+    </nav>
+    <div class="herogrid">
+      <div>
+        <div class="today" id="todayLabel">Today on the island</div>
+        <div class="kick" id="hKick"></div>
+        <h1 class="big" id="hBig">Island Almanac</h1>
+        <p class="fact" id="hText">A short fact about Martha's Vineyard for every day of the year.</p>
+        <div class="src" id="hSrc"></div>
+        <div class="cta">
+          <a class="btn solid" href="https://www.instagram.com/island_almanac/">@island_almanac</a>
+          <a class="btn" href="#lookup">Look up your birthday</a>
+        </div>
+      </div>
+      <div class="disc" role="img" id="hArtWrap" aria-label="Line drawing"><div id="hArt"></div></div>
+    </div>
+  </div>
+</header>
+
+<style>
+.lookup h2{font-size:clamp(32px,4.4vw,48px)}
+.lookup .intro{color:var(--soft);max-width:60ch;margin:12px 0 24px}
+.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.controls label{display:grid;gap:4px;font:600 13px Inter,sans-serif;color:var(--soft)}
+select{font:500 16px Inter,sans-serif;min-height:44px;padding:0 36px 0 14px;border-radius:12px;border:2px solid var(--line);background:var(--chip);color:var(--ink);appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 18px) 19px,calc(100% - 13px) 19px;background-size:5px 5px;background-repeat:no-repeat}
+.card{margin-top:28px;background:var(--bg);color:var(--fg);border-radius:24px;padding:clamp(22px,3.5vw,44px);display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;transition:background .4s,color .4s}
+.card .when{font:600 13px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--label)}
+.card h3{font-size:clamp(40px,5.5vw,68px);margin:8px 0 4px}
+.card h3.word{font-size:clamp(32px,4vw,48px)}
+.card .kick{margin:4px 0 0}
+.card p{font:400 clamp(18px,2vw,22px)/1.45 Lora,serif;margin:14px 0 10px;max-width:40ch}
+.card .row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.card .btn{min-height:40px;font-size:14px;padding:0 16px}
+.copied{font-size:14px;color:var(--label)}
+@media(max-width:600px){.card{grid-template-columns:minmax(0,1fr)}.card .disc{width:min(64vw,240px);justify-self:center}}
+</style>
+<section class="band lookup" id="lookup">
+  <div class="wrap">
+    <h2>What happened on your birthday?</h2>
+    <p class="intro">Pick any day of the year to see its island story: a moment from Vineyard history, an island fact, or Edgartown's weather records for that date.</p>
+    <form class="controls" id="pick">
+      <label>Month<select id="mSel"></select></label>
+      <label>Day<select id="dSel"></select></label>
+      <button class="btn" type="button" id="surprise">Surprise me</button>
+    </form>
+    <article class="card" id="card" aria-live="polite">
+      <div class="disc" role="img" id="cArtWrap" aria-label="Line drawing"><div id="cArt"></div></div>
+      <div>
+        <div class="when" id="cWhen"></div>
+        <div class="kick" id="cKick"></div>
+        <h3 id="cBig"></h3>
+        <p id="cText"></p>
+        <div class="src" id="cSrc"></div>
+        <div class="row">
+          <button class="btn" type="button" id="copy">Copy link to this day</button>
+          <span class="copied" id="copied"></span>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<style>
+.about{border-top:2px solid var(--line)}
+.about .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,72px)}
+.about h2{font-size:clamp(30px,3.6vw,40px);margin-bottom:14px}
+.about p{max-width:60ch;margin:0 0 14px}
+.about .soft{color:var(--soft)}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.srcs{columns:2 240px;column-gap:28px;padding:0;margin:0;list-style:none;font-size:14px}
+.srcs li{break-inside:avoid;padding:5px 0;border-bottom:1px solid var(--line)}
+.srcs a{text-decoration:none}.srcs a:hover{text-decoration:underline}
+footer{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-between;font-size:14px;color:var(--soft);padding-top:22px;margin-top:40px;border-top:2px solid var(--line)}
+@media(max-width:760px){.about .grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band about" id="about">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <h2>About the almanac</h2>
+        <p>Island Almanac is a daily look back at Martha's Vineyard. Every morning there's a new card on Instagram: something that happened on this date in island history, a fact about one of the six towns, or the weather records Edgartown has kept since 1946.</p>
+        <p>Each card comes with an original line drawing, from the Gay Head cliffs to the Flying Horses. Facts are short and written in our own words from the sources listed here.</p>
+        <p class="soft">Spotted a mistake, or know a story for a date? Send a message on Instagram.</p>
+      </div>
+      <div>
+        <h2>Sources</h2>
+        <details id="srcBox"><summary id="srcSum">See all sources</summary><ul class="srcs" id="srcs"></ul></details>
+      </div>
+    </div>
+    <footer>
+      <span>© <span id="yr">2026</span> Island Almanac · Martha's Vineyard, Massachusetts</span>
+      <a href="https://www.instagram.com/island_almanac/">@island_almanac on Instagram</a>
+    </footer>
+  </div>
+</section>
+
+<script>
+{
+const THEMES=[
+  {bg:"#FAEEDA",fg:"#042C53",label:"#2563A6"},{bg:"#E2EEF9",fg:"#042C53",label:"#2563A6"},
+  {bg:"#042C53",fg:"#FAEEDA",label:"#8EC0F2"},{bg:"#F5DCBB",fg:"#042C53",label:"#9A4E12"},
+  {bg:"#DDEEE5",fg:"#0B3A4A",label:"#25705F"}];
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DIM=[31,29,31,30,31,30,31,31,30,31,30,31];
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,"0");
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>"#"+hex(a).map((v,i)=>Math.round(v+(hex(b)[i]-v)*t).toString(16).padStart(2,"0")).join("");
+let DATA=null;
+
+function themeFor(m,d){
+  // same rotation as the Instagram cards: Python's date.toordinal() % 5
+  let y=new Date().getFullYear();
+  if(m===2&&d===29&&!(y%4===0&&(y%100!==0||y%400===0)))y=2028;
+  const ord=719163+Math.floor(Date.UTC(y,m-1,d)/864e5);
+  const t=THEMES[ord%5];
+  return {...t,accent:"#EF9F27",disc:mix(t.bg,t.fg,.07),muted:mix(t.fg,t.bg,.30),rule:mix(t.fg,t.bg,.78)};
+}
+function applyTheme(el,t){for(const k in t)el.style.setProperty("--"+k,t[k])}
+
+function draw(holder,name){
+  const body=DATA.drawings[name]||DATA.drawings.island;
+  holder.innerHTML='<svg class="art" viewBox="0 0 400 400" aria-hidden="true">'+body+'</svg>';
+  const svg=holder.firstChild, els=[...svg.children];
+  const n=els.length, total=2.2, slot=total*.8/(n+.8), dur=slot*1.8;
+  els.forEach((el,i)=>{
+    el.setAttribute("pathLength","1");
+    el.style.setProperty("--t",(i*slot).toFixed(2)+"s");
+    el.style.setProperty("--d",dur.toFixed(2)+"s");
+    el.style.setProperty("--f",(total*.78).toFixed(2)+"s");
+  });
+  requestAnimationFrame(()=>svg.classList.add("go"));
+  setTimeout(()=>{svg.classList.add("float")},(total+.6)*1000);
+  const label=(DATA.art_names[name]||("a "+name)).replace(/^\w/,c=>c.toUpperCase());
+  holder.parentElement.setAttribute("aria-label","Line drawing: "+label);
+}
+
+function lines(e){
+  const dated=e.kind==="dated";
+  return {kick:dated?"On this day in":e.kicker,big:e.big,word:!dated};
+}
+function srcLink(el,e){
+  el.textContent="";
+  if(!e.source)return;
+  el.append("Source: ");
+  if(e.url){const a=document.createElement("a");a.href=e.url;a.textContent=e.source;el.append(a)}
+  else el.append(e.source);
+}
+
+function showHero(){
+  const now=new Date(), m=now.getMonth()+1, d=now.getDate();
+  const e=DATA.days[pad(m)+"-"+pad(d)];
+  applyTheme($("hero"),themeFor(m,d));
+  $("todayLabel").textContent=now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
+  const L=lines(e);
+  $("hKick").textContent=L.kick;
+  $("hBig").textContent=L.big;$("hBig").classList.toggle("word",L.word);
+  $("hText").textContent=e.text;
+  srcLink($("hSrc"),e);
+  draw($("hArt"),e.art);
+}
+
+function slug(m,d){return MONTHS[m-1].toLowerCase()+"-"+d}
+function fromSlug(s){
+  const r=/^([a-z]+)-(\d{1,2})$/.exec(s||"");if(!r)return null;
+  const m=MONTHS.findIndex(x=>x.toLowerCase()===r[1])+1, d=+r[2];
+  return m&&d>=1&&d<=DIM[m-1]?[m,d]:null;
+}
+function fillDays(m,keep){
+  const sel=$("dSel"), cur=keep||+sel.value||1;
+  sel.innerHTML=Array.from({length:DIM[m-1]},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join("");
+  sel.value=Math.min(cur,DIM[m-1]);
+}
+function showCard(m,d,push){
+  const e=DATA.days[pad(m)+"-"+pad(d)];
+  $("mSel").value=m;fillDays(m,d);
+  applyTheme($("card"),themeFor(m,d));
+  $("cWhen").textContent=MONTHS[m-1]+" "+d;
+  const L=lines(e);
+  $("cKick").textContent=L.kick;
+  $("cBig").textContent=L.big;$("cBig").classList.toggle("word",L.word);
+  $("cText").textContent=e.text;
+  srcLink($("cSrc"),e);
+  $("copied").textContent="";
+  draw($("cArt"),e.art);
+  if(push)history.replaceState(null,"","#"+slug(m,d));
+}
+
+function surprise(){
+  const keys=Object.keys(DATA.days).filter(k=>DATA.days[k].kind==="dated");
+  const k=keys[Math.floor(Math.random()*keys.length)];
+  return [+k.slice(0,2),+k.slice(3)];
+}
+
+function init(){
+  $("yr").textContent=new Date().getFullYear();
+  $("logo").innerHTML=DATA.seal;
+  $("mSel").innerHTML=MONTHS.map((n,i)=>`<option value="${i+1}">${n}</option>`).join("");
+  $("srcs").innerHTML="";
+  for(const s of DATA.sources){
+    const li=document.createElement("li"),a=document.createElement("a");
+    a.href=s.url;a.textContent=s.name;li.append(a);$("srcs").append(li);
+  }
+  $("srcSum").textContent="See all "+DATA.sources.length+" sources";
+  if(matchMedia("(min-width:761px)").matches)$("srcBox").open=true;
+  showHero();
+  const start=fromSlug(location.hash.slice(1))||surprise();
+  showCard(start[0],start[1],false);
+  if(fromSlug(location.hash.slice(1)))$("lookup").scrollIntoView();
+  $("mSel").addEventListener("change",()=>{fillDays(+$("mSel").value);showCard(+$("mSel").value,+$("dSel").value,true)});
+  $("dSel").addEventListener("change",()=>showCard(+$("mSel").value,+$("dSel").value,true));
+  $("surprise").addEventListener("click",()=>{const [m,d]=surprise();showCard(m,d,true)});
+  $("pick").addEventListener("submit",ev=>ev.preventDefault());
+  $("copy").addEventListener("click",async()=>{
+    const url=location.href.split("#")[0]+"#"+slug(+$("mSel").value,+$("dSel").value);
+    try{await navigator.clipboard.writeText(url);$("copied").textContent="Link copied"}
+    catch(err){$("copied").textContent=url}
+  });
+  addEventListener("hashchange",()=>{const p=fromSlug(location.hash.slice(1));if(p){showCard(p[0],p[1],false);$("lookup").scrollIntoView({behavior:"smooth"})}});
+}
+
+fetch("data.json").then(r=>r.json()).then(j=>{DATA=j;init()})
+  .catch(()=>{$("hText").textContent="Today's card is on Instagram at @island_almanac."});
+}
+</script>
+</body>
+</html>

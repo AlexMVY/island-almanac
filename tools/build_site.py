@@ -1,0 +1,60 @@
+"""Build site/data.json for islandalmanac.com: every day of the year, plus the drawings.
+
+Run daily by the posting workflow (so weather days carry Edgartown's real NOAA
+records), or by hand:  python tools/build_site.py
+"""
+import datetime as dt
+import json
+import logging
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from islandmorning import almanac, art  # noqa: E402
+from islandmorning.almanac_data.events import SOURCES  # noqa: E402
+
+logging.basicConfig(level=logging.WARNING)
+OUT = ROOT / "site" / "data.json"
+
+
+def big_line(e: dict) -> str:
+    if e["kind"] == "dated":
+        return str(e["year"])
+    if e["kind"] == "weather":
+        return e["day"].strftime("%B %-d")
+    return e["town"].replace("Island-wide", "The Vineyard")
+
+
+def main() -> None:
+    days = {}
+    for i in range(366):
+        day = dt.date(2028, 1, 1) + dt.timedelta(i)          # leap year: includes Feb 29
+        e = almanac.build(day)
+        days[day.strftime("%m-%d")] = {
+            "kind": e["kind"], "kicker": e["kicker"], "big": big_line(e), "text": e["text"],
+            "town": e["town"], "art": e["art"], "source": e["source"], "url": e.get("url", ""),
+        }
+    drawings = {}
+    for name in art.DRAWINGS:
+        body = art.DRAWINGS[name]
+        if "{island}" in body:
+            body = body.replace("{island}", art._island_path())
+        drawings[name] = " ".join(body.split())
+    by_name = {}
+    for n, u in SOURCES.values():
+        by_name.setdefault(n, u)                                # one link per source name
+    sources = sorted(set(by_name.items()) |
+                     {("NOAA Applied Climate Information System (Edgartown station)", "https://www.rcc-acis.org/")})
+    seal = art.seal_svg(ring=False)
+    (OUT.parent / "favicon.svg").parent.mkdir(exist_ok=True)
+    (OUT.parent / "favicon.svg").write_text(seal)
+    data = {"seal": " ".join(seal.split()), "built": dt.date.today().isoformat(), "days": days, "drawings": drawings,
+            "art_names": almanac.ART_NAMES, "sources": [{"name": n, "url": u} for n, u in sources]}
+    OUT.parent.mkdir(exist_ok=True)
+    OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
+    print(f"wrote {OUT.relative_to(ROOT)} ({OUT.stat().st_size // 1024} KB, {len(days)} days, {len(drawings)} drawings)")
+
+
+if __name__ == "__main__":
+    main()
