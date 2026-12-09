@@ -1,8 +1,9 @@
 """Build islandmorning/almanac_data/calendar.csv: one entry for every day of the year.
 
-Dated events go on their own day. Undated island facts are spread evenly over the
-remaining days, varying the drawing and town so neighbors don't repeat. Days left
-over become "weather" days, filled at post time from Edgartown's NOAA records.
+Dated events go on their own day. About 10% of the year (WEATHER_SHARE) is set aside
+for "weather" days, spaced evenly and filled at post time from Edgartown's NOAA
+records. Every other day gets an undated island fact, varying the drawing and town
+so neighbors don't repeat. Facts beyond what the year needs are kept as spares.
 
 Re-run after adding to events.py:  python tools/build_calendar.py
 """
@@ -28,17 +29,21 @@ rng = random.Random(1602)                      # fixed seed: same calendar every
 pool = list(FACTS)
 rng.shuffle(pool)
 
+WEATHER_SHARE = 0.10
+n_gap = len(gaps)
+n_weather = max(round(len(days) * WEATHER_SHARE), n_gap - len(pool))
+weather_idx = {int((k + 0.5) * n_gap / n_weather) for k in range(n_weather)} if n_weather else set()
+
 rows, last_art, last_town = {}, None, None
-n_gap, n_fact = len(gaps), len(pool)
 for i, day in enumerate(gaps):
-    if (i + 1) * n_fact // n_gap > i * n_fact // n_gap and pool:
-        pick = next((f for f in pool if f[2] != last_art and f[1] != last_town), pool[0])
-        pool.remove(pick)
-        text, town, art, src = pick
-        rows[day] = ("fact", "", text, town, art, src)
-        last_art, last_town = art, town
-    else:
+    if i in weather_idx or not pool:
         rows[day] = ("weather", "", "", "Edgartown", "thermometer", "noaa")
+        continue
+    pick = next((f for f in pool if f[2] != last_art and f[1] != last_town), pool[0])
+    pool.remove(pick)
+    text, town, art, src = pick
+    rows[day] = ("fact", "", text, town, art, src)
+    last_art, last_town = art, town
 
 for (m, d), items in dated.items():
     y, text, town, art, src = items[0]
@@ -53,4 +58,4 @@ with OUT.open("w", newline="") as f:
         w.writerow([day.strftime("%m-%d"), kind, y, text, town, art, name, url])
 
 counts = {k: sum(1 for r in rows.values() if r[0] == k) for k in ("dated", "fact", "weather")}
-print(f"wrote {OUT.relative_to(ROOT)}: {counts}")
+print(f"wrote {OUT.relative_to(ROOT)}: {counts}, spare facts: {len(pool)}")
