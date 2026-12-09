@@ -28,6 +28,8 @@ gaps = [day for day in days if (day.month, day.day) not in dated]
 rng = random.Random(1602)                      # fixed seed: same calendar every build
 pool = list(FACTS)
 rng.shuffle(pool)
+# Island sources first: facts that only cite Wikipedia become the spares.
+pool.sort(key=lambda f: SOURCES.get(f[3], ('',))[0].startswith('Wikipedia'))
 
 WEATHER_SHARE = 0.10
 n_gap = len(gaps)
