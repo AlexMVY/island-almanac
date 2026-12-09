@@ -1,6 +1,6 @@
 name: archive images
 
-# Run by hand: gathers reusable historic island images onto the "archive" branch for review.
+# Run by hand: downloads the hand-approved images in archive/approved.json onto the "archive" branch.
 on:
   workflow_dispatch:
 
@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests
-      - run: python tools/archive_fetch.py
+      - run: python tools/archive_download.py
       - name: Save to the archive branch
         run: |
           git config user.name "AlexMVY"
