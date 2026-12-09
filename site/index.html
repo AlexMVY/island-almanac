@@ -29,7 +29,9 @@ a{color:inherit}
 .wrap{max-width:1240px;margin:0 auto}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;font:600 15px Inter,sans-serif;text-decoration:none;border:2px solid currentColor;background:none;color:inherit;cursor:pointer}
 .btn.solid{background:var(--fg,var(--ink));color:var(--bg,var(--page));border-color:var(--fg,var(--ink))}
-.btn:focus-visible,select:focus-visible{outline:3px solid #EF9F27;outline-offset:2px}
+.btn.accent{background:#EF9F27;color:#042C53;border-color:#EF9F27;box-shadow:0 2px 0 rgba(4,44,83,.25)}
+.btn.accent:hover{background:#F5B04A;border-color:#F5B04A}
+.btn:focus-visible,select:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -78,7 +80,7 @@ a{color:inherit}
     <nav class="top">
       <span class="logo" id="logo" aria-hidden="true"></span>
       <a class="brand" href="#">Island Almanac<small>Martha's Vineyard</small></a>
-      <a class="btn solid" href="https://www.instagram.com/island_almanac/">Follow<span class="wide">&nbsp;on Instagram</span></a>
+      <a class="btn solid" href="https://www.instagram.com/island_almanac/">Follow<span class="wide">on Instagram</span></a>
     </nav>
     <div class="herogrid">
       <div>
@@ -88,8 +90,8 @@ a{color:inherit}
         <p class="fact" id="hText">A short fact about Martha's Vineyard for every day of the year.</p>
         <div class="src" id="hSrc"></div>
         <div class="cta">
-          <a class="btn solid" href="https://www.instagram.com/island_almanac/">@island_almanac</a>
-          <a class="btn" href="#lookup">Look up your birthday</a>
+          <a class="btn accent" href="#lookup">Look up your birthday <span aria-hidden="true">↓</span></a>
+          <a class="btn" href="https://www.instagram.com/island_almanac/">@island_almanac</a>
         </div>
       </div>
       <div class="disc" role="img" id="hArtWrap" aria-label="Line drawing"><div id="hArt"></div></div>
