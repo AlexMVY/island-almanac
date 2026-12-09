@@ -1,0 +1,29 @@
+name: archive images
+
+# Run by hand: gathers reusable historic island images onto the "archive" branch for review.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python tools/archive_fetch.py
+      - name: Save to the archive branch
+        run: |
+          git config user.name "AlexMVY"
+          git config user.email "AlexMVY@users.noreply.github.com"
+          mkdir -p /tmp/out && cp -r archive /tmp/out/
+          git fetch origin archive || true
+          if git rev-parse --verify origin/archive >/dev/null 2>&1; then git checkout -B archive origin/archive; else git checkout --orphan archive && git rm -rf . -q; fi
+          rm -rf archive && cp -r /tmp/out/archive .
+          git add archive && git commit -qm "Archive candidates $(date -u +%F)" && git push origin archive
