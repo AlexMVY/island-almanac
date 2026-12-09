@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from islandmorning import almanac, art  # noqa: E402
+from islandmorning import almanac, art, astro, fetch  # noqa: E402
 from islandmorning.almanac_data.events import SOURCES  # noqa: E402
 
 logging.basicConfig(level=logging.WARNING)
@@ -24,6 +24,29 @@ def big_line(e: dict) -> str:
     if e["kind"] == "weather":
         return e["day"].strftime("%B %-d")
     return e["town"].replace("Island-wide", "The Vineyard")
+
+
+# NOAA tide-prediction stations around the island, and which one each town's facts use
+TIDE_STATIONS = {"Edgartown": "8448558", "Oak Bluffs": "8448208", "Vineyard Haven": "8448157", "Menemsha": "8448725"}
+TOWN_STATION = {"Edgartown": "Edgartown", "Oak Bluffs": "Oak Bluffs", "Tisbury": "Vineyard Haven",
+                "West Tisbury": "Vineyard Haven", "Chilmark": "Menemsha", "Aquinnah": "Menemsha"}
+
+
+def tides_and_sun(today: dt.date, days: int = 4) -> dict:
+    """High/low tides (from the day before, so the curve can start at midnight) and sun times."""
+    out = {"stations": {}, "sun": {}, "town_station": TOWN_STATION, "default_station": "Edgartown"}
+    for name, sid in TIDE_STATIONS.items():
+        try:
+            rows = fetch.tides(sid, today - dt.timedelta(days=1), days + 1)
+            out["stations"][name] = {"id": sid, "tides": [
+                {"t": r["time"].strftime("%Y-%m-%dT%H:%M"), "ft": round(r["ft"], 1), "type": r["type"]} for r in rows]}
+        except Exception as e:  # one harbor failing shouldn't sink the site
+            logging.warning("tides %s: %s", name, e)
+    for i in range(days):
+        d = today + dt.timedelta(days=i)
+        st = astro.sun_times(d)
+        out["sun"][d.isoformat()] = {"rise": st["sunrise"].strftime("%H:%M"), "set": st["sunset"].strftime("%H:%M")}
+    return out
 
 
 def main() -> None:
@@ -49,7 +72,8 @@ def main() -> None:
     seal = art.seal_svg(ring=False)
     (OUT.parent / "favicon.svg").parent.mkdir(exist_ok=True)
     (OUT.parent / "favicon.svg").write_text(seal)
-    data = {"seal": " ".join(seal.split()), "built": dt.date.today().isoformat(), "days": days, "drawings": drawings,
+    data_today = tides_and_sun(dt.datetime.now(astro.TZ).date())
+    data = {"today": data_today, "seal": " ".join(seal.split()), "built": dt.date.today().isoformat(), "days": days, "drawings": drawings,
             "art_names": almanac.ART_NAMES, "sources": [{"name": n, "url": u} for n, u in sources]}
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))

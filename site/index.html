@@ -69,6 +69,27 @@ a{color:inherit}
 .src{font-size:14px;color:var(--muted)}
 .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
 .hero .disc{width:min(100%,480px);justify-self:center}
+.tidebar{margin-top:clamp(24px,3.5vw,40px);padding-top:18px;border-top:2px solid var(--rule,#E3D2B6);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px 36px;align-items:center}
+.tidebar[hidden]{display:none}
+.tb-top{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.tb-top .kick{margin:0}
+.tb-now{font:500 15px Inter,sans-serif;color:var(--fg)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.chip{font:600 13px Inter,sans-serif;min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--rule,#E3D2B6);background:none;color:var(--muted);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.chip:focus-visible{outline:3px solid #EF9F27;outline-offset:2px}
+.tcurve{width:100%;height:96px;display:block;overflow:visible}
+.tcurve .area{fill:var(--disc)}.tcurve .line{fill:none;stroke:var(--fg);stroke-width:2.5}
+.tcwrap{position:relative}.tdot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--bg)}.tcurve .grid{stroke:var(--rule);stroke-width:1}
+.thours{display:flex;justify-content:space-between;font:500 12px Inter,sans-serif;color:var(--muted);margin-top:4px}
+.tlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
+.tlist li{font:500 15px Inter,sans-serif;white-space:nowrap}
+.tlist b{display:block;font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--label)}
+.tlist small{color:var(--muted);font-size:13px}
+.tsun{grid-column:2;display:flex;gap:18px;font:500 15px Inter,sans-serif;padding-top:10px;border-top:1px solid var(--rule,#E3D2B6)}
+.tsun b{font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--label);margin-right:6px}
+.tnote{grid-column:1/-1;font-size:13px;color:var(--muted)}
+@media(max-width:760px){.tidebar{grid-template-columns:minmax(0,1fr)}.tsun{grid-column:1}.chips{margin-left:0}}
 @media(max-width:760px){
   .herogrid{grid-template-columns:minmax(0,1fr)}
   .hero .disc{width:min(82vw,360px);order:-1}
@@ -95,6 +116,15 @@ a{color:inherit}
         </div>
       </div>
       <div class="disc" role="img" id="hArtWrap" aria-label="Line drawing"><div id="hArt"></div></div>
+    </div>
+    <div class="tidebar" id="tidebar" hidden>
+      <div class="tb-top"><span class="kick">Today's tides</span><span class="tb-now" id="tNow"></span>
+        <div class="chips" id="tChips" role="group" aria-label="Harbor"></div></div>
+      <div><div class="tcwrap"><svg class="tcurve" id="tCurve" viewBox="0 0 600 96" preserveAspectRatio="none" role="img" aria-label="Tide height through the day"></svg><span class="tdot" id="tDot" hidden></span></div>
+        <div class="thours"><span>12 am</span><span>6 am</span><span>Noon</span><span>6 pm</span><span>12 am</span></div></div>
+      <ul class="tlist" id="tList"></ul>
+      <div class="tsun" id="tSun"></div>
+      <div class="tnote" id="tNote">NOAA tide predictions. Times are Eastern.</div>
     </div>
   </div>
 </header>
@@ -229,6 +259,40 @@ function srcLink(el,e){
   else el.append(e.source);
 }
 
+
+const TZ="America/New_York";
+function etParts(d){const o={};for(const p of new Intl.DateTimeFormat("en-US",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(d))o[p.type]=p.value;return o}
+const wall=s=>{const[a,b]=s.split("T");const[y,m,d]=a.split("-").map(Number);const[h,mi]=b.split(":").map(Number);return Date.UTC(y,m-1,d,h,mi)/6e4};
+function fmt12(hm){let[h,m]=hm.split(":").map(Number);const ap=h<12?"am":"pm";h=h%12||12;return h+":"+String(m).padStart(2,"0")+" "+ap}
+function level(tides,t){for(let i=0;i<tides.length-1;i++){const a=tides[i],b=tides[i+1];if(t>=a.m&&t<=b.m){const f=(t-a.m)/(b.m-a.m);return a.ft+(b.ft-a.ft)*(1-Math.cos(Math.PI*f))/2}}return null}
+let tideStation=null;
+function showTides(town){
+  const T=DATA.today;if(!T||!T.stations||!Object.keys(T.stations).length)return;
+  const names=Object.keys(T.stations);
+  if(!tideStation||!T.stations[tideStation])tideStation=T.town_station[town]&&T.stations[T.town_station[town]]?T.town_station[town]:(T.stations[T.default_station]?T.default_station:names[0]);
+  const p=etParts(new Date()),day=p.year+"-"+p.month+"-"+p.day,now=wall(day+"T"+p.hour+":"+p.minute),d0=wall(day+"T00:00"),d1=d0+1440;
+  const tides=T.stations[tideStation].tides.map(x=>({...x,m:wall(x.t)}));
+  const todays=tides.filter(x=>x.m>=d0&&x.m<d1);
+  if(!todays.length||level(tides,d0)==null||level(tides,d1-1)==null){$("tidebar").hidden=true;return}
+  $("tidebar").hidden=false;
+  $("tChips").innerHTML=names.map(n=>`<button class="chip" type="button" aria-pressed="${n===tideStation}" data-st="${n}">${n}</button>`).join("");
+  const pts=[];let lo=Infinity,hi=-Infinity;for(let t=d0;t<=d1;t+=15){const v=level(tides,t);pts.push([t,v]);lo=Math.min(lo,v);hi=Math.max(hi,v)}
+  const pad=(hi-lo)*.15||.5,X=t=>(t-d0)/1440*600,Y=v=>88-(v-lo+pad)/(hi-lo+2*pad)*80;
+  const line=pts.map(([t,v],i)=>(i?"L":"M")+X(t).toFixed(1)+" "+Y(v).toFixed(1)).join("");
+  let svg=[6,12,18].map(h=>`<line class="grid" x1="${X(d0+h*60)}" x2="${X(d0+h*60)}" y1="4" y2="92"/>`).join("");
+  svg+=`<path class="area" d="${line}L600 96L0 96Z"/><path class="line" d="${line}" vector-effect="non-scaling-stroke"/>`;
+  const nv=level(tides,now);
+  const dot=$("tDot");
+  if(now>=d0&&now<d1&&nv!=null){dot.hidden=false;dot.style.left=(X(now)/6)+"%";dot.style.top=(Y(nv)/96*100)+"%"}else dot.hidden=true;
+  $("tCurve").innerHTML=svg;
+  $("tList").innerHTML=todays.map(x=>`<li><b>${x.type==="H"?"High":"Low"}</b>${fmt12(x.t.slice(11))} <small>${x.ft.toFixed(1)} ft</small></li>`).join("");
+  const next=tides.find(x=>x.m>now);
+  $("tNow").textContent=next&&nv!=null?(next.type==="H"?"Rising":"Falling")+` at ${tideStation}, ${next.type==="H"?"high":"low"} at ${fmt12(next.t.slice(11))}`:tideStation;
+  const sun=T.sun[day];
+  $("tSun").innerHTML=sun?`<span><b>Sunrise</b>${fmt12(sun.rise)}</span><span><b>Sunset</b>${fmt12(sun.set)}</span>`:"";
+  $("tNote").textContent=`NOAA tide predictions for ${tideStation}${town&&T.town_station[town]===tideStation&&town!==tideStation?", the harbor nearest "+town:""}. Times are Eastern.`;
+}
+
 function showHero(){
   const now=new Date(), m=now.getMonth()+1, d=now.getDate();
   const e=DATA.days[pad(m)+"-"+pad(d)];
@@ -240,6 +304,7 @@ function showHero(){
   $("hText").textContent=e.text;
   srcLink($("hSrc"),e);
   draw($("hArt"),e.art);
+  showTides(e.town);
 }
 
 function slug(m,d){return MONTHS[m-1].toLowerCase()+"-"+d}
@@ -293,6 +358,7 @@ function init(){
   $("dSel").addEventListener("change",()=>showCard(+$("mSel").value,+$("dSel").value,true));
   $("surprise").addEventListener("click",()=>{const [m,d]=surprise();showCard(m,d,true)});
   $("pick").addEventListener("submit",ev=>ev.preventDefault());
+  $("tChips").addEventListener("click",ev=>{const b=ev.target.closest("[data-st]");if(!b)return;tideStation=b.dataset.st;showTides(null)});
   $("copy").addEventListener("click",async()=>{
     const url=location.href.split("#")[0]+"#"+slug(+$("mSel").value,+$("dSel").value);
     try{await navigator.clipboard.writeText(url);$("copied").textContent="Link copied"}
