@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.first_try.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -34,5 +34,11 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
+      - id: first_try
+        continue-on-error: true      # deploy-pages sometimes can't see a just-uploaded artifact
+        uses: actions/deploy-pages@v4
+      - if: steps.first_try.outcome == 'failure'
+        run: sleep 30
       - id: deployment
+        if: steps.first_try.outcome == 'failure'
         uses: actions/deploy-pages@v4
