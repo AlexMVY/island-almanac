@@ -4,10 +4,11 @@ name: island-almanac
 on:
   schedule:
     - cron: "0 11,12 * * *"    # 7:00 ET (EDT=11:00Z, EST=12:00Z)
+    - cron: "30 14,15 * * 0"   # Sundays 10:30 ET: weekly carousel
   workflow_dispatch:
     inputs:
       command:
-        description: "almanac-check (test the connection, no post) | almanac (post today's card)"
+        description: "almanac-check (test the connection, no post) | almanac (post today's card) | almanac-weekly (post the week's carousel)"
         default: almanac-check
 concurrency: island-almanac
 permissions:
@@ -37,11 +38,14 @@ jobs:
         uses: actions/cache/restore@v4
         with: { path: state.json, key: "almanac-state-${{ github.run_id }}", restore-keys: "almanac-state-" }
       - name: Post today's card
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' && github.event.schedule == '0 11,12 * * *'
         run: python -m islandmorning almanac --window 06:55-10:00
+      - name: Post the weekly carousel
+        if: github.event_name == 'schedule' && github.event.schedule == '30 14,15 * * 0'
+        run: python -m islandmorning almanac-weekly --window 10:25-13:00
       - name: Manual run
         if: github.event_name == 'workflow_dispatch'
-        run: python -m islandmorning ${{ inputs.command }} $([ "${{ inputs.command }}" = almanac ] && echo --force)
+        run: python -m islandmorning ${{ inputs.command }} $(case "${{ inputs.command }}" in almanac|almanac-weekly) echo --force;; esac)
       - name: Save state
         if: always()
         uses: actions/cache/save@v4

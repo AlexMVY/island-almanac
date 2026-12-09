@@ -237,6 +237,50 @@ def cmd_almanac(args) -> int:
     return 0
 
 
+def cmd_almanac_weekly(args) -> int:
+    """Island Almanac: Sunday carousel recapping the week's seven stories (+ an archive photo)."""
+    from . import almanac, weekly
+    now = _now(args)
+    if not _in_window(now, args):
+        return 0
+    st = state.load()
+    if st["posted"].get("almanac_weekly") == now.date().isoformat() and not args.force:
+        log.info("weekly carousel already posted today")
+        return 0
+    if not args.dry_run:
+        uid, tok = os.environ.get("ALMANAC_IG_USER_ID") or almanac.IG_USER_ID, os.environ.get("ALMANAC_IG_ACCESS_TOKEN", "")
+        if not (uid and tok):
+            log.info("ALMANAC_IG_USER_ID / ALMANAC_IG_ACCESS_TOKEN not set; almanac is off")
+            return 0
+        publish.use_account(uid, tok, os.environ.get("ALMANAC_IG_GRAPH_HOST") or "https://graph.facebook.com")
+    handle = os.environ.get("ALMANAC_HANDLE") or almanac.HANDLE
+    entries = [almanac.build(d) for d in weekly.week_days(now.date())]
+    out = C.OUT_DIR / f"weekly-{now:%Y%m%d}"
+    slides = [weekly.render_cover(entries, out / "00-cover.jpg", handle)]
+    for i, e in enumerate(entries, 1):
+        slides.append(render.render_almanac(e, out / f"{i:02d}-{e['day']:%a}.jpg", brand=almanac.BRAND, handle=handle))
+    arch = weekly.pick_archive(entries)
+    if arch:
+        try:
+            a = weekly.render_archive_slide(arch[0], arch[1], out / "08-archive.jpg", handle)
+            if a:
+                slides.append(a)
+        except Exception as ex:  # noqa: BLE001 - the archive slide is a bonus
+            log.warning("archive slide skipped: %s", ex)
+            arch = None
+    cap = weekly.caption(entries, arch)
+    if args.dry_run:
+        (out / "caption.txt").write_text(cap)
+        log.info("[dry-run] %d slides in %s", len(slides), out)
+        print(out)
+        return 0
+    urls = [publish.host_image(p, f"{now:%Y/%m/%d}/weekly-{p.name}") for p in slides]
+    publish.publish_carousel(urls, cap)
+    st["posted"]["almanac_weekly"] = now.date().isoformat()
+    state.save(st)
+    return 0
+
+
 def cmd_almanac_check(args) -> int:
     """Confirm the Almanac's token works and print the account it will post to (no posting)."""
     from . import almanac
@@ -314,7 +358,7 @@ def cmd_avatar(args) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="islandmorning")
-    ap.add_argument("command", choices=["daily", "alerts", "weekend", "traffic", "almanac", "almanac-check", "refresh-token", "check", "avatar"])
+    ap.add_argument("command", choices=["daily", "alerts", "weekend", "traffic", "almanac", "almanac-weekly", "almanac-check", "refresh-token", "check", "avatar"])
     ap.add_argument("--dry-run", action="store_true", help="render only; don't upload or publish")
     ap.add_argument("--sample", action="store_true", help="use bundled fixtures (no network)")
     ap.add_argument("--force", action="store_true", help="post even if already posted today")
@@ -332,7 +376,7 @@ def main(argv=None) -> int:
         args.dry_run = True
     try:
         return {"daily": cmd_daily, "alerts": cmd_alerts, "weekend": cmd_weekend,
-                "traffic": cmd_traffic, "almanac": cmd_almanac, "almanac-check": cmd_almanac_check, "refresh-token": cmd_refresh_token, "check": cmd_check, "avatar": cmd_avatar}[args.command](args)
+                "traffic": cmd_traffic, "almanac": cmd_almanac, "almanac-weekly": cmd_almanac_weekly, "almanac-check": cmd_almanac_check, "refresh-token": cmd_refresh_token, "check": cmd_check, "avatar": cmd_avatar}[args.command](args)
     except (fetch.FetchError, publish.PublishError) as e:
         log.error("%s", e)
         return 2

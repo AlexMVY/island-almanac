@@ -166,15 +166,97 @@ def build(day: dt.date) -> dict:
     return e
 
 
+# Island accounts to tag when a fact comes from them (each handle checked on Instagram, Dec 2026).
+SOURCE_HANDLES = [
+    ("Vineyard Gazette", "@vineyardgazette"),
+    ("MV Times", "@marthasvineyardtimes"),
+    ("Martha's Vineyard Magazine", "@marthasvineyardmagazine"),
+    ("Martha's Vineyard Museum", "@mvmuseum"),
+    ("Martha's Vineyard Camp Meeting Association", "@mvcampmeeting"),
+    ("The Trustees", "@thetrustees"),
+    ("Mass Audubon", "@massaudubon"),
+]
+TOPIC_HANDLES = [
+    (re.compile(r"Polly Hill", re.I), "@pollyhillarboretum"),
+    (re.compile(r"Sheriff's Meadow", re.I), "@sheriffsmeadow"),
+    (re.compile(r"\bDerby\b"), "@mvderby"),
+    (re.compile(r"Campground|camp meeting|Tabernacle|Wesleyan Grove|Illumination", re.I), "@mvcampmeeting"),
+    (re.compile(r"Mytoi|Cape Poge|Wasque|Long Point", re.I), "@thetrustees"),
+]
+
+QUESTIONS = {
+    "lighthouse": "Which Vineyard lighthouse is your favorite?",
+    "gayhead": "When did you last watch the sun go down at the Gay Head cliffs?",
+    "cliffs": "When did you last watch the sun go down at the Gay Head cliffs?",
+    "lens": "Have you seen the Gay Head lens at the Museum?",
+    "fin": "Were you, or someone in your family, on the island for Jaws?",
+    "ferry": "What's your best (or worst) ferry story?",
+    "ship": "What's your best (or worst) ferry story?",
+    "chappyferry": "How many times have you ridden the Chappy ferry?",
+    "carousel": "Did you ever catch the brass ring?",
+    "gingerbread": "Do you have a favorite cottage in the Campground?",
+    "tabernacle": "Have you been to Illumination Night?",
+    "lantern": "Have you been to Illumination Night?",
+    "fish": "What's the best fish you've caught off the Vineyard?",
+    "train": "Can you picture a train running along State Beach?",
+    "fair": "What's your must-do at the Ag Fair?",
+    "barn": "What's your favorite stop in West Tisbury?",
+    "chicken": "Have you visited Nancy Luce's grave?",
+    "flower": "What's your favorite garden on the island?",
+    "tree": "Where's your favorite island walk?",
+    "whale": "Have you ever seen a whale off the Vineyard?",
+    "quahog": "Steamers, quahogs or oysters?",
+    "plane": "Do you fly or take the boat to the island?",
+    "umbrella": "What's your favorite Vineyard beach?",
+    "bike": "What's your favorite bike ride on the island?",
+    "sailboat": "What's your favorite harbor on the island?",
+    "lobsterpot": "Have you watched the sunset from Menemsha?",
+    "newspaper": "Gazette, Times, or both?",
+    "snow": "What's the wildest weather you've seen on the island?",
+    "thermometer": "What's the wildest weather you've seen on the island?",
+    "rain": "What's the wildest weather you've seen on the island?",
+    "storm": "Where were you for the last big storm on the island?",
+    "sun": "Where do you go on the hottest island days?",
+}
+
+
+def handles(e: dict, limit: int = 2) -> list[str]:
+    """Island accounts worth tagging: the fact's source first, then accounts tied to its subject."""
+    found = [h for name, h in SOURCE_HANDLES if e.get("source", "").startswith(name)]
+    found += [h for rx, h in TOPIC_HANDLES if rx.search(e.get("text", ""))]
+    return list(dict.fromkeys(found))[:limit]
+
+
+def question(e: dict) -> str:
+    """A conversation starter on about half the days (alternating), matched to the drawing or town."""
+    if e["day"].toordinal() % 2:
+        return ""
+    if e["art"] in QUESTIONS:
+        return QUESTIONS[e["art"]]
+    if e["town"] in TOWN_TAGS and e["town"] != "Island-wide":
+        return f"What's your favorite spot in {e['town']}?"
+    return "Did you know this one?"
+
+
 def caption(e: dict) -> str:
     day = e["day"]
-    lead = {"dated": f"On this day in {e['year']}: ", "fact": "Island fact: ", "weather": ""}[e["kind"]]
-    lines = [f"{day.strftime('%B %-d')} on Martha's Vineyard", "", lead + e["text"]]
+    date = day.strftime("%B %-d")
+    place = "" if e["town"] in ("Island-wide", "") else f" · {e['town']}"
+    first = {"dated": f"{date} in Martha's Vineyard history{place}",
+             "fact": f"Martha's Vineyard island fact{place}",
+             "weather": f"{date} in Martha's Vineyard weather history"}[e["kind"]]
+    lead = {"dated": f"On this day in {e['year']}: ", "fact": "", "weather": ""}[e["kind"]]
+    lines = [first, "", lead + e["text"]]
     if e.get("bonus"):
         lines += ["", "Weather almanac: " + e["bonus"]]
-    lines += ["", f"Source: {e['source']}", "", f"{BRAND} · {HANDLE}"]
-    tags = HASHTAGS + [TOWN_TAGS.get(e["town"], "#vineyardlife")]
-    lines.append(" ".join(dict.fromkeys(tags))[:200])
+    q = question(e)
+    if q:
+        lines += ["", q]
+    tagged = handles(e)
+    lines += ["", f"Source: {e['source']}" + (f" {' '.join(tagged)}" if tagged else ""), "",
+              f"{BRAND} · {HANDLE} · islandalmanac.com"]
+    tags = ["#marthasvineyard", "#mvhistory", TOWN_TAGS.get(e["town"], "#vineyardlife"), "#onthisday", "#islandalmanac"]
+    lines.append(" ".join(dict.fromkeys(tags)))      # Instagram counts at most 5
     return "\n".join(lines)
 
 

@@ -149,6 +149,38 @@ def publish_image(image_url: str, caption: str | None = None, story: bool = Fals
     return media_id
 
 
+def _wait(cid: str, tries: int = 40) -> None:
+    for _ in range(tries):
+        status = _api("GET", cid, fields="status_code").get("status_code")
+        if status == "FINISHED":
+            return
+        if status in ("ERROR", "EXPIRED"):
+            raise PublishError(f"container {cid} status {status}")
+        time.sleep(3)
+    raise PublishError(f"container {cid} never finished")
+
+
+def publish_carousel(image_urls: list[str], caption: str, location_id: str | None = None) -> str:
+    """Post up to 10 images as one swipeable carousel. Returns the IG media id."""
+    children = []
+    for url in image_urls[:10]:
+        cid = _api("POST", f"{_uid()}/media", image_url=url, is_carousel_item="true")["id"]
+        _wait(cid)
+        children.append(cid)
+    params = {"media_type": "CAROUSEL", "children": ",".join(children), "caption": caption[:2200]}
+    if location_id:
+        params["location_id"] = location_id
+    try:
+        cid = _api("POST", f"{_uid()}/media", **params)["id"]
+    except PublishError:
+        params.pop("location_id", None)
+        cid = _api("POST", f"{_uid()}/media", **params)["id"]
+    _wait(cid)
+    media_id = _api("POST", f"{_uid()}/media_publish", creation_id=cid)["id"]
+    log.info("published carousel %s (%d slides)", media_id, len(children))
+    return media_id
+
+
 def publish_reel(video: Path, caption: str | None = None, location_id: str | None = None,
                  thumb_offset_ms: int = 300) -> str:
     """Upload an MP4 straight to Meta (resumable upload, no hosting needed) and publish it as a Reel."""
