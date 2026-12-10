@@ -477,7 +477,9 @@ async function boot(){
   $("kFrame").innerHTML=Object.entries(SHOP.frames).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
   $("kShip").textContent=SHOP.note||"";
   const saved=/^#print-(\d{4}-\d{2}-\d{2})$/.exec(location.hash);
-  kSet(saved?saved[1]:(today.getFullYear()-30)+"-06-14");
+  // With no date in the link, open on one of a few days that have a strong story of their own.
+  const SHOWCASE=["1974-08-03","1975-06-20","1950-05-18","1966-07-30","1961-08-20","1979-08-27"];
+  kSet(saved?saved[1]:SHOWCASE[Math.floor(Math.random()*SHOWCASE.length)]);
   if(saved)$("print").scrollIntoView();
   update();
 }
