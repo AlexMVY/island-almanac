@@ -183,6 +183,9 @@ select{font:500 16px Inter,sans-serif;min-height:44px;padding:0 36px 0 14px;bord
 .kform input:focus-visible{outline:3px solid #EF9F27;outline-offset:2px}
 .kform .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .kform select{width:100%}
+.kpreview{max-width:560px;justify-self:center;width:100%}
+.kmatch{font:italic 15px/1.45 Lora,Georgia,serif;color:var(--soft);margin:0 0 12px;min-height:1.45em}
+.kmatch.hit::before{content:"\2726  ";color:#EF9F27;font-style:normal}
 .kdate{border:0;padding:0;margin:0;display:grid;gap:5px;min-width:0}
 .kdate legend{font:600 13px Inter,sans-serif;color:var(--soft);padding:0;margin-bottom:5px}
 .kdate .three{display:grid;grid-template-columns:1.6fr 1fr 1.1fr;gap:10px}
@@ -202,7 +205,7 @@ select{font:500 16px Inter,sans-serif;min-height:44px;padding:0 36px 0 14px;bord
 .sheet{aspect-ratio:3/4;background:#FBF5EA;display:grid;place-items:center}
 .sheet svg{width:100%;height:100%;display:block}
 .sheet .wait{font:500 14px Inter,sans-serif;color:#55657A}
-@media(max-width:860px){.kgrid{grid-template-columns:minmax(0,1fr)}.frame{order:-1}}
+@media(max-width:860px){.kgrid{grid-template-columns:minmax(0,1fr)}.kpreview{order:-1}}
 </style>
 <section class="band keep" id="print">
   <div class="wrap">
@@ -230,7 +233,10 @@ select{font:500 16px Inter,sans-serif;min-height:44px;padding:0 36px 0 14px;bord
         <p class="kmsg" id="kMsg" role="status"></p>
         <p class="knote" id="kShip"></p>
       </form>
-      <div class="frame" id="kFrameBox"><div class="sheet" id="kSheet" role="img" aria-label="Preview of the framed almanac page"><span class="wait">Setting the page…</span></div></div>
+      <div class="kpreview">
+        <p class="kmatch" id="kMatch" role="status" aria-live="polite"></p>
+        <div class="frame" id="kFrameBox"><div class="sheet" id="kSheet" role="img" aria-label="Preview of the framed almanac page"><span class="wait">Setting the page…</span></div></div>
+      </div>
     </div>
   </div>
 </section>
@@ -487,11 +493,13 @@ async function update(){
   const s=SHOP.sizes[$("kSize").value];
   $("kPrice").innerHTML=money(s.price)+"<small>framed, shipping included</small>";
   $("kFrameBox").className="frame "+$("kFrame").value;
-  if(!LIB.parseDate(date)){$("kMsg").textContent=$("kYear").value.length<4?"Type a four-digit year, 1850 or later.":"Pick a date between 1850 and today.";$("kMsg").className="kmsg err";return}
+  if(!LIB.parseDate(date)){$("kMsg").textContent=$("kYear").value.length<4?"Type a four-digit year, 1850 or later.":"Pick a date between 1850 and today.";$("kMsg").className="kmsg err";$("kMatch").textContent="";return}
   $("kMsg").textContent="";$("kMsg").className="kmsg";
   const hist=await loadHist(date.slice(5));
   if(t!==ticket)return;
-  const {svg}=LIB.keepsake({date,note,fonts:FONTS,data:DATA,history:hist,compact:!!s.compact});
+  const {svg,fact}=LIB.keepsake({date,note,fonts:FONTS,data:DATA,history:hist,compact:!!s.compact});
+  const P=LIB.parseDate(date),mn=LIB.matchNote(fact,P.y,P.m,P.d);
+  $("kMatch").textContent=mn.text;$("kMatch").className="kmatch "+mn.tone;
   $("kSheet").innerHTML=svg;
   history_replace(date);
   const buy=$("kBuy");buy.disabled=!SHOP.checkout;

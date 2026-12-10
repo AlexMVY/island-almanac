@@ -116,12 +116,22 @@ function storyFor(data, y, m, d) {
   const info = t => (data.years || []).find(e => e[1] === t) || [];
   if (sameDay.length) { const e = sameDay[0], i = info(e[3]);
     return { ...base, text: e[3], year: e[2], kind: "dated", town: i[4] || base.town, art: i[5] || base.art,
-      kicker: `On this day in ${e[2]}`, src: base.text === e[3] ? base.source : "" }; }
+      kicker: `On this day in ${e[2]}`, src: base.text === e[3] ? base.source : "", match: e[2] === y ? "exact" : "day" }; }
   const sameYear = (data.years || []).filter(e => e[0] === y);
   if (sameYear.length) { const e = sameYear[0];
     return { ...base, text: e[1], year: y, kind: "year", town: e[4] || base.town, art: e[5] || base.art,
-      kicker: `On the island in ${y}`, src: "" }; }
-  return { ...base, kicker: `From the almanac for ${MONTHS[m - 1]} ${d}`, src: base.source };
+      kicker: `On the island in ${y}`, src: "", match: "year" }; }
+  return { ...base, kicker: `From the almanac for ${MONTHS[m - 1]} ${d}`, src: base.source, match: "fact" };
+}
+// One line for the shopper saying what kind of story their page carries.
+export function matchNote(fact, y, m, d) {
+  const md = `${MONTHS[m - 1]} ${d}`;
+  switch (fact.match) {
+    case "exact": return { tone: "hit", text: `Something happened on the island on ${md}, ${y}. It leads your page.` };
+    case "day": return { tone: "near", text: `Nothing's on record for ${md}, ${y}, so your page tells what happened on ${md} in ${fact.year}.` };
+    case "year": return { tone: "near", text: `Nothing's on record for ${md}, so your page tells another island story from ${y}.` };
+    default: return { tone: "near", text: `Nothing's on record for ${md} or ${y}, so your page carries an island fact instead.` };
+  }
 }
 function nearbyYear(data, y, used) {
   const pool = (data.years || []).filter(e => e[1] !== used);
