@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: node print/quote.mjs
+      - run: node print/quote.mjs GLOBAL-CFP-6X8 GLOBAL-CFP-9X12 GLOBAL-CFP-8X10 GLOBAL-CFP-11X14 GLOBAL-CFP-8X8 GLOBAL-CFP-A4 GLOBAL-CFP-6X6
         env:
           PRODIGI_API_KEY: ${{ secrets.PRODIGI_API_KEY }}
           PRODIGI_ENV: live
