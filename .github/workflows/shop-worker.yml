@@ -28,6 +28,8 @@ jobs:
           echo "ready=true" >> "$GITHUB_OUTPUT"
           # Tolerate a pasted token with spaces, a line break or a leading "Bearer".
           t=$(printf %s "$CLOUDFLARE_API_TOKEN" | tr -d '[:space:]' | sed 's/^Bearer//')
+          case "$t" in *[!A-Za-z0-9_-]*) shape="has unexpected characters";; *) shape="looks clean";; esac
+          echo "token check: ${#t} characters, $shape, starts with cfut_: $([ "${t#cfut_}" != "$t" ] && echo yes || echo no)"
           echo "::add-mask::$t"; CLOUDFLARE_API_TOKEN=$t; echo "CLOUDFLARE_API_TOKEN=$t" >> "$GITHUB_ENV"
           api() {   # prints the JSON body; on failure shows Cloudflare's error message and stops
             out=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" "$@")
