@@ -1,0 +1,124 @@
+// Send paid framed-print orders to the print lab (Prodigi). Runs hourly from GitHub Actions.
+//
+// For each paid Stripe Checkout session from the last 10 days that has no lab order yet:
+//   1. render the print from the live site's data (exactly what the customer previewed),
+//   2. store the file on the shop worker under an unguessable name,
+//   3. create the Prodigi order (the Stripe session id is the idempotency key, so a re-run
+//      can never order twice),
+//   4. write the lab's order id back onto the Stripe payment so it is skipped next time.
+// Problems open a GitHub issue. This repo is public, so nothing about the customer (name,
+// address, email, their line of text) is ever logged or put in an issue.
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { renderPrint } from "./render.mjs";
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const SHOP = JSON.parse(fs.readFileSync(path.join(ROOT, "site", "shop.json"), "utf8"));
+const env = process.env;
+const STRIPE = env.STRIPE_SECRET_KEY, PRODIGI = env.PRODIGI_API_KEY;
+const ASSET_TOKEN = STRIPE ? crypto.createHash("sha256").update("asset:" + STRIPE).digest("hex") : "";   // same as the worker
+const SHOP_API = (env.SHOP_API || "").replace(/\/$/, "");
+const SITE = (env.SITE_URL || "https://islandalmanac.com").replace(/\/$/, "");
+const PRODIGI_URL = env.PRODIGI_URL || (env.PRODIGI_ENV === "live" ? "https://api.prodigi.com/v4.0" : "https://api.sandbox.prodigi.com/v4.0");
+const DRY = process.argv.includes("--dry-run");
+const tail = id => "…" + String(id).slice(-8);
+
+async function stripe(method, p, form) {
+  const r = await fetch((env.STRIPE_API || "https://api.stripe.com/v1/") + p, {
+    method, body: form ? new URLSearchParams(form) : undefined,
+    headers: { authorization: `Bearer ${STRIPE}`, ...(form ? { "content-type": "application/x-www-form-urlencoded" } : {}) },
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error(`Stripe ${r.status}: ${(j.error && j.error.message) || "error"}`);
+  return j;
+}
+
+async function paidSessions() {
+  const since = Math.floor(Date.now() / 1000) - 10 * 86400;
+  const out = [];
+  let after = "";
+  for (;;) {
+    const q = `checkout/sessions?limit=100&status=complete&created[gte]=${since}&expand[]=data.payment_intent` + (after ? `&starting_after=${after}` : "");
+    const j = await stripe("GET", q);
+    for (const s of j.data) if (s.metadata && s.metadata.kind === "print" && s.payment_status === "paid") out.push(s);
+    if (!j.has_more) break;
+    after = j.data[j.data.length - 1].id;
+  }
+  return out;
+}
+
+function recipient(s) {
+  const ship = (s.collected_information && s.collected_information.shipping_details) || s.shipping_details;
+  if (!ship || !ship.address) throw new Error("no shipping address on the session");
+  const a = ship.address, c = s.customer_details || {};
+  const rec = { name: ship.name || c.name, address: { line1: a.line1, line2: a.line2 || undefined,
+    postalOrZipCode: a.postal_code, countryCode: a.country, townOrCity: a.city, stateOrCounty: a.state || undefined } };
+  if (c.email) rec.email = c.email;
+  if (c.phone) rec.phoneNumber = c.phone;
+  return rec;
+}
+
+async function getJSON(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${r.status} for ${url.replace(SITE, "site")}`);
+  return r.json();
+}
+
+async function fulfil(s, liveData) {
+  const m = s.metadata, size = SHOP.sizes[m.size], frame = m.frame;
+  if (!size || !SHOP.frames[frame]) throw new Error("unknown size or frame on the session");
+  const history = await getJSON(`${SITE}/history/${m.date.slice(5)}.json`).catch(() => null);
+  const { jpg } = renderPrint({ date: m.date, note: m.note || "", widthPx: size.px, data: liveData, history });
+  const key = crypto.createHash("sha256").update(s.id + ":" + ASSET_TOKEN).digest("hex").slice(0, 40) + ".jpg";
+  const url = `${SHOP_API}/asset/${key}`;
+  if (DRY) { fs.writeFileSync(path.join(ROOT, "out", `order-${s.id.slice(-8)}.jpg`), jpg); return "dry-run"; }
+  const up = await fetch(url, { method: "PUT", body: jpg, headers: { authorization: `Bearer ${ASSET_TOKEN}`, "content-type": "image/jpeg" } });
+  if (!up.ok) throw new Error(`storing the print file failed (${up.status})`);
+
+  const order = {
+    merchantReference: s.id, idempotencyKey: s.id, shippingMethod: "Standard", recipient: recipient(s),
+    items: [{ merchantReference: `${m.date}-${m.size}`, sku: size.sku, copies: 1, sizing: "fillPrintArea",
+      attributes: { color: frame }, assets: [{ printArea: "default", url }] }],
+    metadata: { date: m.date },
+  };
+  const r = await fetch(`${PRODIGI_URL}/Orders`, { method: "POST", body: JSON.stringify(order),
+    headers: { "X-API-Key": PRODIGI, "content-type": "application/json" } });
+  const j = await r.json().catch(() => ({}));
+  const id = j.order && j.order.id;
+  if (!r.ok || !id) {
+    const why = (j.failures && JSON.stringify(Object.keys(j.failures))) || j.outcome || r.status;
+    throw new Error(`Prodigi did not accept the order (${why})`);
+  }
+  await stripe("POST", `payment_intents/${s.payment_intent.id}`, { "metadata[prodigi_order]": id });
+  return id;
+}
+
+async function openIssue(s, err) {
+  if (!env.GITHUB_TOKEN || !env.GITHUB_REPOSITORY) return;
+  const title = `Print order needs attention: ${tail(s.id)}`;
+  const api = `https://api.github.com/repos/${env.GITHUB_REPOSITORY}`;
+  const h = { authorization: `Bearer ${env.GITHUB_TOKEN}`, accept: "application/vnd.github+json" };
+  const open = await (await fetch(`${api}/issues?state=open&labels=print-order&per_page=100`, { headers: h })).json();
+  if (Array.isArray(open) && open.some(i => i.title === title)) return;
+  await fetch(`${api}/issues`, { method: "POST", headers: h, body: JSON.stringify({ title, labels: ["print-order"],
+    body: `A paid print order could not be sent to the print lab.\n\n- Stripe checkout session ending **${s.id.slice(-8)}** (find it in the Stripe dashboard under Payments)\n- Problem: ${String(err.message).slice(0, 300)}\n\nThe hourly job keeps retrying. Close this issue once it's sorted.` }) });
+}
+
+async function main() {
+  if (!STRIPE || !PRODIGI || !ASSET_TOKEN || !SHOP_API) { console.log("Shop not set up yet; nothing to do."); return; }
+  const sessions = await paidSessions();
+  const todo = sessions.filter(s => !(s.payment_intent && s.payment_intent.metadata && s.payment_intent.metadata.prodigi_order));
+  console.log(`${sessions.length} paid print orders in the last 10 days, ${todo.length} to send.`);
+  if (!todo.length) return;
+  const liveData = await getJSON(`${SITE}/data.json`);
+  let failed = 0;
+  for (const s of todo) {
+    try { console.log(`sent ${tail(s.id)} -> ${await fulfil(s, liveData)}`); }
+    catch (e) { failed++; console.log(`FAILED ${tail(s.id)}: ${e.message}`); await openIssue(s, e).catch(() => {}); }
+  }
+  if (failed) process.exitCode = 1;
+}
+
+main().catch(e => { console.log("order job error:", e.message); process.exitCode = 1; });

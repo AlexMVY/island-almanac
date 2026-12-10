@@ -1,0 +1,12 @@
+name = "island-almanac-shop"
+main = "index.js"
+compatibility_date = "2026-11-01"
+
+# Filled in by the deploy workflow (it creates the namespace on first run).
+[[kv_namespaces]]
+binding = "ASSETS"
+id = "KV_NAMESPACE_ID"
+
+[vars]
+SITE = "https://islandalmanac.com"
+STRIPE_TAX = "off"

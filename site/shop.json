@@ -1,0 +1,23 @@
+{
+  "checkout": "",
+  "sizes": {
+    "12x16": {
+      "label": "12 × 16 in",
+      "price": 8900,
+      "sku": "GLOBAL-CFP-12X16",
+      "px": 3600
+    },
+    "18x24": {
+      "label": "18 × 24 in",
+      "price": 13900,
+      "sku": "GLOBAL-CFP-18X24",
+      "px": 5400
+    }
+  },
+  "frames": {
+    "black": "Black",
+    "white": "White",
+    "natural": "Natural wood"
+  },
+  "note": "A museum-quality giclée print in a solid wood frame, made to order by our print partner and shipped ready to hang. US addresses only; shipping is included."
+}

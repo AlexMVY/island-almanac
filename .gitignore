@@ -4,3 +4,7 @@ state.json
 .env
 .venv/
 __pycache__/
+site/history/
+print/node_modules/
+worker/.wrangler/
+worker/node_modules/

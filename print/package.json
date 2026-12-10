@@ -1,0 +1,10 @@
+{
+  "name": "island-almanac-print",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "jpeg-js": "^0.4.4",
+    "opentype.js": "^1.3.4"
+  }
+}

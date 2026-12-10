@@ -112,7 +112,7 @@ a{color:inherit}
         <div class="src" id="hSrc"></div>
         <div class="cta">
           <a class="btn accent" href="#lookup">Look up your birthday <span aria-hidden="true">↓</span></a>
-          <a class="btn" href="https://www.instagram.com/island_almanac/">@island_almanac</a>
+          <a class="btn" href="#print">Frame a day</a>
         </div>
       </div>
       <div class="disc" role="img" id="hArtWrap" aria-label="Line drawing"><div id="hArt"></div></div>
@@ -169,6 +169,57 @@ select{font:500 16px Inter,sans-serif;min-height:44px;padding:0 36px 0 14px;bord
         </div>
       </div>
     </article>
+  </div>
+</section>
+
+<style>
+.keep{border-top:2px solid var(--line)}
+.keep h2{font-size:clamp(32px,4.4vw,48px)}
+.keep .intro{color:var(--soft);max-width:62ch;margin:12px 0 24px}
+.kgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,64px);align-items:start}
+.kform{display:grid;gap:16px}
+.kform label{display:grid;gap:5px;font:600 13px Inter,sans-serif;color:var(--soft)}
+.kform input{font:500 16px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--chip);color:var(--ink);width:100%}
+.kform input:focus-visible{outline:3px solid #EF9F27;outline-offset:2px}
+.kform .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kform select{width:100%}
+.count{font-weight:500;justify-self:end;margin-top:-2px}
+.price{font:500 34px/1 Lora,serif}
+.price small{font:500 14px Inter,sans-serif;color:var(--soft);margin-left:8px}
+.knote{font-size:14px;color:var(--soft);margin:0}
+.kmsg{font-size:15px;min-height:1.5em;margin:0}
+.kmsg.err{color:#B4361C}
+.thanks{background:#DDEEE5;color:#0B3A4A;border-radius:16px;padding:16px 20px;margin-bottom:24px;font-weight:500}
+.thanks[hidden]{display:none}
+.frame{--fc:#1E1E1E;padding:clamp(14px,2.4vw,26px);background:var(--fc);border-radius:3px;box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 18px 40px rgba(4,44,83,.22),0 3px 8px rgba(4,44,83,.18);max-width:560px;justify-self:center;width:100%}
+.frame.white{--fc:#F4F1EA;box-shadow:0 0 0 1px #D8D0C2 inset,0 18px 40px rgba(4,44,83,.18),0 3px 8px rgba(4,44,83,.14)}
+.frame.natural{--fc:#B88A5A;background:linear-gradient(135deg,#C99C6A,#A97A4B)}
+.sheet{aspect-ratio:3/4;background:#FBF5EA;display:grid;place-items:center}
+.sheet svg{width:100%;height:100%;display:block}
+.sheet .wait{font:500 14px Inter,sans-serif;color:#55657A}
+@media(max-width:860px){.kgrid{grid-template-columns:minmax(0,1fr)}.frame{order:-1}}
+</style>
+<section class="band keep" id="print">
+  <div class="wrap">
+    <p class="thanks" id="kThanks" hidden>Thank you! Your order is in. You'll get a receipt by email now and tracking when your print ships.</p>
+    <h2>A page from your day on the island</h2>
+    <p class="intro">Pick any date since 1850: a wedding, a birth, the summer you first came over on the ferry. We'll set it as an almanac page with that day's island story, Edgartown's weather that day, the sunrise, the moon, and a line of your own, framed and shipped to your door.</p>
+    <div class="kgrid">
+      <form class="kform" id="kForm" novalidate>
+        <label>Date<input type="date" id="kDate" min="1850-01-01" required></label>
+        <label>Your line (optional)<input type="text" id="kNote" maxlength="60" placeholder="For Sarah &amp; Tom, married on the island" autocomplete="off"></label>
+        <span class="count knote" id="kCount">0 / 60</span>
+        <div class="two">
+          <label>Size<select id="kSize"></select></label>
+          <label>Frame<select id="kFrame"></select></label>
+        </div>
+        <div class="price" id="kPrice"></div>
+        <div><button class="btn accent" type="submit" id="kBuy">Order framed print</button></div>
+        <p class="kmsg" id="kMsg" role="status"></p>
+        <p class="knote" id="kShip"></p>
+      </form>
+      <div class="frame" id="kFrameBox"><div class="sheet" id="kSheet" role="img" aria-label="Preview of the framed almanac page"><span class="wait">Setting the page…</span></div></div>
+    </div>
   </div>
 </section>
 
@@ -370,6 +421,66 @@ function init(){
 fetch("data.json").then(r=>r.json()).then(j=>{DATA=j;init()})
   .catch(()=>{$("hText").textContent="Today's card is on Instagram at @island_almanac."});
 }
+</script>
+
+<script type="module">
+const $=id=>document.getElementById(id);
+const today=new Date(), iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+$("kDate").max=iso(today);
+const params=new URLSearchParams(location.search);
+if(params.get("order")==="success"){$("kThanks").hidden=false;history.replaceState(null,"",location.pathname+"#print");}
+let SHOP=null,LIB=null,DATA=null,FONTS=null;const HIST={};
+const money=c=>"$"+(c/100).toFixed(c%100?2:0);
+async function boot(){
+  const [shop,lib,ot,data]=await Promise.all([fetch("shop.json").then(r=>r.json()),import("./keepsake.js"),import("./vendor/opentype.module.js"),fetch("data.json").then(r=>r.json())]);
+  SHOP=shop;LIB=lib;DATA=data;
+  const entries=await Promise.all(Object.entries(lib.FONT_FILES).map(async([k,f])=>[k,ot.parse(await (await fetch("fonts/"+f)).arrayBuffer())]));
+  FONTS=Object.fromEntries(entries);
+  $("kSize").innerHTML=Object.entries(SHOP.sizes).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join("");
+  $("kFrame").innerHTML=Object.entries(SHOP.frames).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+  $("kShip").textContent=SHOP.note||"";
+  const saved=/^#print-(\d{4}-\d{2}-\d{2})$/.exec(location.hash);
+  $("kDate").value=saved?saved[1]:(today.getFullYear()-30)+"-06-14";
+  if(saved)$("print").scrollIntoView();
+  update();
+}
+async function loadHist(md){
+  if(!(md in HIST))HIST[md]=await fetch("history/"+md+".json").then(r=>r.ok?r.json():null).catch(()=>null);
+  return HIST[md];
+}
+let ticket=0;
+async function update(){
+  if(!SHOP||!FONTS)return;
+  const t=++ticket, date=$("kDate").value, note=$("kNote").value;
+  $("kCount").textContent=note.length+" / 60";
+  const s=SHOP.sizes[$("kSize").value];
+  $("kPrice").innerHTML=money(s.price)+"<small>framed, shipping included</small>";
+  $("kFrameBox").className="frame "+$("kFrame").value;
+  if(!LIB.parseDate(date)){$("kMsg").textContent="Pick a date between 1850 and today.";$("kMsg").className="kmsg err";return}
+  $("kMsg").textContent="";$("kMsg").className="kmsg";
+  const hist=await loadHist(date.slice(5));
+  if(t!==ticket)return;
+  const {svg}=LIB.keepsake({date,note,fonts:FONTS,data:DATA,history:hist});
+  $("kSheet").innerHTML=svg;
+  history_replace(date);
+  const buy=$("kBuy");buy.disabled=!SHOP.checkout;
+  buy.textContent=SHOP.checkout?"Order framed print":"Ordering opens soon";
+}
+function history_replace(date){window.history.replaceState(null,"","#print-"+date)}
+$("kForm").addEventListener("input",update);
+$("kForm").addEventListener("submit",async ev=>{
+  ev.preventDefault();
+  if(!SHOP.checkout||!LIB.parseDate($("kDate").value))return;
+  const b=$("kBuy");b.disabled=true;$("kMsg").className="kmsg";$("kMsg").textContent="Opening secure checkout…";
+  try{
+    const r=await fetch(SHOP.checkout,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({date:$("kDate").value,note:LIB.cleanNote($("kNote").value),size:$("kSize").value,frame:$("kFrame").value})});
+    const j=await r.json();
+    if(!r.ok||!j.url)throw new Error(j.error||"checkout");
+    location.href=j.url;
+  }catch(e){$("kMsg").className="kmsg err";$("kMsg").textContent="Checkout didn't open. Please try again in a minute.";b.disabled=false}
+});
+const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();boot().catch(()=>{$("kSheet").innerHTML='<span class="wait">The preview didn\'t load. Refresh to try again.</span>'})}},{rootMargin:"600px"});
+io.observe($("print"));
 </script>
 </body>
 </html>

@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from islandmorning import almanac, art, astro, fetch  # noqa: E402
-from islandmorning.almanac_data.events import SOURCES  # noqa: E402
+from islandmorning.almanac_data.events import DATED, SOURCES  # noqa: E402
 
 logging.basicConfig(level=logging.WARNING)
 OUT = ROOT / "site" / "data.json"
@@ -49,6 +49,29 @@ def tides_and_sun(today: dt.date, days: int = 4) -> dict:
     return out
 
 
+def write_history() -> None:
+    """Edgartown's daily weather for every year, one small file per calendar date (for the keepsake prints)."""
+    try:
+        rows = almanac._station_data()
+    except Exception as e:  # noqa: BLE001
+        print(f"weather history unavailable: {e}")
+        return
+    by_md: dict = {}
+    for r in rows:
+        vals = [almanac._num(v) for v in r[1:5]]
+        if vals[0] is None and vals[1] is None:
+            continue
+        vals = [None if v is None else ("T" if v == 0.001 else (int(v) if i < 2 else round(v, 2)))
+                for i, v in enumerate(vals)]
+        by_md.setdefault(r[0][5:], {})[r[0][:4]] = vals
+    hist = OUT.parent / "history"
+    hist.mkdir(exist_ok=True)
+    for md, years in by_md.items():
+        (hist / f"{md}.json").write_text(json.dumps({"station": "Edgartown, MA (NOAA cooperative station)",
+                                                     "y": years}, separators=(",", ":")))
+    print(f"wrote {len(by_md)} weather history files")
+
+
 def main() -> None:
     days = {}
     for i in range(366):
@@ -58,6 +81,10 @@ def main() -> None:
             "kind": e["kind"], "kicker": e["kicker"], "big": big_line(e), "text": e["text"],
             "town": e["town"], "art": e["art"], "source": e["source"], "url": e.get("url", ""),
         }
+        if e["kind"] == "weather":                              # prints use an island fact on weather days
+            f = almanac.fallback_fact(day)
+            days[day.strftime("%m-%d")]["alt"] = {"text": f["text"], "town": f["town"], "art": f["art"],
+                                                  "source": f["source"], "url": f.get("url", "")}
     drawings = {}
     for name in art.DRAWINGS:
         body = art.DRAWINGS[name]
@@ -73,7 +100,9 @@ def main() -> None:
     (OUT.parent / "favicon.svg").parent.mkdir(exist_ok=True)
     (OUT.parent / "favicon.svg").write_text(seal)
     data_today = tides_and_sun(dt.datetime.now(astro.TZ).date())
-    data = {"today": data_today, "seal": " ".join(seal.split()), "built": dt.date.today().isoformat(), "days": days, "drawings": drawings,
+    dated = sorted([m, d, y, t] for m, d, y, t, *_ in DATED)
+    write_history()
+    data = {"today": data_today, "dated": dated, "seal": " ".join(seal.split()), "built": dt.date.today().isoformat(), "days": days, "drawings": drawings,
             "art_names": almanac.ART_NAMES, "sources": [{"name": n, "url": u} for n, u in sources]}
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))

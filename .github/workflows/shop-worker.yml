@@ -1,0 +1,53 @@
+name: Shop worker
+
+# Deploys worker/ (the checkout service) to Cloudflare. Needs the CLOUDFLARE_API_TOKEN secret
+# (permissions: Workers Scripts Edit, Workers KV Storage Edit, Account Settings Read).
+on:
+  push:
+    branches: [main]
+    paths: ["worker/**", "site/shop.json", ".github/workflows/shop-worker.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Find the Cloudflare account and the print-file store
+        id: cf
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "No CLOUDFLARE_API_TOKEN secret yet; skipping."; echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+          api() { curl -sf -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" "$@"; }
+          acct=$(api https://api.cloudflare.com/client/v4/accounts | jq -r '.result[0].id')
+          [ -n "$acct" ] && [ "$acct" != null ] || { echo "Token can't see an account"; exit 1; }
+          base=https://api.cloudflare.com/client/v4/accounts/$acct/storage/kv/namespaces
+          ns=$(api "$base?per_page=100" | jq -r '.result[] | select(.title=="island-almanac-prints") | .id')
+          if [ -z "$ns" ]; then ns=$(api -X POST "$base" -d '{"title":"island-almanac-prints"}' | jq -r '.result.id'); fi
+          sed -i "s/KV_NAMESPACE_ID/$ns/" worker/wrangler.toml
+          echo "account=$acct" >> "$GITHUB_OUTPUT"
+          sub=$(api https://api.cloudflare.com/client/v4/accounts/$acct/workers/subdomain | jq -r '.result.subdomain')
+          echo "subdomain=$sub" >> "$GITHUB_OUTPUT"
+      - name: Deploy
+        if: steps.cf.outputs.ready == 'true'
+        working-directory: worker
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ steps.cf.outputs.account }}
+        run: npx --yes wrangler@4 deploy
+      - name: Set the worker's secrets
+        if: steps.cf.outputs.ready == 'true'
+        working-directory: worker
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ steps.cf.outputs.account }}
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+        run: |
+          if [ -n "$STRIPE_SECRET_KEY" ]; then printf %s "$STRIPE_SECRET_KEY" | npx --yes wrangler@4 secret put STRIPE_SECRET_KEY; fi
+          echo "Shop worker: https://island-almanac-shop.${{ steps.cf.outputs.subdomain }}.workers.dev"

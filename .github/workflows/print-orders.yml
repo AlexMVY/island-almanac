@@ -1,0 +1,35 @@
+name: Print orders
+
+# Hourly: send paid framed-print orders from Stripe to the print lab (Prodigi).
+# Does nothing until the shop secrets are added. See print/SETUP.md.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write        # opens an issue if an order can't be sent
+
+concurrency:
+  group: print-orders
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --no-audit --no-fund --prefix print
+      - name: Send new orders
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          PRODIGI_API_KEY: ${{ secrets.PRODIGI_API_KEY }}
+          PRODIGI_ENV: ${{ vars.PRODIGI_ENV || 'sandbox' }}
+          SHOP_API: ${{ vars.SHOP_API }}
+          SITE_URL: ${{ vars.SITE_URL || 'http://islandalmanac.com' }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node print/order.mjs
