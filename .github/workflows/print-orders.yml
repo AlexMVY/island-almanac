@@ -30,6 +30,6 @@ jobs:
           PRODIGI_API_KEY: ${{ secrets.PRODIGI_API_KEY }}
           PRODIGI_ENV: ${{ vars.PRODIGI_ENV || 'live' }}
           SHOP_API: ${{ vars.SHOP_API || 'https://island-almanac-shop.islandalmanac.workers.dev' }}
-          SITE_URL: ${{ vars.SITE_URL || 'http://islandalmanac.com' }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://islandalmanac.com' }}
           GITHUB_TOKEN: ${{ github.token }}
         run: node print/order.mjs
