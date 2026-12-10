@@ -60,6 +60,9 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ steps.cf.outputs.account }}
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
         run: |
+          STRIPE_SECRET_KEY=$(printf %s "$STRIPE_SECRET_KEY" | tr -d '[:space:]')
+          echo "::add-mask::$STRIPE_SECRET_KEY"
+          echo "Stripe key length: ${#STRIPE_SECRET_KEY}, begins: $(printf %s "$STRIPE_SECRET_KEY" | cut -c1-3)…"
           case "$STRIPE_SECRET_KEY" in rk_live_*|sk_live_*) echo "Stripe key: live";; rk_test_*|sk_test_*) echo "Stripe key: TEST";; *) echo "Stripe key: unrecognized";; esac
           if [ -n "$STRIPE_SECRET_KEY" ]; then printf %s "$STRIPE_SECRET_KEY" | npx --yes wrangler@4 secret put STRIPE_SECRET_KEY; fi
           echo "Shop worker: https://island-almanac-shop.${{ steps.cf.outputs.subdomain }}.workers.dev"
