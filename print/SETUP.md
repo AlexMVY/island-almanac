@@ -22,8 +22,8 @@ Prices, sizes, Prodigi SKUs and frame colours live in `site/shop.json`.
 ## Then (Claude can do these)
 
 4. Run the **Shop worker** workflow. Its last line prints the worker address.
-5. Put `<worker address>/checkout` in `site/shop.json` as `checkout`, and set the repo
-   variable `SHOP_API` to the worker address.
+5. Put `https://island-almanac-shop.islandalmanac.workers.dev/checkout` in `site/shop.json` as `checkout`
+   (the order job already points at the worker).
 6. Test: order with Stripe's test card 4242 4242 4242 4242, run **Print orders**, and check
    the order appears in the Prodigi sandbox dashboard.
 7. Go live: swap both secrets for live keys, set the repo variable `PRODIGI_ENV=live`,
