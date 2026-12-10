@@ -1,8 +1,8 @@
 """Build islandmorning/almanac_data/calendar.csv: one entry for every day of the year.
 
-Dated events go on their own day. About 10% of the year (WEATHER_SHARE) is set aside
-for "weather" days, spaced evenly and filled at post time from Edgartown's NOAA
-records. Every other day gets an undated island fact, varying the drawing and town
+Dated events go on their own day. WEATHER_SHARE can set aside part of the year
+for "weather" days filled at post time from Edgartown's NOAA records; it is 0 now
+(all island facts), and weather days only appear if the fact pool runs short. Every other day gets an undated island fact, varying the drawing and town
 so neighbors don't repeat. Facts beyond what the year needs are kept as spares.
 
 Re-run after adding to events.py:  python tools/build_calendar.py
@@ -49,7 +49,7 @@ def _rank(f):
 pool.sort(key=_rank)
 gaps = [day for day in gaps if day.strftime("%m-%d") not in kept]
 
-WEATHER_SHARE = 0.10
+WEATHER_SHARE = 0.0
 n_gap = len(gaps)
 n_weather = max(round(len(days) * WEATHER_SHARE), n_gap - len(pool))
 weather_idx = {int((k + 0.5) * n_gap / n_weather) for k in range(n_weather)} if n_weather else set()
