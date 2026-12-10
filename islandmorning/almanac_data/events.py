@@ -1144,3 +1144,42 @@ FACTS += [
     ("In 1897 the state settled the Menemsha channel question, the boundary between Gay Head and Chilmark.", "Chilmark", "anchor", "tm178"),
     ("A nine-hole golf course opened near Lake Tashmoo in 1898.", "Tisbury", "flag", "tm179"),
 ]
+
+# --- MUSE batch 4 (Dec 10, 2026), checked against existing facts and our own NOAA Edgartown data ---
+SOURCES.update({
+    "noaa_edg": ("NOAA daily records, Edgartown cooperative station", "https://www.extremeweatherwatch.com/cities/edgartown"),
+    "mvm_ru246": ("Martha's Vineyard Museum finding aid RU 246", "https://www.mvmuseum.org/EAD_FindingAids/findingaid_get.php?record-unit=RU246"),
+    "gt_dukes": ("Genealogy Trails: Dukes County news", "http://genealogytrails.com/mass/dukes/news_fires.html"),
+    "csb_crowley": ("Classic Sailboats: the wreck of the Mertie B. Crowley", "https://classicsailboats.org/on-this-day-january-23-the-wreck-of-the-mertie-b-crowley/"),
+    "mvc_bg": ("Martha's Vineyard Commission: background", "https://www.mvcommission.org/about-the-mvc/background-mission"),
+    "w_wmvy": ("Wikipedia: WMVY", "https://en.wikipedia.org/wiki/WMVY"),
+    "w_cpl": ("Wikipedia: Cape Poge Light", "https://en.wikipedia.org/wiki/Cape_Poge_Light"),
+    "mm_west": ("Mass Moments: Oak Bluffs writer Dorothy West dies", "https://www.massmoments.org/moment-details/oak-bluffs-writer-dorothy-west-dies.html"),
+    "nws_juno": ("National Weather Service storm summary, Jan 2015", "https://www.wpc.ncep.noaa.gov/winter_storm_summaries/2015/storm2/stormsum_6.html"),
+    "clio_owc": ("The Clio: Old Whaling Church", "https://theclio.com/entry/166512"),
+})
+
+DATED += [
+    (10, 23, 1893, "The Boston Seaman's Friend Society opened a reading room in Vineyard Haven, the start of the Seamen's Bethel.", "Tisbury", "anchor", "mvm_ru246"),
+    (12, 10, 1902, "A gas explosion wrecked Dr. T. J. Walker's drug store in Edgartown. No one was seriously hurt.", "Edgartown", "flame", "gt_dukes"),
+    (1, 23, 1910, "The six-masted schooner Mertie B. Crowley grounded on Wasque Shoal. Edgartown fishermen took all 14 aboard off her rigging.", "Edgartown", "ship", "csb_crowley"),
+    (3, 14, 1974, "Islanders voted to create the Martha's Vineyard Commission, the planning agency that still shapes the Island.", "Island-wide", "scroll", "mvc_bg"),
+    (6, 1, 1981, "WMVY first signed on at 92.7 FM in Tisbury.", "Tisbury", "compass", "w_wmvy"),
+    (9, 28, 1987, "Cape Poge Light joined the National Register of Historic Places.", "Edgartown", "lighthouse", "w_cpl"),
+    (8, 16, 1998, "Dorothy West, Oak Bluffs writer and the last of the Harlem Renaissance, died at 91.", "Oak Bluffs", "book", "mm_west"),
+    (11, 7, 2013, "Friends of Mvyradio bought the 88.7 FM license, bringing WMVY back to the radio dial.", "Tisbury", "compass", "w_wmvy"),
+    (1, 27, 2015, "Winter Storm Juno brought blizzard conditions, with gusts to 60 miles an hour.", "Island-wide", "snow", "nws_juno"),
+    (12, 28, 1950, "Edgartown fell to 5 below zero, its coldest December reading on record.", "Edgartown", "snow", "noaa_edg"),
+    (12, 27, 1969, "Edgartown got 3.6 inches of rain, its wettest December day on record.", "Edgartown", "umbrella", "noaa_edg"),
+    (11, 3, 1970, "Edgartown got 3.44 inches of rain, its wettest November day on record.", "Edgartown", "umbrella", "noaa_edg"),
+    (12, 26, 1980, "Edgartown never got above 7 degrees, its coldest December afternoon on record.", "Edgartown", "snow", "noaa_edg"),
+    (12, 13, 1982, "Edgartown got 11 inches of snow, its snowiest December day on record.", "Edgartown", "snow", "noaa_edg"),
+    (11, 23, 1989, "Edgartown got 6.5 inches of snow, its snowiest November day on record.", "Edgartown", "snow", "noaa_edg"),
+    (11, 30, 1989, "Edgartown fell to 14 degrees, tying its coldest November reading on record.", "Edgartown", "snow", "noaa_edg"),
+    (11, 4, 1990, "Edgartown hit 74 degrees, tying its warmest November day on record.", "Edgartown", "umbrella", "noaa_edg"),
+    (12, 5, 1998, "Edgartown hit 67 degrees, its warmest December day on record.", "Edgartown", "umbrella", "noaa_edg"),
+]
+
+FACTS += [
+    ("Edgartown's Old Whaling Church was designed by Frederick Baylies Jr. and built by Methodist whaling captains.", "Edgartown", "cottage", "clio_owc"),
+]
