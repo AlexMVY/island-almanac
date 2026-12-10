@@ -139,7 +139,7 @@ function recordsFor(hist, y) {
 }
 
 // ------------------------------------------------------------------ the page
-export function keepsake({ date, note, fonts, data, history, drawingCss = true }) {
+export function keepsake({ date, note, fonts, data, history, drawingCss = true, compact = false }) {
   const D = parseDate(date);
   if (!D) throw new Error("bad date");
   const { y, m, d } = D;
@@ -172,7 +172,7 @@ export function keepsake({ date, note, fonts, data, history, drawingCss = true }
   let yy = top + 22 + size;
   for (const ln of lines) { out.push(T.text("lora500", ln, M, yy, size)); yy += size * 1.3; }
   const src = [fact.town && fact.town !== "Island-wide" ? fact.town : "", fact.source ? "Source: " + fact.source.replace(/^Wikipedia: .*/, "Wikipedia") : ""].filter(Boolean).join("  ·  ");
-  out.push(T.text("inter500", src, M, yy - size * 1.3 + 30, 12.5, { fill: C.muted }));
+  out.push(T.text("inter500", src, M, yy - size * 1.3 + (compact ? 36 : 30), compact ? 16 : 12.5, { fill: C.muted }));
 
   const R = 152, cx = W - M - R, cy = 484;
   out.push(`<circle cx="${cx}" cy="${cy}" r="${R}" fill="${C.disc}"/>`);
@@ -182,7 +182,7 @@ export function keepsake({ date, note, fonts, data, history, drawingCss = true }
 
   // dedication
   const n = cleanNote(note);
-  let panelTop = 738;
+  let panelTop = compact ? 728 : 738;
   if (n) {
     let ns = 30;
     while (ns > 18 && T.width("lora400i", n, ns) > CW - 120) ns -= 1;
@@ -190,23 +190,25 @@ export function keepsake({ date, note, fonts, data, history, drawingCss = true }
     out.push(T.text("lora400i", n, W / 2, 702, ns, { anchor: "middle" }));
     out.push(`<rect x="${W / 2 - nw / 2 - 52}" y="692" width="30" height="2" fill="${C.accent}"/>`);
     out.push(`<rect x="${W / 2 + nw / 2 + 22}" y="692" width="30" height="2" fill="${C.accent}"/>`);
-    panelTop = 752;
+    panelTop = compact ? 744 : 752;
   }
 
   // three columns: weather, sun and moon, records / same year
   rule(panelTop, 1.5);
-  const colX = [M, M + CW / 3, M + 2 * CW / 3], cw = CW / 3, py = panelTop + 34;
+  // Small prints (6x8) get two wide columns with bigger type; the records column is dropped.
+  const ncol = compact ? 2 : 3, k = compact ? 1.25 : 1;
+  const colX = Array.from({ length: ncol }, (_, i) => M + i * CW / ncol), cw = CW / ncol, py = panelTop + 34 * k;
   for (const x of colX.slice(1)) out.push(`<rect x="${x - 0.5}" y="${panelTop + 18}" width="1" height="${948 - panelTop - 18}" fill="${C.rule}"/>`);
-  const head = (i, s) => out.push(T.text("inter600", s.toUpperCase(), colX[i] + (i ? 22 : 0), py, 11.5, { tracking: 0.12, fill: C.label }));
-  const line = (i, s, yy, f = "inter500", sz = 15, fill = C.ink) => out.push(T.text(f, s, colX[i] + (i ? 22 : 0), yy, sz, { fill }));
+  const head = (i, s) => out.push(T.text("inter600", s.toUpperCase(), colX[i] + (i ? 22 : 0), py, 11.5 * k, { tracking: 0.12, fill: C.label }));
+  const line = (i, s, yy, f = "inter500", sz = 15, fill = C.ink) => out.push(T.text(f, s, colX[i] + (i ? 22 : 0), py + (yy - py) * k, sz * k, { fill }));
 
   head(0, "The weather that day");
   const wx = weatherThatDay(history, y);
   if (wx) {
     const hiS = wx.hi != null ? wx.hi + "°" : "–";
-    out.push(T.text("lora500", hiS, colX[0], py + 64, 54));
-    const hw = T.width("lora500", hiS, 54);
-    if (wx.lo != null) out.push(T.text("lora400", "/ " + wx.lo + "°", colX[0] + hw + 10, py + 64, 28, { fill: C.muted }));
+    out.push(T.text("lora500", hiS, colX[0], py + 64 * k, 54 * k));
+    const hw = T.width("lora500", hiS, 54 * k);
+    if (wx.lo != null) out.push(T.text("lora400", "/ " + wx.lo + "°", colX[0] + hw + 10, py + 64 * k, 28 * k, { fill: C.muted }));
     line(0, wx.wet, py + 98);
     line(0, "Edgartown station, NOAA", py + 124, "inter500", 12, C.muted);
   } else {
@@ -218,11 +220,11 @@ export function keepsake({ date, note, fonts, data, history, drawingCss = true }
   const sun = sunTimes(y, m, d), mo = moon(y, m, d);
   line(1, "Sunrise  " + clock(sun.rise), py + 38, "inter500", 16);
   line(1, "Sunset  " + clock(sun.set), py + 64, "inter500", 16);
-  out.push(moonIcon(colX[1] + 22 + 12, py + 99, 12, mo.p));
-  out.push(T.text("inter500", mo.name, colX[1] + 22 + 34, py + 104, 15));
+  out.push(moonIcon(colX[1] + 22 + 12 * k, py + 99 * k, 12 * k, mo.p));
+  out.push(T.text("inter500", mo.name, colX[1] + 22 + 34 * k, py + 104 * k, 15 * k));
 
   const same = (data.dated || []).filter(e => e[2] === y && !(e[0] === m && e[1] === d));
-  if (same.length) {
+  if (compact) { /* two columns only */ } else if (same.length) {
     const e = same[0];
     head(2, `Also in ${y}`);
     const ls = T.wrap("lora400", e[3], 14.5, cw - 30).slice(0, 5);
@@ -241,7 +243,7 @@ export function keepsake({ date, note, fonts, data, history, drawingCss = true }
   // footer
   rule(964, 1.5);
   out.push(T.text("lora600", "Island Almanac", M, 997, 18));
-  out.push(T.text("inter500", "islandalmanac.com  ·  @island_almanac", W - M, 996, 12.5, { anchor: "end", fill: C.muted }));
+  out.push(T.text("inter500", compact ? "islandalmanac.com" : "islandalmanac.com  ·  @island_almanac", W - M, 996, compact ? 16 : 12.5, { anchor: "end", fill: C.muted }));
   rule(1014, 1); rule(1021, 3);
 
   const css = drawingCss ? `<style>.art path,.art circle,.art rect,.art ellipse,.art polyline,.art line{fill:none;stroke:${C.ink};stroke-width:7;stroke-linecap:round;stroke-linejoin:round}.art .thin{stroke-width:4}.art .bold{stroke-width:12}.art .a{fill:${C.accent};stroke-width:5}.art .dot{fill:${C.ink}}.art .island{fill:${C.disc}}.art .accentline{stroke:${C.accent};stroke-width:12}</style>` : "";

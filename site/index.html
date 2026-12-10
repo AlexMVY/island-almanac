@@ -437,6 +437,7 @@ async function boot(){
   const entries=await Promise.all(Object.entries(lib.FONT_FILES).map(async([k,f])=>[k,ot.parse(await (await fetch("fonts/"+f)).arrayBuffer())]));
   FONTS=Object.fromEntries(entries);
   $("kSize").innerHTML=Object.entries(SHOP.sizes).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join("");
+  if(SHOP.sizes["12x16"])$("kSize").value="12x16";
   $("kFrame").innerHTML=Object.entries(SHOP.frames).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
   $("kShip").textContent=SHOP.note||"";
   const saved=/^#print-(\d{4}-\d{2}-\d{2})$/.exec(location.hash);
@@ -460,7 +461,7 @@ async function update(){
   $("kMsg").textContent="";$("kMsg").className="kmsg";
   const hist=await loadHist(date.slice(5));
   if(t!==ticket)return;
-  const {svg}=LIB.keepsake({date,note,fonts:FONTS,data:DATA,history:hist});
+  const {svg}=LIB.keepsake({date,note,fonts:FONTS,data:DATA,history:hist,compact:!!s.compact});
   $("kSheet").innerHTML=svg;
   history_replace(date);
   const buy=$("kBuy");buy.disabled=!SHOP.checkout;

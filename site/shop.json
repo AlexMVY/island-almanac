@@ -1,6 +1,13 @@
 {
   "checkout": "https://island-almanac-shop.islandalmanac.workers.dev/checkout",
   "sizes": {
+    "6x8": {
+      "label": "6 × 8 in",
+      "price": 7900,
+      "sku": "GLOBAL-CFP-6X8",
+      "px": 1800,
+      "compact": true
+    },
     "12x16": {
       "label": "12 × 16 in",
       "price": 9900,
