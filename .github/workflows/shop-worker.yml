@@ -58,7 +58,7 @@ jobs:
         working-directory: worker
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ steps.cf.outputs.account }}
-          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_LIVE_KEY || secrets.STRIPE_SECRET_KEY }}
         run: |
           STRIPE_SECRET_KEY=$(printf %s "$STRIPE_SECRET_KEY" | tr -d '[:space:]')
           echo "::add-mask::$STRIPE_SECRET_KEY"
