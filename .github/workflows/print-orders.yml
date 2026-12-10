@@ -28,7 +28,7 @@ jobs:
         env:
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
           PRODIGI_API_KEY: ${{ secrets.PRODIGI_API_KEY }}
-          PRODIGI_ENV: ${{ vars.PRODIGI_ENV || 'sandbox' }}
+          PRODIGI_ENV: ${{ vars.PRODIGI_ENV || 'live' }}
           SHOP_API: ${{ vars.SHOP_API || 'https://island-almanac-shop.islandalmanac.workers.dev' }}
           SITE_URL: ${{ vars.SITE_URL || 'http://islandalmanac.com' }}
           GITHUB_TOKEN: ${{ github.token }}
