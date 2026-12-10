@@ -53,6 +53,12 @@ jobs:
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ steps.cf.outputs.account }}
         run: npx --yes wrangler@4 deploy
+      - name: Which Stripe secret is set
+        env:
+          LIVE: ${{ secrets.STRIPE_LIVE_KEY }}
+          OLD: ${{ secrets.STRIPE_SECRET_KEY }}
+        run: |
+          for n in LIVE OLD; do v=$(printf %s "${!n}" | tr -d '[:space:]'); echo "$n: ${#v} characters, begins $(printf %s "$v" | cut -c1-3)…"; done
       - name: Set the worker's secrets
         if: steps.cf.outputs.ready == 'true'
         working-directory: worker
