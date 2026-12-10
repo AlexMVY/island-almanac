@@ -105,6 +105,32 @@ function makeText(fonts) {
 }
 
 // ------------------------------------------------------------------ content
+// The page's main story, most specific first:
+//   1. an island event that happened on this calendar date (any year)  -> "On this day in 1878"
+//   2. an island event from the customer's own year                     -> "On the island in 1986"
+//   3. the almanac's entry for this calendar date                        -> "From the almanac for June 14"
+function storyFor(data, y, m, d) {
+  const base = factFor(data, m, d);
+  const sameDay = (data.dated || []).filter(e => e[0] === m && e[1] === d)
+    .sort((a, b) => Math.abs(a[2] - y) - Math.abs(b[2] - y));
+  const info = t => (data.years || []).find(e => e[1] === t) || [];
+  if (sameDay.length) { const e = sameDay[0], i = info(e[3]);
+    return { ...base, text: e[3], year: e[2], kind: "dated", town: i[4] || base.town, art: i[5] || base.art,
+      kicker: `On this day in ${e[2]}`, src: base.text === e[3] ? base.source : "" }; }
+  const sameYear = (data.years || []).filter(e => e[0] === y);
+  if (sameYear.length) { const e = sameYear[0];
+    return { ...base, text: e[1], year: y, kind: "year", town: e[4] || base.town, art: e[5] || base.art,
+      kicker: `On the island in ${y}`, src: "" }; }
+  return { ...base, kicker: `From the almanac for ${MONTHS[m - 1]} ${d}`, src: base.source };
+}
+function nearbyYear(data, y, used) {
+  const pool = (data.years || []).filter(e => e[1] !== used);
+  const exact = pool.find(e => e[0] === y);
+  if (exact) return { head: `Also in ${y}`, text: exact[1] };
+  const near = pool.filter(e => Math.abs(e[0] - y) <= 5).sort((a, b) => Math.abs(a[0] - y) - Math.abs(b[0] - y) || a[0] - b[0])[0];
+  return near ? { head: `Around then \u00B7 ${near[0]}`, text: near[1] } : null;
+}
+
 function factFor(data, m, d) {
   const md = String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
   let e = data.days[md];
@@ -144,7 +170,7 @@ export function keepsake({ date, note, fonts, data, history, drawingCss = true, 
   if (!D) throw new Error("bad date");
   const { y, m, d } = D;
   const T = makeText(fonts);
-  const fact = factFor(data, m, d);
+  const fact = storyFor(data, y, m, d);
   const M = 56, CW = W - 2 * M;
   const out = [];
   const rule = (yy, sw = 1, col = C.ink) => out.push(`<rect x="${M}" y="${yy - sw / 2}" width="${CW}" height="${sw}" fill="${col}"/>`);
@@ -162,7 +188,7 @@ export function keepsake({ date, note, fonts, data, history, drawingCss = true, 
 
   // story (left) and drawing (right)
   const colW = 372, top = 322;
-  const kick = fact.kind === "dated" ? `On this day in ${fact.year}` : `${MONTHS[m - 1]} ${d} · Island fact`;
+  const kick = fact.kicker;
   out.push(T.text("inter600", kick.toUpperCase(), M, top, 14, { tracking: 0.12, fill: C.label }));
   let size = 36, lines;
   for (; size >= 20; size -= 1) {
@@ -171,7 +197,7 @@ export function keepsake({ date, note, fonts, data, history, drawingCss = true, 
   }
   let yy = top + 22 + size;
   for (const ln of lines) { out.push(T.text("lora500", ln, M, yy, size)); yy += size * 1.3; }
-  const src = [fact.town && fact.town !== "Island-wide" ? fact.town : "", fact.source ? "Source: " + fact.source.replace(/^Wikipedia: .*/, "Wikipedia") : ""].filter(Boolean).join("  ·  ");
+  const src = [fact.town && fact.town !== "Island-wide" ? fact.town : "", fact.src ? "Source: " + fact.src.replace(/^Wikipedia: .*/, "Wikipedia") : ""].filter(Boolean).join("  ·  ");
   out.push(T.text("inter500", src, M, yy - size * 1.3 + (compact ? 36 : 30), compact ? 16 : 12.5, { fill: C.muted }));
 
   const R = 152, cx = W - M - R, cy = 484;
@@ -223,12 +249,11 @@ export function keepsake({ date, note, fonts, data, history, drawingCss = true, 
   out.push(moonIcon(colX[1] + 22 + 12 * k, py + 99 * k, 12 * k, mo.p));
   out.push(T.text("inter500", mo.name, colX[1] + 22 + 34 * k, py + 104 * k, 15 * k));
 
-  const same = (data.dated || []).filter(e => e[2] === y && !(e[0] === m && e[1] === d));
-  if (compact) { /* two columns only */ } else if (same.length) {
-    const e = same[0];
-    head(2, `Also in ${y}`);
-    const ls = T.wrap("lora400", e[3], 14.5, cw - 30).slice(0, 5);
-    if (T.wrap("lora400", e[3], 14.5, cw - 30).length > 5) ls[4] = ls[4].replace(/\W*\s*\S*$/, "…");
+  const near = nearbyYear(data, y, fact.text);
+  if (compact) { /* two columns only */ } else if (near) {
+    head(2, near.head);
+    const all = T.wrap("lora400", near.text, 14.5, cw - 30), ls = all.slice(0, 5);
+    if (all.length > 5) ls[4] = ls[4].replace(/\W*\s*\S*$/, "\u2026");
     ls.forEach((s, i) => line(2, s, py + 30 + i * 20, "lora400", 14.5));
   } else {
     const rec = recordsFor(history, y);

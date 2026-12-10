@@ -12,7 +12,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from islandmorning import almanac, art, astro, fetch  # noqa: E402
-from islandmorning.almanac_data.events import DATED, SOURCES  # noqa: E402
+from islandmorning.almanac_data.events import DATED, FACTS, SOURCES  # noqa: E402
+import re  # noqa: E402
 
 logging.basicConfig(level=logging.WARNING)
 OUT = ROOT / "site" / "data.json"
@@ -47,6 +48,20 @@ def tides_and_sun(today: dt.date, days: int = 4) -> dict:
         st = astro.sun_times(d)
         out["sun"][d.isoformat()] = {"rise": st["sunrise"].strftime("%H:%M"), "set": st["sunset"].strftime("%H:%M")}
     return out
+
+
+YEAR_SKIP = re.compile(r"Nantucket|\bEvery\b|\bsince\b|\bnovel\b", re.I)
+
+
+def year_events() -> list:
+    """Island events tied to one year, for the keepsake prints: [year, text, month, day, town, art].
+    Dated entries carry their month and day; facts that name exactly one year get 0, 0."""
+    out = [[y, t, m, d, town, art_name] for m, d, y, t, town, art_name, *_ in DATED]
+    for t, town, art_name, *_ in FACTS:
+        ys = set(re.findall(r"\b(1[6-9]\d\d|20[0-2]\d)\b", t))
+        if len(ys) == 1 and not YEAR_SKIP.search(t):
+            out.append([int(ys.pop()), t, 0, 0, town, art_name])
+    return sorted(out)
 
 
 def write_history() -> None:
@@ -101,8 +116,9 @@ def main() -> None:
     (OUT.parent / "favicon.svg").write_text(seal)
     data_today = tides_and_sun(dt.datetime.now(astro.TZ).date())
     dated = sorted([m, d, y, t] for m, d, y, t, *_ in DATED)
+    years = year_events()
     write_history()
-    data = {"today": data_today, "dated": dated, "seal": " ".join(seal.split()), "built": dt.date.today().isoformat(), "days": days, "drawings": drawings,
+    data = {"today": data_today, "dated": dated, "years": years, "seal": " ".join(seal.split()), "built": dt.date.today().isoformat(), "days": days, "drawings": drawings,
             "art_names": almanac.ART_NAMES, "sources": [{"name": n, "url": u} for n, u in sources]}
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
