@@ -183,6 +183,11 @@ select{font:500 16px Inter,sans-serif;min-height:44px;padding:0 36px 0 14px;bord
 .kform input:focus-visible{outline:3px solid #EF9F27;outline-offset:2px}
 .kform .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .kform select{width:100%}
+.kdate{border:0;padding:0;margin:0;display:grid;gap:5px;min-width:0}
+.kdate legend{font:600 13px Inter,sans-serif;color:var(--soft);padding:0;margin-bottom:5px}
+.kdate .three{display:grid;grid-template-columns:1.6fr 1fr 1.1fr;gap:10px}
+.kdate .sr{font-size:0;gap:0}
+.kdate #kYear{text-align:center;font-variant-numeric:tabular-nums}
 .count{font-weight:500;justify-self:end;margin-top:-2px}
 .price{font:500 34px/1 Lora,serif}
 .price small{font:500 14px Inter,sans-serif;color:var(--soft);margin-left:8px}
@@ -206,7 +211,14 @@ select{font:500 16px Inter,sans-serif;min-height:44px;padding:0 36px 0 14px;bord
     <p class="intro">Pick any date since 1850: a wedding, a birth, the summer you first came over on the ferry. We'll set it as an almanac page with that day's island story, Edgartown's weather that day, the sunrise, the moon, and a line of your own, framed and shipped to your door.</p>
     <div class="kgrid">
       <form class="kform" id="kForm" novalidate>
-        <label>Date<input type="date" id="kDate" min="1850-01-01" required></label>
+        <fieldset class="kdate"><legend>Date</legend>
+          <div class="three">
+            <label class="sr">Month<select id="kMon" aria-label="Month"></select></label>
+            <label class="sr">Day<select id="kDay" aria-label="Day"></select></label>
+            <label class="sr">Year<input type="text" id="kYear" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Year" aria-label="Year" autocomplete="off"></label>
+          </div>
+          <input type="hidden" id="kDate">
+        </fieldset>
         <label>Your line (optional)<input type="text" id="kNote" maxlength="60" placeholder="For Sarah &amp; Tom, married on the island" autocomplete="off"></label>
         <span class="count knote" id="kCount">0 / 60</span>
         <div class="two">
@@ -426,7 +438,25 @@ fetch("data.json").then(r=>r.json()).then(j=>{DATA=j;init()})
 <script type="module">
 const $=id=>document.getElementById(id);
 const today=new Date(), iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-$("kDate").max=iso(today);
+const KMON=["January","February","March","April","May","June","July","August","September","October","November","December"];
+$("kMon").innerHTML=KMON.map((n,i)=>`<option value="${i+1}">${n}</option>`).join("");
+function kDays(){
+  const m=+$("kMon").value, y=+$("kYear").value||2000, cur=+$("kDay").value||1;
+  const n=new Date(Date.UTC(y,m,0)).getUTCDate();
+  $("kDay").innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join("");
+  $("kDay").value=Math.min(cur,n);
+}
+function kSync(){
+  const y=$("kYear").value.replace(/\D/g,"");
+  if($("kYear").value!==y)$("kYear").value=y;
+  $("kDate").value=y.length===4?y+"-"+String($("kMon").value).padStart(2,"0")+"-"+String($("kDay").value).padStart(2,"0"):"";
+}
+function kSet(v){const p=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);if(!p)return;$("kYear").value=p[1];$("kMon").value=+p[2];$("kDay").value=+p[3];kDays();$("kDay").value=+p[3];kSync()}
+$("kMon").addEventListener("change",kDays);
+$("kYear").addEventListener("input",()=>{if($("kYear").value.length===4)kDays()});
+$("kForm").addEventListener("input",kSync,true);
+$("kForm").addEventListener("change",()=>{kSync();update()});
+kDays();
 const params=new URLSearchParams(location.search);
 if(params.get("order")==="success"){$("kThanks").hidden=false;history.replaceState(null,"",location.pathname+"#print");}
 let SHOP=null,LIB=null,DATA=null,FONTS=null;const HIST={};
@@ -441,7 +471,7 @@ async function boot(){
   $("kFrame").innerHTML=Object.entries(SHOP.frames).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
   $("kShip").textContent=SHOP.note||"";
   const saved=/^#print-(\d{4}-\d{2}-\d{2})$/.exec(location.hash);
-  $("kDate").value=saved?saved[1]:(today.getFullYear()-30)+"-06-14";
+  kSet(saved?saved[1]:(today.getFullYear()-30)+"-06-14");
   if(saved)$("print").scrollIntoView();
   update();
 }
@@ -457,7 +487,7 @@ async function update(){
   const s=SHOP.sizes[$("kSize").value];
   $("kPrice").innerHTML=money(s.price)+"<small>framed, shipping included</small>";
   $("kFrameBox").className="frame "+$("kFrame").value;
-  if(!LIB.parseDate(date)){$("kMsg").textContent="Pick a date between 1850 and today.";$("kMsg").className="kmsg err";return}
+  if(!LIB.parseDate(date)){$("kMsg").textContent=$("kYear").value.length<4?"Type a four-digit year, 1850 or later.":"Pick a date between 1850 and today.";$("kMsg").className="kmsg err";return}
   $("kMsg").textContent="";$("kMsg").className="kmsg";
   const hist=await loadHist(date.slice(5));
   if(t!==ticket)return;

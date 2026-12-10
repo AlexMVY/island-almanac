@@ -221,8 +221,8 @@ export function keepsake({ date, note, fonts, data, history, drawingCss = true, 
 
   // three columns: weather, sun and moon, records / same year
   rule(panelTop, 1.5);
-  // Small prints (6x8) get two wide columns with bigger type; the records column is dropped.
-  const ncol = compact ? 2 : 3, k = compact ? 1.25 : 1;
+  // Small prints (6x8) keep all three columns, with type a little larger.
+  const ncol = 3, k = compact ? 1.1 : 1;
   const colX = Array.from({ length: ncol }, (_, i) => M + i * CW / ncol), cw = CW / ncol, py = panelTop + 34 * k;
   for (const x of colX.slice(1)) out.push(`<rect x="${x - 0.5}" y="${panelTop + 18}" width="1" height="${948 - panelTop - 18}" fill="${C.rule}"/>`);
   const head = (i, s) => out.push(T.text("inter600", s.toUpperCase(), colX[i] + (i ? 22 : 0), py, 11.5 * k, { tracking: 0.12, fill: C.label }));
@@ -250,9 +250,9 @@ export function keepsake({ date, note, fonts, data, history, drawingCss = true, 
   out.push(T.text("inter500", mo.name, colX[1] + 22 + 34 * k, py + 104 * k, 15 * k));
 
   const near = nearbyYear(data, y, fact.text);
-  if (compact) { /* two columns only */ } else if (near) {
+  if (near) {
     head(2, near.head);
-    const all = T.wrap("lora400", near.text, 14.5, cw - 30), ls = all.slice(0, 5);
+    const all = T.wrap("lora400", near.text, 14.5 * k, cw - 30), ls = all.slice(0, 5);
     if (all.length > 5) ls[4] = ls[4].replace(/\W*\s*\S*$/, "\u2026");
     ls.forEach((s, i) => line(2, s, py + 30 + i * 20, "lora400", 14.5));
   } else {
