@@ -26,15 +26,20 @@ jobs:
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "No CLOUDFLARE_API_TOKEN secret yet; skipping."; echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           echo "ready=true" >> "$GITHUB_OUTPUT"
-          api() { curl -sf -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" "$@"; }
-          acct=$(api https://api.cloudflare.com/client/v4/accounts | jq -r '.result[0].id')
-          [ -n "$acct" ] && [ "$acct" != null ] || { echo "Token can't see an account"; exit 1; }
+          api() {   # prints the JSON body; on failure shows Cloudflare's error message and stops
+            out=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" "$@")
+            if [ "$(echo "$out" | jq -r '.success')" != "true" ]; then
+              echo "Cloudflare API call failed: ${@: -1}" >&2; echo "$out" | jq -c '.errors' >&2; exit 1; fi
+            echo "$out"; }
+          acct=$(api https://api.cloudflare.com/client/v4/accounts | jq -r '.result[0].id') || exit 1
+          echo "account found"
           base=https://api.cloudflare.com/client/v4/accounts/$acct/storage/kv/namespaces
-          ns=$(api "$base?per_page=100" | jq -r '.result[] | select(.title=="island-almanac-prints") | .id')
-          if [ -z "$ns" ]; then ns=$(api -X POST "$base" -d '{"title":"island-almanac-prints"}' | jq -r '.result.id'); fi
+          list=$(api "$base?per_page=100") || exit 1
+          ns=$(echo "$list" | jq -r '.result[] | select(.title=="island-almanac-prints") | .id')
+          if [ -z "$ns" ]; then ns=$(api -X POST "$base" -d '{"title":"island-almanac-prints"}' | jq -r '.result.id') || exit 1; echo "created print-file store"; fi
           sed -i "s/KV_NAMESPACE_ID/$ns/" worker/wrangler.toml
           echo "account=$acct" >> "$GITHUB_OUTPUT"
-          sub=$(api https://api.cloudflare.com/client/v4/accounts/$acct/workers/subdomain | jq -r '.result.subdomain')
+          sub=$(api https://api.cloudflare.com/client/v4/accounts/$acct/workers/subdomain | jq -r '.result.subdomain') || exit 1
           echo "subdomain=$sub" >> "$GITHUB_OUTPUT"
       - name: Deploy
         if: steps.cf.outputs.ready == 'true'
