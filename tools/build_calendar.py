@@ -10,6 +10,7 @@ Re-run after adding to events.py:  python tools/build_calendar.py
 import csv
 import datetime as dt
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -26,10 +27,27 @@ for m, d, y, text, town, art, src in DATED:
 
 gaps = [day for day in days if (day.month, day.day) not in dated]
 rng = random.Random(1602)                      # fixed seed: same calendar every build
-pool = list(FACTS)
+
+# Days already posted keep their entry, so nothing that went out repeats later in the year.
+LOCKED = {"12-06", "12-07", "12-08", "12-09", "12-10"}
+kept = {}
+if OUT.exists():
+    with OUT.open() as f:
+        for r in csv.DictReader(f):
+            if r["date"] in LOCKED:
+                kept[r["date"]] = r
+kept_text = {r["text"] for r in kept.values()}
+
+pool = [f for f in FACTS if f[0] not in kept_text]
 rng.shuffle(pool)
-# Island sources first: facts that only cite Wikipedia become the spares.
-pool.sort(key=lambda f: SOURCES.get(f[3], ('',))[0].startswith('Wikipedia'))
+# Best first: island sources (Gazette, MV Times, museum) before Wikipedia, and facts
+# tied to a specific year before general ones. The rest become the spares.
+def _rank(f):
+    wiki = SOURCES.get(f[3], ('',))[0].startswith('Wikipedia')
+    has_year = bool(re.search(r"\b1[6-9]\d\d\b|\b20[0-2]\d\b", f[0]))
+    return (wiki, not has_year)
+pool.sort(key=_rank)
+gaps = [day for day in gaps if day.strftime("%m-%d") not in kept]
 
 WEATHER_SHARE = 0.10
 n_gap = len(gaps)
@@ -49,15 +67,20 @@ for i, day in enumerate(gaps):
 
 for (m, d), items in dated.items():
     y, text, town, art, src = items[0]
-    rows[dt.date(2028, m, d)] = ("dated", y, text, town, art, src)
+    if f"{m:02d}-{d:02d}" not in kept:
+        rows[dt.date(2028, m, d)] = ("dated", y, text, town, art, src)
 
 with OUT.open("w", newline="") as f:
     w = csv.writer(f)
     w.writerow(["date", "kind", "year", "text", "town", "art", "source", "url"])
     for day in days:
+        if day.strftime("%m-%d") in kept:
+            r = kept[day.strftime("%m-%d")]
+            w.writerow([r[k] for k in ("date", "kind", "year", "text", "town", "art", "source", "url")])
+            continue
         kind, y, text, town, art, src = rows[day]
         name, url = SOURCES.get(src, ("NOAA / Northeast Regional Climate Center", "https://www.rcc-acis.org/"))
         w.writerow([day.strftime("%m-%d"), kind, y, text, town, art, name, url])
 
-counts = {k: sum(1 for r in rows.values() if r[0] == k) for k in ("dated", "fact", "weather")}
+counts = {k: sum(1 for r in rows.values() if r[0] == k) + sum(1 for r in kept.values() if r["kind"] == k) for k in ("dated", "fact", "weather")}
 print(f"wrote {OUT.relative_to(ROOT)}: {counts}, spare facts: {len(pool)}")
