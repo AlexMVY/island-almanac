@@ -1,0 +1,20 @@
+name: Print costs
+
+# Manual: show Prodigi's current cost for each print size, to set prices in site/shop.json.
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  quote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node print/quote.mjs
+        env:
+          PRODIGI_API_KEY: ${{ secrets.PRODIGI_API_KEY }}
+          PRODIGI_ENV: live
