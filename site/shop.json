@@ -1,5 +1,5 @@
 {
-  "checkout": "",
+  "checkout": "https://island-almanac-shop.islandalmanac.workers.dev/checkout",
   "sizes": {
     "12x16": {
       "label": "12 × 16 in",
