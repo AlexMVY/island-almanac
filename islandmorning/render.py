@@ -6,6 +6,7 @@ for smooth edges. Outputs JPEG (Instagram's API requires JPEG for images).
 from __future__ import annotations
 
 import datetime as dt
+import random
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -474,19 +475,56 @@ def render_traffic(vessels: list[dict], updated: dt.datetime, path: Path,
 
 
 # ---------------------------------------------------------------- island almanac (1080×1350)
-# Island Almanac color themes, rotated by date so the grid doesn't look the same every day.
-# fg = text and line art, label = small caps kicker, accent = the drawing's warm spot.
+# Island Almanac color themes. Each day draws one at random (seeded by the date, so a re-run gives the
+# same card) from the season's set, never the same as the day before -- so the grid doesn't run in a
+# visible cycle. fg = text and line art, label = small caps kicker, accent = the drawing's warm spot.
 ALMANAC_THEMES = [
-    {"name": "sand",     "bg": "#FAEEDA", "fg": "#042C53", "label": "#2563A6", "accent": "#EF9F27"},
-    {"name": "sky",      "bg": "#E2EEF9", "fg": "#042C53", "label": "#2563A6", "accent": "#EF9F27"},
-    {"name": "harbor",   "bg": "#042C53", "fg": "#FAEEDA", "label": "#8EC0F2", "accent": "#EF9F27"},
-    {"name": "dune",     "bg": "#F5DCBB", "fg": "#042C53", "label": "#9A4E12", "accent": "#EF9F27"},
-    {"name": "seaglass", "bg": "#DDEEE5", "fg": "#0B3A4A", "label": "#25705F", "accent": "#EF9F27"},
+    {"name": "sand",      "bg": "#FAEEDA", "fg": "#042C53", "label": "#2563A6", "accent": "#EF9F27"},
+    {"name": "sky",       "bg": "#E2EEF9", "fg": "#042C53", "label": "#2563A6", "accent": "#EF9F27"},
+    {"name": "harbor",    "bg": "#042C53", "fg": "#FAEEDA", "label": "#8EC0F2", "accent": "#EF9F27"},
+    {"name": "dune",      "bg": "#F5DCBB", "fg": "#042C53", "label": "#9A4E12", "accent": "#EF9F27"},
+    {"name": "seaglass",  "bg": "#DDEEE5", "fg": "#0B3A4A", "label": "#25705F", "accent": "#EF9F27"},
+    {"name": "cranberry", "bg": "#F4E1DC", "fg": "#3A1F2B", "label": "#9B2C35", "accent": "#C9452F"},
+    {"name": "frost",     "bg": "#E8ECF0", "fg": "#1E2F45", "label": "#4A6A8A", "accent": "#EF9F27"},
+    {"name": "meadow",    "bg": "#E8EED8", "fg": "#22381F", "label": "#4F6B2A", "accent": "#EF9F27"},
+    {"name": "storm",     "bg": "#2E3B47", "fg": "#F2EDE4", "label": "#A9C4DA", "accent": "#EF9F27"},
 ]
+_BY_NAME = {t["name"]: t for t in ALMANAC_THEMES}
+# Names repeat to weight the draw toward each season's look.
+SEASON_THEMES = {
+    "winter": ["frost", "frost", "harbor", "storm", "sky", "sand", "seaglass"],
+    "spring": ["meadow", "meadow", "seaglass", "sky", "sand", "dune", "harbor"],
+    "summer": ["sand", "sky", "sky", "seaglass", "dune", "harbor", "meadow"],
+    "fall":   ["cranberry", "cranberry", "dune", "harbor", "sand", "storm", "seaglass"],
+}
+
+
+def _season(day: dt.date) -> str:
+    return {12: "winter", 1: "winter", 2: "winter", 3: "spring", 4: "spring", 5: "spring",
+            6: "summer", 7: "summer", 8: "summer"}.get(day.month, "fall")
+
+
+_THEME_EPOCH = dt.date(2026, 12, 1)
+_theme_cache: dict = {}
 
 
 def almanac_theme(day: dt.date) -> dict:
-    return ALMANAC_THEMES[day.toordinal() % len(ALMANAC_THEMES)]
+    """The card colors for a day: a seasonal pick that never repeats yesterday's."""
+    if day in _theme_cache:
+        return _BY_NAME[_theme_cache[day]]
+    prev = None
+    d = min(day, _THEME_EPOCH) if day < _THEME_EPOCH else _THEME_EPOCH
+    if day < _THEME_EPOCH:
+        d = day - dt.timedelta(days=30)
+    while d <= day:
+        if d in _theme_cache:
+            prev = _theme_cache[d]
+        else:
+            pool = [n for n in SEASON_THEMES[_season(d)] if n != prev]
+            prev = random.Random(d.toordinal() * 31 + 7).choice(pool)
+            _theme_cache[d] = prev
+        d += dt.timedelta(days=1)
+    return _BY_NAME[_theme_cache[day]]
 
 
 def _hex(rgb) -> str:
@@ -550,7 +588,8 @@ def render_almanac(e: dict, path: Path, brand: str = "Island Almanac", handle: s
     cw = cv.width(chip, cf, 2) + 40
     cv.rrect((M, 1222, M + cw, 1262), 20, fill=fg)
     cv.text((M + 20, 1249), chip, cf, bg, anchor="ls", tracking=2)
-    src = "Source: " + e["source"]
+    from .almanac import _source_name
+    src = "Source: " + _source_name(e["source"])
     cv.text((M + cw + 18, 1249), src, fit_font(cv, src, "sans", 19, cv.w - 2 * M - cw - 220, 14), muted, anchor="ls")
     cv.text((cv.w - M, 1249), handle, font("sans-md", 19), lab, anchor="rs")
     return cv.save(path)

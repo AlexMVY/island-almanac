@@ -227,36 +227,108 @@ def handles(e: dict, limit: int = 2) -> list[str]:
     return list(dict.fromkeys(found))[:limit]
 
 
+def _rng(e: dict, salt: int) -> random.Random:
+    """A per-day random source, so a re-run of the same day writes the same caption."""
+    return random.Random(e["day"].toordinal() * 1009 + salt)
+
+
 def question(e: dict) -> str:
-    """A conversation starter on about half the days (alternating), matched to the drawing or town."""
-    if e["day"].toordinal() % 2:
+    """A conversation starter on roughly two days in five, matched to the drawing or town."""
+    if _rng(e, 1).random() > 0.4:
         return ""
     if e["art"] in QUESTIONS:
         return QUESTIONS[e["art"]]
-    if e["town"] in TOWN_TAGS and e["town"] != "Island-wide":
+    if e["town"] in TOWN_TAGS and e["town"] != "Island-wide" and e["art"] not in ("flame", "storm", "snow", "ship"):
         return f"What's your favorite spot in {e['town']}?"
-    return "Did you know this one?"
+    return ""
+
+
+def _opening(e: dict) -> list[str]:
+    """The top of the caption, written several ways so the feed doesn't read like a template."""
+    r = _rng(e, 2)
+    date = e["day"].strftime("%B %-d")
+    town = "" if e["town"] in ("Island-wide", "") else e["town"]
+    text = e["text"]
+    if e["kind"] == "dated":
+        y = e["year"]
+        styles = [
+            [f"{date}, {y}.", "", text],
+            [f"On this day in {y}: {text}"],
+            [f"{y}. {text}"],
+            [f"{date} on the Vineyard, {y}.", "", text],
+            [f"{town}, {y}." if town and not text.startswith(town) else f"Martha's Vineyard, {y}.", "", text],
+            [f"From the island's past, {date}, {y}:", "", text],
+            [f"{y}, this very day.", "", text],
+        ]
+        return r.choice(styles)
+    if e["kind"] == "weather":
+        return r.choice([[f"{date}, by the thermometer.", "", text],
+                         [f"Edgartown's weather book for {date}:", "", text],
+                         [f"For the weather-minded: {text}"]])
+    lead = [f"A little {town} history." if town else "A little island history.",
+            "One for the next ferry ride.", "File this one away.", "Island trivia.",
+            f"From {town}." if town else "From the Vineyard.", "Here's one you might not know.", "", ""]
+    pick = r.choice(lead)
+    return ([pick, ""] if pick else []) + [text]
+
+
+def _source_name(src: str) -> str:
+    """A short, readable credit: 'Harvard Forest — Fire History of …' becomes 'Harvard Forest'."""
+    if re.match(r"(Charles E(dward)?\. )?Banks", src):
+        return "Banks' History of Martha's Vineyard (1911)"
+    if src.startswith("NOAA"):
+        return "NOAA's Edgartown weather station"
+    src = re.sub(r"\s*\([^)]*\)", "", src)                  # drop "(via …)", "(Internet Archive)"
+    src = re.split(r" — | – |: ", src)[0]
+    return src.strip().rstrip(".")
+
+
+def _source_line(e: dict) -> str:
+    src = _source_name(e.get("source", ""))
+    r = _rng(e, 3)
+    if src.startswith("Wikipedia"):
+        s = r.choice(["Via Wikipedia.", "Source: Wikipedia.", "(Wikipedia)"])
+    elif src.startswith("Vineyard Gazette"):
+        s = r.choice([f"From the {src}.", f"Source: the {src}.", f"Via the {src}."])
+    else:
+        s = r.choice([f"Source: {src}.", f"From {src}.", f"Via {src}."])
+    tagged = handles(e)
+    return s + (f" {' '.join(tagged)}" if tagged else "")
+
+
+TOPIC_TAGS = {"lighthouse": "#lighthouse", "gayhead": "#aquinnahcliffs", "cliffs": "#aquinnahcliffs",
+              "whale": "#whalinghistory", "fin": "#jaws", "ferry": "#steamshipauthority",
+              "chappyferry": "#chappaquiddick", "carousel": "#flyinghorses", "gingerbread": "#gingerbreadcottages",
+              "tabernacle": "#oakbluffscampground", "storm": "#newenglandweather", "snow": "#newenglandweather",
+              "fish": "#mvderby", "sailboat": "#sailing", "fair": "#agfair"}
+TAG_POOL = ["#mvhistory", "#onthisday", "#islandalmanac", "#vineyardhistory", "#capeandislands",
+            "#newenglandhistory", "#islandlife", "#mvy"]
+
+
+def hashtags(e: dict) -> str:
+    r = _rng(e, 4)
+    tags = ["#marthasvineyard", TOWN_TAGS.get(e["town"], "#vineyardlife")]
+    if e["art"] in TOPIC_TAGS and r.random() < 0.7:
+        tags.append(TOPIC_TAGS[e["art"]])
+    pool = TAG_POOL[:]
+    r.shuffle(pool)
+    tags += pool[: r.choice([1, 2, 2, 3])]
+    return " ".join(list(dict.fromkeys(tags))[:5])          # Instagram counts at most 5
 
 
 def caption(e: dict) -> str:
-    day = e["day"]
-    date = day.strftime("%B %-d")
-    place = "" if e["town"] in ("Island-wide", "") else f" · {e['town']}"
-    first = {"dated": f"{date} in Martha's Vineyard history{place}",
-             "fact": f"Martha's Vineyard island fact{place}",
-             "weather": f"{date} in Martha's Vineyard weather history"}[e["kind"]]
-    lead = {"dated": f"On this day in {e['year']}: ", "fact": "", "weather": ""}[e["kind"]]
-    lines = [first, "", lead + e["text"]]
+    r = _rng(e, 5)
+    lines = _opening(e)
     if e.get("bonus"):
-        lines += ["", "Weather almanac: " + e["bonus"]]
+        lead = r.choice(["Weather almanac:", "And the weather:", "Edgartown's records for the date:", "For the record books:"])
+        lines += ["", f"{lead} {e['bonus']}"]
     q = question(e)
     if q:
         lines += ["", q]
-    tagged = handles(e)
-    lines += ["", f"Source: {e['source']}" + (f" {' '.join(tagged)}" if tagged else ""), "",
-              f"{BRAND} · {HANDLE} · islandalmanac.com"]
-    tags = ["#marthasvineyard", "#mvhistory", TOWN_TAGS.get(e["town"], "#vineyardlife"), "#onthisday", "#islandalmanac"]
-    lines.append(" ".join(dict.fromkeys(tags)))      # Instagram counts at most 5
+    lines += ["", _source_line(e), "",
+              r.choice([f"{BRAND} · islandalmanac.com", f"{HANDLE} · islandalmanac.com",
+                        "More island days at islandalmanac.com", f"{BRAND}, Martha's Vineyard"])]
+    lines.append(hashtags(e))
     return "\n".join(lines)
 
 
