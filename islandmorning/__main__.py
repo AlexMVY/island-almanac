@@ -288,6 +288,11 @@ def cmd_almanac_weekly(args) -> int:
         return 0
     urls = [publish.host_image(p, f"{now:%Y/%m/%d}/weekly-{p.name}") for p in slides]
     publish.publish_carousel(urls, cap)
+    if (os.environ.get("ALMANAC_WEEKLY_STORY") or "on").lower() != "off":
+        try:   # the cover as a Story points followers to the new recap; never block the carousel
+            publish.publish_image(urls[0], story=True)
+        except Exception as ex:  # noqa: BLE001
+            log.warning("weekly Story skipped: %s", ex)
     st["posted"]["almanac_weekly"] = now.date().isoformat()
     state.save(st)
     return 0

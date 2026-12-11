@@ -27,6 +27,7 @@ jobs:
       ALMANAC_BRAND: ${{ vars.ALMANAC_BRAND }}
       ALMANAC_HANDLE: ${{ vars.ALMANAC_HANDLE }}
       ALMANAC_TRENDING_MUSIC: ${{ vars.ALMANAC_TRENDING_MUSIC }}   # "off" to go back to composed music only
+      ALMANAC_WEEKLY_STORY: ${{ vars.ALMANAC_WEEKLY_STORY }}       # "off" to stop sharing the Sunday cover as a Story
       IM_HOST_MODE: github                       # images go to this repo's "images" branch (repo must be public)
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
