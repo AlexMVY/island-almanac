@@ -1607,3 +1607,66 @@ DATED += [
 ]
 
 SOMBER |= {(6, 1, 1928), (7, 17, 2001), (11, 27, 1898)}
+
+# --- MUSE batch 13 (Dec 10, 2026) ---
+SOURCES.update({
+    "b13_tc": ("James v. U.S. Dept. of Health and Human Services", "https://case-law.vlex.com/vid/james-v-u-s-885329466"),
+    "b13_stl": ("A. Bowdoin Van Riper, MV Museum Quarterly, Aug 2020", "https://mvmuseum.org/wp-content/uploads/2021/01/MVM-Quarterly-August-2020-go-green.pdf"),
+    "b13_hd": ("Wikipedia: Gay Head–Aquinnah Town Center Historic District", "https://en.wikipedia.org/wiki/Gay_Head%E2%80%93Aquinnah_Town_Center_Historic_District"),
+    "b13_army": ("Banks, History of Martha's Vineyard, Vol. I: Army servicemen", "http://history.vineyard.net/dukes/banksarmy.htm"),
+    "b13_adams": ("Founders Online: Proclamation Establishing Lighthouse at Gay Head", "https://founders.archives.gov/documents/Adams/99-02-02-3697"),
+    "b13_ink": ("MadameNoire, citing the Vineyard Gazette", "https://madamenoire.com/1693443/inkwell-beach-marthas-vineyard-history/"),
+    "b13_jeff": ("Banks, History of Martha's Vineyard, Vol. II: Annals of Gay Head", "https://ldsgenealogy.com/MA/books/The-history-of-Marthas-Vineyard-Dukes-County-Massachusetts-Volume-II-part-54.htm"),
+    "b13_jaws": ("The Daily Jaws, after Carl Gottlieb's The Jaws Log", "https://thedailyjaws.com/blog/jaws-principal-photography-schedule-2nd-may-18th-september-1974"),
+    "b13_pow": ("Wampanoag Tribe of Gay Head (Aquinnah)", "https://wampanoagtribe-nsn.gov/thpo"),
+    "b13_mason": ("Banks, History of Martha's Vineyard, Vol. II", "https://ldsgenealogy.com/MA/books/The-history-of-Marthas-Vineyard-Dukes-County-Massachusetts-Volume-II-part-46.htm"),
+    "b13_derby": ("The Fisherman: 81st Derby to kick off", "https://www.thefisherman.com/article/81st-marthas-vineyard-striped-bass-bluefish-derby-to-kick-off-september-13/"),
+    "b13_mcn": ("Wikipedia: Robert McNamara", "https://en.wikipedia.org/wiki/Robert_McNamara"),
+    "b13_hough": ("Henry Beetle Hough, Martha's Vineyard, Summer Resort (1936)", "https://archive.org/stream/marthasvineyards00houg/marthasvineyards00houg_djvu.txt"),
+    "b13_lhd": ("Lighthouse Digest", "https://www.lhdigest.com/Digest/StoryPage.cfm?StoryKey=3967"),
+    "b13_ph": ("Stan Lair, The 1918 Wreck of the Port Hunter", "http://history.vineyard.net/porthunt.htm"),
+    "b13_skiff": ("U.S. Lighthouses: Gay Head Lighthouse", "https://www.us-lighthouses.com/gay-head-lighthouse"),
+    "b13_dci": ("Dukes County Intelligencer, Winter 2015", "https://mvmuseum.org/wp-content/uploads/2019/06/DCIWinter2015.pdf"),
+    "b13_arm": ("Chilmark Community Church, citing the Vineyard Gazette, Nov. 14, 1918", "https://chilmarkchurch.org/service/index.php/2012/11/blessed-are-the-peace-makers-by-sherry-thomas/"),
+    "b13_cap": ("Cinema Treasures, quoting the Vineyard Gazette", "https://cinematreasures.org/blog/2006/11/16/capawock-theatre-returns"),
+    "b13_lunet": ("Mass.gov shipwreck database: Lunet", "https://www.mass.gov/info-details/lunet"),
+    "b13_gale": ("Classic Sailboats: the Portland Gale, continued", "https://classicsailboats.org/on-this-day-dec-2-continued-the-portland-gale/"),
+    "b13_bryant": ("Martha's Vineyard Magazine, quoting Nelson Bryant's Mill Pond Joe", "https://mvmagazine.com/category-island-life/essays/12/01/editor/"),
+    "b13_vw2": ("WorkBoat, Dec 22, 2024", "https://www.workboat.com/wind/vineyard-wind-2-project-in-jeopardy-with-connecticut-withdrawal"),
+    "b13_pal": ("Diffenderffer, quoting the Journal of the Massachusetts House", "https://ldsgenealogy.com/PA/books/Pennsylvania-The-German-influence-in-its-settlement-and-development-Pat-VII-part-5.htm"),
+})
+
+DATED += [
+    (1, 10, 1973, "The Wampanoag Tribal Council of Gay Head received its state charter, the start of the tribe's modern government.", "Aquinnah", "gayhead", "b13_tc"),
+    (1, 14, 1782, "The brig St. Lawrence was driven onto the rocks off Gay Head. Fifteen of the 28 aboard died, six of them Edgartown men.", "Aquinnah", "ship", "b13_stl"),
+    (2, 26, 1999, "The Aquinnah town center, with its 1850 Baptist church and old schoolhouse, joined the National Register of Historic Places.", "Aquinnah", "gayhead", "b13_hd"),
+    (6, 14, 1863, "John Carr of Edgartown, 26, was killed in the Union assault on Port Hudson, Louisiana.", "Edgartown", "flag", "b13_army"),
+    (7, 3, 1863, "Elisha Smith of Edgartown, 18, fought at Gettysburg on the day of Pickett's Charge.", "Edgartown", "flag", "b13_army"),
+    (7, 1, 1799, "President John Adams signed the proclamation setting aside land at Gay Head for a lighthouse.", "Aquinnah", "gayhead", "b13_adams"),
+    (8, 30, 1818, "Rev. Thomas Jeffers, pastor of the Gay Head Baptist church for about 25 years, died at 76.", "Aquinnah", "gayhead", "b13_jeff"),
+    (9, 1, 1974, "The Jaws production moved out onto open water to film the shark hunt aboard the Orca.", "Island-wide", "fin", "b13_jaws"),
+    (9, 7, 1974, "The Jaws crew filmed the shark leaping onto the Orca, one of the few days Bruce worked.", "Island-wide", "fin", "b13_jaws"),
+    (9, 7, 2025, "The Aquinnah powwow honored the 350th anniversary of King Philip's War.", "Aquinnah", "gayhead", "b13_pow"),
+    (9, 12, 1860, "Martha's Vineyard Lodge of Masons was chartered, the first active lodge on the Island in 25 years.", "Island-wide", "scroll", "b13_mason"),
+    (9, 13, 2026, "The 81st Striped Bass and Bluefish Derby began at 12:01 a.m.", "Edgartown", "fish", "b13_derby"),
+    (9, 29, 1972, "A man tried to throw former Defense Secretary Robert McNamara off the ferry Islander in Vineyard Sound. McNamara held on to the rail.", "Tisbury", "ferry", "b13_mcn"),
+    (10, 21, 2013, "Researcher William Waterway found the 1844 stone foundation of the first wooden Gay Head Lighthouse.", "Aquinnah", "gayhead", "b13_lhd"),
+    (11, 2, 1918, "The British freighter Port Hunter sank off Vineyard Haven. Her Army cargo of jackets, soap and candles washed ashore for Islanders.", "Tisbury", "ship", "b13_ph"),
+    (11, 7, 1799, "Ebenezer Skiff was appointed the first keeper of Gay Head Light.", "Aquinnah", "gayhead", "b13_skiff"),
+    (11, 9, 1774, "Dukes County met in council and adopted the resolutions of the Continental Congress.", "Island-wide", "scroll", "b13_dci"),
+    (11, 11, 1918, "News of the Armistice reached Edgartown at 4 a.m. By 6:30 every church bell on the Island was ringing.", "Edgartown", "flag", "b13_arm"),
+    (11, 15, 2006, "The Capawock Theatre in Vineyard Haven reopened after nearly two years dark.", "Tisbury", "lantern", "b13_cap"),
+    (11, 28, 1898, "After the Portland Gale, the coal schooner Lunet broke loose at Tarpaulin Cove and sank with all hands.", "Chilmark", "ship", "b13_lunet"),
+    (12, 2, 1898, "The Gay Head lifesavers made 10 surfboat trips in 48 hours and rescued 19 men from wrecked schooners.", "Aquinnah", "gayhead", "b13_gale"),
+    (12, 17, 1944, "West Tisbury paratrooper Nelson Bryant, later a New York Times columnist, got orders to the Battle of the Bulge.", "West Tisbury", "flag", "b13_bryant"),
+    (12, 20, 2024, "Connecticut pulled out of Vineyard Wind 2, and the developer shelved the project.", "Island-wide", "compass", "b13_vw2"),
+    (12, 29, 1731, "Massachusetts ordered relief for German Palatine immigrants landed at the Vineyard after a cruel voyage, sending £200 to Edgartown.", "Edgartown", "ship", "b13_pal"),
+]
+
+FACTS += [
+    ("In 1999 Oak Bluffs began its yearly Fourth of July reading of Frederick Douglass's speech at Inkwell Beach.", "Oak Bluffs", "flag", "b13_ink"),
+    ("By fall 1874 the new Martha's Vineyard Railroad had cost $85,000, well over the money raised, and gales were washing out its tracks.", "Edgartown", "train", "b13_hough"),
+    ("The Gay Head Community Baptist Church, the oldest Native Baptist congregation in the country, moved into its present building in December 1850.", "Aquinnah", "gayhead", "b13_hd"),
+]
+
+SOMBER |= {(1, 14, 1782), (6, 14, 1863), (8, 30, 1818), (11, 28, 1898)}
