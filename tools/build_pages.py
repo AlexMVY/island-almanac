@@ -76,7 +76,7 @@ h1{font-size:clamp(34px,6vw,54px)}.kick{font:600 12px Inter,sans-serif;letter-sp
 .lede{font:italic 19px/1.5 Lora,Georgia,serif;color:var(--soft);margin:0 0 28px}
 ol.events{list-style:none;padding:0;margin:0 0 30px}ol.events li{padding:16px 0;border-top:1px solid var(--line)}
 .yr{font:500 26px Lora,Georgia,serif;display:block}.where{font-size:13px;color:var(--soft);letter-spacing:.04em}
-.src{font-size:13px;color:var(--soft);margin-top:4px}.box{background:#FFF8EC;border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin:0 0 28px}
+.src{font-size:13px;color:var(--soft);margin-top:4px}.framethis{display:inline-block;margin-top:8px;font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;border-bottom:1px solid currentColor}.framethis:after{content:" →"}.box{background:#FFF8EC;border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin:0 0 28px}
 .box ul{margin:6px 0 0;padding-left:18px}.cta{display:inline-block;background:var(--accent);color:var(--ink);font-weight:600;text-decoration:none;padding:12px 22px;border-radius:999px;margin:6px 0 30px}
 .pn{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:18px;font-size:15px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px}.grid h2{font-size:22px}.grid ul{list-style:none;padding:0;margin:0;columns:2;font-size:15px}
@@ -139,11 +139,16 @@ def build():
         evs = sorted(by_day.get((m, d), []))
         recs = records(m, d)
         if evs:
-            lede = f"{len(evs)} moment{'s' if len(evs) > 1 else ''} from Martha's Vineyard history on {name}, from {evs[0][0]} to {evs[-1][0]}."
+            first, last = evs[0][0], evs[-1][0]
+            span = f"from {first} to {last}" if first != last else (f"in {first}" if len(evs) == 1 else f"all in {first}")
+            lede = (f"One moment from Martha's Vineyard history on {name}, {span}." if len(evs) == 1
+                    else f"{len(evs)} moments from Martha's Vineyard history on {name}, {span}.")
             items = "\n".join(
                 f'<li><span class="yr"><a href="/year/{y}/">{y}</a></span>{esc(t)}'
                 f'<div class="where">{esc(town if town != "Island-wide" else "Martha\'s Vineyard")}</div>'
-                f'<div class="src">Source: {src_link(k)}</div></li>' for y, t, town, k in evs)
+                f'<div class="src">Source: {src_link(k)}</div>'
+                + (f'<a class="framethis" href="/#print-{y}-{m:02d}-{d:02d}">Frame this day</a>' if 1850 <= y <= dt.date.today().year else "")
+                + '</li>' for y, t, town, k in evs)
             listing = f'<ol class="events">{items}</ol>'
             frame_year = max(y for y, *_ in evs if y >= 1850) if any(y >= 1850 for y, *_ in evs) else 1990
             desc = f"What happened on Martha's Vineyard on {name}? {evs[-1][1][:110]}"
