@@ -70,7 +70,10 @@ a{color:inherit}
 .herogrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center;padding-top:clamp(24px,4vw,56px)}
 .today{font:500 14px Inter,sans-serif;color:var(--muted)}
 .kick{font:600 15px Inter,sans-serif;color:var(--label);margin:20px 0 6px}
-.big{font-size:clamp(56px,9vw,120px);letter-spacing:-.01em}
+.big{font-family:Lora,Georgia,serif;font-weight:500;line-height:1.05;margin:0;font-size:clamp(56px,9vw,120px);letter-spacing:-.01em}
+.intro{margin:clamp(22px,3vw,34px) 0 clamp(14px,2vw,22px);padding-bottom:clamp(16px,2vw,22px);border-bottom:1px solid var(--line)}
+.tagline{font-size:clamp(26px,3.6vw,40px);color:var(--ink)}
+.tagsub{font:400 16px/1.55 Inter,sans-serif;color:var(--soft);max-width:62ch;margin:10px 0 0}
 .big.word{font-size:clamp(44px,6.5vw,84px)}
 .fact{font:400 clamp(20px,2.3vw,26px)/1.42 Lora,serif;margin:22px 0 14px;max-width:34ch}
 .src{font-size:14px;color:var(--muted)}
@@ -110,11 +113,15 @@ a{color:inherit}
       <a class="brand" href="#">Island Almanac<small>Martha's Vineyard</small></a>
       <a class="btn solid" href="https://www.instagram.com/island_almanac/">Follow<span class="wide">on Instagram</span></a>
     </nav>
+    <div class="intro">
+      <h1 class="tagline">Martha's Vineyard history, one day at a time</h1>
+      <p class="tagsub">A true island story for every date, from Gosnold's landing in 1602 to today. Free to read, with framed prints for the days that matter to you.</p>
+    </div>
     <div class="herogrid">
       <div>
         <div class="today" id="todayLabel">Today on the island</div>
         <div class="kick" id="hKick"></div>
-        <h1 class="big" id="hBig">Island Almanac</h1>
+        <p class="big" id="hBig">Island Almanac</p>
         <p class="fact" id="hText">A short fact about Martha's Vineyard for every day of the year.</p>
         <div class="src" id="hSrc"></div>
         <div class="cta">
@@ -434,7 +441,6 @@ function init(){
     a.href=s.url;a.textContent=s.name;li.append(a);$("srcs").append(li);
   }
   $("srcSum").textContent="See all "+DATA.sources.length+" sources";
-  if(matchMedia("(min-width:761px)").matches)$("srcBox").open=true;
   showHero();
   const start=fromSlug(location.hash.slice(1))||surprise();
   showCard(start[0],start[1],false);
@@ -477,7 +483,7 @@ function kSet(v){const p=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);if(!p)return;$("kYe
 $("kMon").addEventListener("change",kDays);
 $("kYear").addEventListener("input",()=>{if($("kYear").value.length===4)kDays()});
 $("kForm").addEventListener("input",kSync,true);
-$("kForm").addEventListener("change",()=>{kSync();update()});
+$("kForm").addEventListener("change",()=>{touched=true;kSync();update()});
 kDays();
 const params=new URLSearchParams(location.search);
 if(params.get("order")==="success"){$("kThanks").hidden=false;history.replaceState(null,"",location.pathname+"#print");}
@@ -519,12 +525,13 @@ async function update(){
   const P=LIB.parseDate(date),mn=LIB.matchNote(fact,P.y,P.m,P.d);
   $("kMatch").textContent=mn.text;$("kMatch").className="kmatch "+mn.tone;
   $("kSheet").innerHTML=svg;
-  history_replace(date);
+  if(touched)history_replace(date);      // only once the visitor picks a date, so shared links stay clean
   const buy=$("kBuy");buy.disabled=!SHOP.checkout;
   buy.textContent=SHOP.checkout?"Order framed print":"Ordering opens soon";
 }
 function history_replace(date){window.history.replaceState(null,"","#print-"+date)}
-$("kForm").addEventListener("input",update);
+var touched=false;
+$("kForm").addEventListener("input",()=>{touched=true;update()});
 $("kForm").addEventListener("submit",async ev=>{
   ev.preventDefault();
   if(!SHOP.checkout||!LIB.parseDate($("kDate").value))return;
