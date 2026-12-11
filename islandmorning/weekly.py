@@ -42,7 +42,34 @@ def short_label(e: dict) -> str:
         return f"{e['year']}"
     if e["kind"] == "weather":
         return "Weather"
-    return e["town"].replace("Island-wide", "Island")
+    return e["town"].replace("Island-wide", "Vineyard")
+
+
+_LEAD_DATE = re.compile(r"^(?:(?:In|On|By|From|At|During|Early|Late)\b[^,.]{0,40}?\b(?:1[5-9]\d\d|20\d\d)\b,?|From this date on,)\s*")
+
+
+def headline(e: dict, limit: int = 115) -> str:
+    """A short, complete line for the cover and caption: no mid-sentence cut-offs.
+
+    Dated stories drop a leading "In March 1959" (the year is already shown), then
+    the first sentence is kept; if that's still long, it ends at a natural break."""
+    t = e["text"].strip()
+    if e["kind"] == "dated":
+        t2 = _LEAD_DATE.sub("", t)
+        if t2 != t and t2:
+            t = t2[0].upper() + t2[1:]
+    abbrev = ("Sen", "Gov", "Capt", "Rev", "Dr", "Mr", "Mrs", "Ms", "St", "Mt", "Jr", "Sr", "Lt", "Col",
+              "Gen", "No", "vs", "U.S", "Pres", "Rep")
+    for m in re.finditer(r"[.!?]['\"”’]?\s+(?=[A-Z])", t):
+        prev = t[:m.start()].rsplit(" ", 1)[-1]
+        if prev not in abbrev and not (len(prev) == 1 and prev.isupper()):   # skip "Sen." and "Charles W."
+            t = t[:m.end()].rstrip()
+            break
+    t = t.rstrip(".")
+    if len(t) > limit:
+        cuts = [m.start() for m in re.finditer(r",\s|\s[—–]\s|;\s|:\s|\s\(", t) if 30 <= m.start() <= limit]
+        t = t[:cuts[-1]] if cuts else t[:limit].rsplit(" ", 1)[0] + "…"
+    return t
 
 
 def render_cover(entries: list[dict], path: Path, handle: str) -> Path:
@@ -68,9 +95,15 @@ def render_cover(entries: list[dict], path: Path, handle: str) -> Path:
         cv.text((M, y), e["day"].strftime("%a").upper(), font("sans-sb", 18), lab, anchor="ls", tracking=2)
         lbl = short_label(e)
         cv.text((M + 80, y), lbl, fit_font(cv, lbl, "serif-sb", 28, 190, 18), fg, anchor="ls")
+        head, width = headline(e), cv.w - 2 * M - 290
         tf = font("serif", 26)
-        ln = wrap(cv, e["text"], tf, cv.w - 2 * M - 290, 1)[0]
-        cv.text((M + 290, y), ln, tf, muted, anchor="ls")
+        lines = wrap(cv, head, tf, width)
+        if len(lines) == 1:
+            cv.text((M + 290, y), lines[0], tf, muted, anchor="ls")
+        else:                                 # two smaller lines rather than a cut-off sentence
+            tf = font("serif", 22)
+            for k, ln in enumerate(wrap(cv, head, tf, width, 2)):
+                cv.text((M + 290, y - 13 + 28 * k), ln, tf, muted, anchor="ls")
         y += 88
     cv.text((M, 1249), "Swipe for the whole week  →", font("sans-sb", 22), fg, anchor="ls")
     cv.text((cv.w - M, 1249), handle, font("sans-md", 19), lab, anchor="rs")
@@ -133,7 +166,7 @@ def caption(entries: list[dict], archive: tuple[dict, dict] | None) -> str:
     span = f"{days[0]:%b %-d}–{days[-1]:%-d}" if days[0].month == days[-1].month else f"{days[0]:%b %-d}–{days[-1]:%b %-d}"
     lines = [f"This week in Martha's Vineyard history · {span}", ""]
     for e in entries:
-        text = e["text"] if len(e["text"]) <= 110 else e["text"][:107].rsplit(" ", 1)[0] + "…"
+        text = e["text"] if len(e["text"]) <= 110 else headline(e).rstrip(".") + ("" if headline(e)[-1:] in "?!'’\"…" else ".")
         lead = f"{e['year']}: " if e["kind"] == "dated" else ""
         lines.append(f"{e['day']:%a}: {lead}{text}")
     if archive:
