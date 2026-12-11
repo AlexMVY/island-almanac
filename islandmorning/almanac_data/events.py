@@ -1670,3 +1670,13 @@ FACTS += [
 ]
 
 SOMBER |= {(1, 14, 1782), (6, 14, 1863), (8, 30, 1818), (11, 28, 1898)}
+
+# --- 1852 (Dec 10, 2026) ---
+SOURCES.update({
+    'holmes1857': ('Lewis Holmes, The Arctic Whaleman (1857)', 'https://www.gutenberg.org/ebooks/43959'),
+    'eld_cc': ("Eldred's, journal of the ship Charles Carroll", 'https://www.eldreds.com/auction-lot/exceptional-illustrated-journal-of-a-whaling-voya_7C8479DB4B'),
+})
+DATED += [
+    (9, 25, 1852, "The whaleship Citizen, under Edgartown captain Thomas Howes Norton, was wrecked in the Arctic Ocean. Her crew spent nine months ashore among the native people of the Arctic coast before getting home.", "Edgartown", "ship", "holmes1857"),
+    (12, 29, 1852, "The whaleship Charles Carroll, once commanded by the Essex's Owen Chase, dropped anchor in Edgartown after four years in the Pacific with 1,085 barrels of sperm oil.", "Edgartown", "whale", "eld_cc"),
+]
