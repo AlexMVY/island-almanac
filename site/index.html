@@ -3,12 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Island Almanac</title>
+<title>Island Almanac · Martha's Vineyard History, On This Day</title>
 <meta name="claude:search" content="Landing page for a daily Martha's Vineyard history account. It shows today's island fact with a line drawing that sketches itself in, a date picker to look up what happened on any day such as a birthday, and an about section listing sources. It looks like an almanac card in sand, sky and harbor colors.">
-<meta name="description" content="On this day on Martha's Vineyard: a short island fact for every day of the year, with an original line drawing.">
+<meta name="description" content="What happened on Martha's Vineyard on this day? Island history for every date since the 1600s, Edgartown weather records, today's tides, and a framed print of any day.">
+<link rel="canonical" href="https://islandalmanac.com/">
 <meta property="og:title" content="Island Almanac · Martha's Vineyard">
 <meta property="og:description" content="What happened on this day on Martha's Vineyard? Look up any date, including your birthday.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://islandalmanac.com/">
+<meta property="og:site_name" content="Island Almanac">
+<meta property="og:image" content="https://islandalmanac.com/brand/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebSite", "name": "Island Almanac", "url": "https://islandalmanac.com/", "description": "Martha's Vineyard history for every day of the year."}, {"@context": "https://schema.org", "@type": "Organization", "name": "Island Almanac", "url": "https://islandalmanac.com/", "logo": "https://islandalmanac.com/brand/icon.png", "email": "hello@islandalmanac.com", "sameAs": ["https://www.instagram.com/island_almanac/"]}, {"@context": "https://schema.org", "@type": "Product", "name": "Island Almanac framed print", "description": "A framed almanac page for any date since 1850: that day's Martha's Vineyard story, Edgartown weather, sunrise, moon phase and a line of your own.", "image": "https://islandalmanac.com/brand/og.png", "brand": {"@type": "Brand", "name": "Island Almanac"}, "offers": {"@type": "AggregateOffer", "priceCurrency": "USD", "lowPrice": "79", "highPrice": "139", "offerCount": "3", "availability": "https://schema.org/InStock", "url": "https://islandalmanac.com/#print"}}]</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -183,6 +190,7 @@ select{font:500 16px Inter,sans-serif;min-height:44px;padding:0 36px 0 14px;bord
 .kform input:focus-visible{outline:3px solid #EF9F27;outline-offset:2px}
 .kform .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .kform select{width:100%}
+.months{display:flex;flex-wrap:wrap;gap:8px 18px;font:500 18px Lora,Georgia,serif;margin:14px 0 0}
 .kpreview{max-width:560px;justify-self:center;width:100%}
 .kmatch{font:italic 15px/1.45 Lora,Georgia,serif;color:var(--soft);margin:0 0 12px;min-height:1.45em}
 .kmatch.hit::before{content:"\2726  ";color:#EF9F27;font-style:normal}
@@ -254,6 +262,13 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 footer{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-between;font-size:14px;color:var(--soft);padding-top:22px;margin-top:40px;border-top:2px solid var(--line)}
 @media(max-width:760px){.about .grid{grid-template-columns:minmax(0,1fr)}}
 </style>
+<section class="band" id="browse" aria-labelledby="browseH">
+  <div class="wrap">
+    <h2 id="browseH">Browse Martha's Vineyard history</h2>
+    <p class="soft" style="max-width:62ch">Every date has its own page: what happened on the island that day across the centuries, with sources, plus Edgartown's weather records. Or read the island's story <a href="/year/">year by year</a>.</p>
+    <p class="months"><a href="/on-this-day/#january">January</a> <a href="/on-this-day/#february">February</a> <a href="/on-this-day/#march">March</a> <a href="/on-this-day/#april">April</a> <a href="/on-this-day/#may">May</a> <a href="/on-this-day/#june">June</a> <a href="/on-this-day/#july">July</a> <a href="/on-this-day/#august">August</a> <a href="/on-this-day/#september">September</a> <a href="/on-this-day/#october">October</a> <a href="/on-this-day/#november">November</a> <a href="/on-this-day/#december">December</a></p>
+  </div>
+</section>
 <section class="band about" id="about">
   <div class="wrap">
     <div class="grid">
@@ -270,6 +285,7 @@ footer{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-between;f
     </div>
     <footer>
       <span>© <span id="yr">2026</span> Island Almanac · Martha's Vineyard, Massachusetts</span>
+      <a href="/on-this-day/">Every day</a> · <a href="/year/">By year</a> ·
       <a href="https://www.instagram.com/island_almanac/">@island_almanac on Instagram</a>
     </footer>
   </div>

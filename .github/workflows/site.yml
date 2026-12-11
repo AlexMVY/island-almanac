@@ -5,7 +5,7 @@ on:
     - cron: "20 11,12 * * *"      # just after the 7:00 ET post (both DST offsets)
   push:
     branches: [main]
-    paths: [".github/workflows/site.yml", "site/**", "tools/build_site.py", "islandmorning/almanac_data/**", "islandmorning/art.py", "islandmorning/almanac.py"]
+    paths: [".github/workflows/site.yml", "site/**", "tools/build_site.py", "tools/build_pages.py", "islandmorning/almanac_data/**", "islandmorning/art.py", "islandmorning/almanac.py"]
   workflow_dispatch:
 
 permissions:
@@ -31,6 +31,8 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Build the day data (with Edgartown NOAA records)
         run: python tools/build_site.py
+      - name: Build the day and year pages, sitemap and robots.txt
+        run: python tools/build_pages.py
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site

@@ -8,3 +8,7 @@ site/history/
 print/node_modules/
 worker/.wrangler/
 worker/node_modules/
+site/on-this-day/
+site/year/
+site/sitemap.xml
+site/robots.txt
