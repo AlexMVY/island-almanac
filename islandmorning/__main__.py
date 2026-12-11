@@ -285,7 +285,8 @@ def cmd_almanac_weekly(args) -> int:
         (out / "caption.txt").write_text(cap)
         if (os.environ.get("ALMANAC_WEEKLY_FORMAT") or "reel").lower() == "reel":
             from . import weekly_reel
-            weekly_reel.render(slides, now.date(), out / "recap.mp4")
+            weekly_reel.render(slides, now.date(), out / "recap.mp4",
+                               entries=[{**e, "brand": almanac.BRAND, "handle": handle} for e in entries])
         log.info("[dry-run] %d slides in %s", len(slides), out)
         print(out)
         return 0
@@ -293,7 +294,8 @@ def cmd_almanac_weekly(args) -> int:
     if (os.environ.get("ALMANAC_WEEKLY_FORMAT") or "reel").lower() == "reel":
         try:   # the recap as a Reel (cards swipe by, trending song); the carousel is the fallback
             from . import trending, weekly_reel
-            mp4 = weekly_reel.render(slides, now.date(), out / "recap.mp4")
+            mp4 = weekly_reel.render(slides, now.date(), out / "recap.mp4",
+                               entries=[{**e, "brand": almanac.BRAND, "handle": handle} for e in entries])
             song = None
             if (os.environ.get("ALMANAC_TRENDING_MUSIC") or "on").lower() != "off":
                 try:
