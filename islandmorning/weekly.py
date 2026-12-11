@@ -135,9 +135,11 @@ def render_archive_slide(e: dict, item: dict, path: Path, handle: str) -> Path |
     if photo.width > 1.8 * photo.height:      # stereograph card: two near-identical frames side by side
         w, h = photo.size
         photo = photo.crop((int(w * 0.04), int(h * 0.06), int(w * 0.5), int(h * 0.9)))
-    t = almanac_theme(e["day"])
-    bg, fg, lab = hexrgb(t["bg"]), hexrgb(t["fg"]), hexrgb(t["label"])
-    muted = mix(t["fg"], t["bg"], 0.30)
+    # Its own look: deep navy, like a museum wall, with the photo matted like a framed print.
+    from . import config as C
+    from PIL import ImageFilter
+    bg, fg, lab = hexrgb(C.NAVY), hexrgb(C.SAND), hexrgb(C.ACCENT)
+    muted = mix(C.SAND, C.NAVY, 0.38)
     cv = Canvas(1080, 1350, bg)
     M = 84
     label(cv, (M, 120), "From the archives", color=lab, size=22)
@@ -147,12 +149,24 @@ def render_archive_slide(e: dict, item: dict, path: Path, handle: str) -> Path |
     for ln in lines:
         cv.text((M, y), ln, tf, fg, anchor="ls")
         y += tf.size / SS * 1.25
-    box_w, box_h, top = cv.w - 2 * M, 1250 - 110 - int(y) - 40, int(y) + 20
+    MAT = 26                                   # cream border around the photo
+    box_w, box_h, top = cv.w - 2 * M - 2 * MAT, 1250 - 110 - int(y) - 40 - 2 * MAT, int(y) + 20 + MAT
     scale = min(box_w * SS / photo.width, box_h * SS / photo.height)
     photo = photo.resize((int(photo.width * scale), int(photo.height * scale)), Image.LANCZOS)
     top = top + (box_h - photo.height / SS) / 2
-    cv.img.paste(photo, (int((cv.w * SS - photo.width) / 2), int(top * SS)))
-    yb = top + photo.height / SS + 44
+    px, py = int((cv.w * SS - photo.width) / 2), int(top * SS)
+    m = MAT * SS
+    frame = (px - m, py - m, px + photo.width + m, py + photo.height + m)
+    shadow = Image.new("RGBA", cv.img.size, (0, 0, 0, 0))
+    from PIL import ImageDraw
+    off = 14 * SS
+    ImageDraw.Draw(shadow).rectangle((frame[0] + off // 2, frame[1] + off, frame[2] + off // 2, frame[3] + off),
+                                     fill=(0, 0, 0, 120))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(18 * SS))
+    cv.img.paste(shadow, (0, 0), shadow)
+    ImageDraw.Draw(cv.img).rectangle(frame, fill=hexrgb("#F6EFE2"))
+    cv.img.paste(photo, (px, py))
+    yb = top + photo.height / SS + MAT + 44
     date = item.get("date", "").strip("[]")
     cv.text((M, yb), f"{date}. {item['credit']}.", fit_font(cv, f"{date}. {item['credit']}.", "sans", 20, cv.w - 2 * M, 14),
             muted, anchor="ls")
