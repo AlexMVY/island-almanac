@@ -181,22 +181,43 @@ def publish_carousel(image_urls: list[str], caption: str, location_id: str | Non
     return media_id
 
 
+def trending_audio(search: str | None = None) -> list[dict]:
+    """Music Instagram lets apps attach to Reels. No search term = what's trending today.
+    Needs a Facebook-Login token for an account linked to a Facebook Page."""
+    params = {"audio_type": "music", "user_id": _uid()}
+    if search:
+        params["search_query"] = search
+    return _api("GET", "ig_audio", **params).get("audio", [])
+
+
 def publish_reel(video: Path, caption: str | None = None, location_id: str | None = None,
-                 thumb_offset_ms: int = 300) -> str:
-    """Upload an MP4 straight to Meta (resumable upload, no hosting needed) and publish it as a Reel."""
+                 thumb_offset_ms: int = 300, audio_id: str | None = None) -> str:
+    """Upload an MP4 straight to Meta (resumable upload, no hosting needed) and publish it as a Reel.
+
+    With audio_id, Instagram lays that track over the video and the video's own
+    sound is turned almost all the way down (it still carries the fallback music)."""
+    import json
     params = {"media_type": "REELS", "upload_type": "resumable", "share_to_feed": "true",
               "thumb_offset": str(thumb_offset_ms)}
     if caption:
         params["caption"] = caption[:2200]
     if location_id:
         params["location_id"] = location_id
-    try:
-        created = _api("POST", f"{_uid()}/media", **params)
-    except PublishError:
-        if "location_id" not in params:
-            raise
-        params.pop("location_id")
-        created = _api("POST", f"{_uid()}/media", **params)
+    if audio_id:
+        params["audio_configuration"] = json.dumps({"audio_id": audio_id, "audio_volume": 100, "video_volume": 1})
+    created = None
+    for drop in ([], ["location_id"], ["audio_configuration"], ["location_id", "audio_configuration"]):
+        if any(k not in params for k in drop):
+            continue
+        try:
+            created = _api("POST", f"{_uid()}/media", **{k: v for k, v in params.items() if k not in drop})
+            if drop:
+                log.warning("reel container needed to drop %s", drop)
+            break
+        except PublishError as e:
+            last = e
+    if created is None:
+        raise last
     cid = created["id"]
     upload_uri = created.get("uri") or f"https://rupload.facebook.com/ig-api-upload/{C.IG_API_VERSION}/{cid}"
     data = video.read_bytes()

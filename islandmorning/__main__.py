@@ -222,7 +222,19 @@ def cmd_almanac(args) -> int:
                 log.info("[dry-run] would publish reel %s", mp4)
                 mp4.with_suffix(".txt").write_text(cap)
             else:
-                publish.publish_reel(mp4, caption=cap, location_id=loc)
+                from . import trending
+                song = None
+                if (os.environ.get("ALMANAC_TRENDING_MUSIC") or "on").lower() != "off":
+                    try:
+                        song = trending.pick(publish.trending_audio(), now.date(), st.get("almanac_audio", {}))
+                    except Exception as ex:  # noqa: BLE001 - the composed music is the fallback
+                        log.warning("trending music unavailable (%s); using the Reel's own music", ex)
+                if song:
+                    log.info("music: %s - %s", song.get("display_artist"), song.get("title"))
+                publish.publish_reel(mp4, caption=cap, location_id=loc,
+                                     audio_id=song["audio_id"] if song else None)
+                if song:
+                    st["almanac_audio"] = trending.remember(st.get("almanac_audio", {}), song["audio_id"], now.date())
             posted = True
             print(mp4)
         except Exception as ex:  # noqa: BLE001  - never miss a day: fall back to the photo post
@@ -303,6 +315,16 @@ def cmd_almanac_check(args) -> int:
     publish.use_account(rid, tok, host)
     print("posting as:", publish.whoami())
     print("publishing quota:", publish.publishing_quota())
+    try:
+        from . import trending
+        tracks = publish.trending_audio()
+        print(f"trending music available: {len(tracks)} tracks")
+        for a in tracks[:12]:
+            print("   ", "ok " if trending._ok(a) else "skip", a.get("display_artist"), "-", a.get("title"))
+        song = trending.pick(tracks, dt.date.today(), {})
+        print("today's pick:", f"{song.get('display_artist')} - {song.get('title')}" if song else "none (composed music)")
+    except Exception as e:  # noqa: BLE001
+        print("trending music NOT available with this token:", e)
     return 0
 
 
