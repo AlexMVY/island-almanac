@@ -1,4 +1,4 @@
-# Island Almanac: daily "on this day" post at 7:00 ET (system-user token: never expires).
+# Island Almanac: daily "on this day" post at 7:00 ET; Sunday 10:30 recap Reel (system-user token: never expires).
 # GitHub schedules are UTC and can start late, so the post runs twice and --window keeps one per day.
 name: island-almanac
 on:
@@ -28,6 +28,7 @@ jobs:
       ALMANAC_HANDLE: ${{ vars.ALMANAC_HANDLE }}
       ALMANAC_TRENDING_MUSIC: ${{ vars.ALMANAC_TRENDING_MUSIC }}   # "off" to go back to composed music only
       ALMANAC_WEEKLY_STORY: ${{ vars.ALMANAC_WEEKLY_STORY }}       # "off" to stop sharing the Sunday cover as a Story
+      ALMANAC_WEEKLY_FORMAT: ${{ vars.ALMANAC_WEEKLY_FORMAT }}     # "reel" (default) or "carousel"
       IM_HOST_MODE: github                       # images go to this repo's "images" branch (repo must be public)
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:

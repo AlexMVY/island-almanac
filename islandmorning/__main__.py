@@ -283,14 +283,41 @@ def cmd_almanac_weekly(args) -> int:
     cap = weekly.caption(entries, arch)
     if args.dry_run:
         (out / "caption.txt").write_text(cap)
+        if (os.environ.get("ALMANAC_WEEKLY_FORMAT") or "reel").lower() == "reel":
+            from . import weekly_reel
+            weekly_reel.render(slides, now.date(), out / "recap.mp4")
         log.info("[dry-run] %d slides in %s", len(slides), out)
         print(out)
         return 0
-    urls = [publish.host_image(p, f"{now:%Y/%m/%d}/weekly-{p.name}") for p in slides]
-    publish.publish_carousel(urls, cap)
+    posted = False
+    if (os.environ.get("ALMANAC_WEEKLY_FORMAT") or "reel").lower() == "reel":
+        try:   # the recap as a Reel (cards swipe by, trending song); the carousel is the fallback
+            from . import trending, weekly_reel
+            mp4 = weekly_reel.render(slides, now.date(), out / "recap.mp4")
+            song = None
+            if (os.environ.get("ALMANAC_TRENDING_MUSIC") or "on").lower() != "off":
+                try:
+                    song = trending.pick(publish.trending_audio(), now.date() + dt.timedelta(days=3),
+                                         st.get("almanac_audio", {}))
+                except Exception as ex:  # noqa: BLE001
+                    log.warning("trending music unavailable (%s); using the Reel's own music", ex)
+            if song:
+                log.info("music: %s - %s", song.get("display_artist"), song.get("title"))
+            publish.publish_reel(mp4, caption=cap, audio_id=song["audio_id"] if song else None)
+            if song:
+                st["almanac_audio"] = trending.remember(st.get("almanac_audio", {}), song["audio_id"], now.date())
+            posted = True
+        except Exception as ex:  # noqa: BLE001
+            log.error("recap reel failed (%s); posting the carousel instead", ex)
+    cover_url = None
+    if not posted:
+        urls = [publish.host_image(p, f"{now:%Y/%m/%d}/weekly-{p.name}") for p in slides]
+        publish.publish_carousel(urls, cap)
+        cover_url = urls[0]
     if (os.environ.get("ALMANAC_WEEKLY_STORY") or "on").lower() != "off":
-        try:   # the cover as a Story points followers to the new recap; never block the carousel
-            publish.publish_image(urls[0], story=True)
+        try:   # the cover as a Story points followers to the new recap; never block the post
+            publish.publish_image(cover_url or publish.host_image(slides[0], f"{now:%Y/%m/%d}/weekly-{slides[0].name}"),
+                                  story=True)
         except Exception as ex:  # noqa: BLE001
             log.warning("weekly Story skipped: %s", ex)
     st["posted"]["almanac_weekly"] = now.date().isoformat()

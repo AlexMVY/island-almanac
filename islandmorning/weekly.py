@@ -105,7 +105,7 @@ def render_cover(entries: list[dict], path: Path, handle: str) -> Path:
             for k, ln in enumerate(wrap(cv, head, tf, width, 2)):
                 cv.text((M + 290, y - 13 + 28 * k), ln, tf, muted, anchor="ls")
         y += 88
-    cv.text((M, 1249), "Swipe for the whole week  →", font("sans-sb", 22), fg, anchor="ls")
+    cv.text((M, 1249), "The week, day by day  →", font("sans-sb", 22), fg, anchor="ls")
     cv.text((cv.w - M, 1249), handle, font("sans-md", 19), lab, anchor="rs")
     return cv.save(path)
 
