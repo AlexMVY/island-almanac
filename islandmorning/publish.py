@@ -68,6 +68,9 @@ def _github_upload(path: Path, key: str) -> str:
     rel = f"{C.S3_PREFIX}/{key}".lstrip("/")
     body = {"message": f"image {rel}", "branch": branch,
             "content": base64.b64encode(path.read_bytes()).decode()}
+    existing = requests.get(f"{api}/contents/{rel}", headers=h, params={"ref": branch}, timeout=30)
+    if existing.status_code == 200:          # same name again (a re-run, or the weekly recap): replace it
+        body["sha"] = existing.json()["sha"]
     r = requests.put(f"{api}/contents/{rel}", headers=h, json=body, timeout=60)
     if r.status_code >= 400:
         raise PublishError(f"GitHub upload failed: {r.status_code} {r.text[:200]}")
