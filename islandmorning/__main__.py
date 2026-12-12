@@ -405,12 +405,6 @@ def cmd_check(args) -> int:
         try:
             print("instagram:", publish.whoami())
             print("publishing quota:", publish.publishing_quota())
-    try:   # did recent Reels actually carry the song?
-        rec = publish._api("GET", f"{publish._uid()}/media", fields="timestamp,media_product_type,media_audio_type", limit=4)
-        for m in rec.get("data", []):
-            print("recent:", m.get("timestamp"), m.get("media_product_type"), m.get("media_audio_type"))
-    except Exception as e:  # noqa: BLE001
-        print("recent media check failed:", e)
         except Exception as e:  # noqa: BLE001
             ok = False
             print("instagram: FAILED", e)
