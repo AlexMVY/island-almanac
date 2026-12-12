@@ -190,29 +190,74 @@ def trending_audio(search: str | None = None) -> list[dict]:
     return _api("GET", "ig_audio", **params).get("audio", [])
 
 
+def _wait_container(cid: str) -> None:
+    for _ in range(60):                      # video processing: allow up to ~5 minutes
+        status = _api("GET", cid, fields="status_code,status").get("status_code")
+        if status == "FINISHED":
+            return
+        if status in ("ERROR", "EXPIRED"):
+            detail = _api("GET", cid, fields="status").get("status")
+            raise PublishError(f"reel container {cid} {status}: {detail}")
+        time.sleep(5)
+    raise PublishError(f"reel container {cid} never finished processing")
+
+
+def reel_container_from_url(video: Path, params: dict) -> str:
+    """Host the MP4 publicly and let Instagram fetch it (the documented route for attaching a song;
+    songs sent with a direct upload were silently dropped). Returns a finished container id."""
+    url = host_video(video)
+    created = _api("POST", f"{_uid()}/media", video_url=url, **params)
+    cid = created["id"]
+    _wait_container(cid)
+    return cid
+
+
+def host_video(video: Path) -> str:
+    if C.HOST_MODE != "github":
+        raise PublishError("video hosting needs IM_HOST_MODE=github")
+    url = _github_upload(video, f"reels/{video.name}")
+    for _ in range(5):
+        if requests.head(url, timeout=15, allow_redirects=True).status_code == 200:
+            return url
+        time.sleep(3)
+    raise PublishError(f"hosted video not publicly reachable: {url}")
+
+
 def publish_reel(video: Path, caption: str | None = None, location_id: str | None = None,
                  thumb_offset_ms: int = 300, audio_id: str | None = None) -> str:
-    """Upload an MP4 straight to Meta (resumable upload, no hosting needed) and publish it as a Reel.
+    """Publish an MP4 as a Reel.
 
-    With audio_id, Instagram lays that track over the video and the video's own
-    sound is turned almost all the way down (it still carries the fallback music)."""
+    With audio_id, the video is hosted and fetched by Instagram with the song attached
+    (its own sound turned almost all the way down). Without one, or if that fails, the
+    MP4 goes up directly (resumable upload) with its own composed music."""
     import json
-    params = {"media_type": "REELS", "upload_type": "resumable", "share_to_feed": "true",
-              "thumb_offset": str(thumb_offset_ms)}
+    base = {"media_type": "REELS", "share_to_feed": "true", "thumb_offset": str(thumb_offset_ms)}
     if caption:
-        params["caption"] = caption[:2200]
+        base["caption"] = caption[:2200]
     if location_id:
-        params["location_id"] = location_id
+        base["location_id"] = location_id
     if audio_id:
-        params["audio_configuration"] = json.dumps({"audio_id": audio_id, "audio_volume": 100, "video_volume": 1})
+        conf = json.dumps({"audio_id": audio_id, "audio_volume": 100, "video_volume": 1})
+        for drop in ([], ["location_id"]):
+            try:
+                cid = reel_container_from_url(video, {k: v for k, v in {**base, "audio_configuration": conf}.items()
+                                                      if k not in drop})
+                media_id = _api("POST", f"{_uid()}/media_publish", creation_id=cid)["id"]
+                kind = _api("GET", media_id, fields="media_audio_type").get("media_audio_type")
+                log.info("published reel %s with song (Instagram reports %s)", media_id, kind)
+                if kind != "MUSIC":
+                    log.warning("the song didn't take: Instagram shows the Reel's own audio")
+                return media_id
+            except PublishError as e:
+                log.warning("reel with song failed (%s); %s", e,
+                            "retrying without location" if not drop else "posting with its own music")
+    params = {**base, "upload_type": "resumable"}
     created = None
-    for drop in ([], ["location_id"], ["audio_configuration"], ["location_id", "audio_configuration"]):
+    for drop in ([], ["location_id"]):
         if any(k not in params for k in drop):
             continue
         try:
             created = _api("POST", f"{_uid()}/media", **{k: v for k, v in params.items() if k not in drop})
-            if drop:
-                log.warning("reel container needed to drop %s", drop)
             break
         except PublishError as e:
             last = e
@@ -226,16 +271,7 @@ def publish_reel(video: Path, caption: str | None = None, location_id: str | Non
                       headers={"Authorization": f"OAuth {token}", "offset": "0", "file_size": str(len(data))})
     if r.status_code >= 400:
         raise PublishError(f"video upload failed: {r.status_code} {r.text[:300]}")
-    for _ in range(60):                      # video processing: allow up to ~5 minutes
-        status = _api("GET", cid, fields="status_code,status").get("status_code")
-        if status == "FINISHED":
-            break
-        if status in ("ERROR", "EXPIRED"):
-            detail = _api("GET", cid, fields="status").get("status")
-            raise PublishError(f"reel container {cid} {status}: {detail}")
-        time.sleep(5)
-    else:
-        raise PublishError(f"reel container {cid} never finished processing")
+    _wait_container(cid)
     media_id = _api("POST", f"{_uid()}/media_publish", creation_id=cid)["id"]
     log.info("published reel %s", media_id)
     return media_id

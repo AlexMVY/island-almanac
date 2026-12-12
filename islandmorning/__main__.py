@@ -364,6 +364,18 @@ def cmd_almanac_check(args) -> int:
             print("   ", "ok " if trending._ok(a) else "skip", f"{f if f is not None else '?':>9}", a.get("display_artist"), "-", a.get("title"))
         song = trending.pick(tracks, dt.date.today(), {})
         print("today's pick:", f"{song.get('display_artist')} - {song.get('title')}" if song else "none (composed music)")
+        if song and os.environ.get("GITHUB_TOKEN"):   # dry run of the song route: build a container, don't publish
+            import json as _json
+            import subprocess
+            from pathlib import Path as _P
+            clip = _P("out/audio-test.mp4")
+            clip.parent.mkdir(exist_ok=True)
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=0xFAEEDA:s=1080x1920:d=6",
+                            "-f", "lavfi", "-i", "sine=f=440:d=6", "-shortest", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                            "-c:a", "aac", str(clip)], check=True)
+            cid = publish.reel_container_from_url(clip, {"media_type": "REELS", "audio_configuration": _json.dumps(
+                {"audio_id": song["audio_id"], "audio_volume": 100, "video_volume": 1})})
+            print("song route OK: container", cid, "finished (not published)")
     except Exception as e:  # noqa: BLE001
         print("trending music NOT available with this token:", e)
     return 0
