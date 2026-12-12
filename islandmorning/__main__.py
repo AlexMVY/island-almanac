@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import argparse
+import collections
 import datetime as dt
 import json
 import logging
@@ -327,6 +328,45 @@ def cmd_almanac_weekly(args) -> int:
     return 0
 
 
+def cmd_almanac_report(args) -> int:
+    """The last seven days of Almanac posts: views, reach, likes, saves, shares, and whether a song took."""
+    from . import almanac
+    uid, tok = os.environ.get("ALMANAC_IG_USER_ID") or almanac.IG_USER_ID, os.environ.get("ALMANAC_IG_ACCESS_TOKEN", "")
+    host = os.environ.get("ALMANAC_IG_GRAPH_HOST", "https://graph.facebook.com")
+    publish.use_account(uid, tok, host)
+    rid = publish.resolve_ig_user(uid, (os.environ.get("ALMANAC_BUSINESS_ID") or almanac.BUSINESS_ID),
+                                  os.environ.get("ALMANAC_HANDLE") or almanac.HANDLE)
+    publish.use_account(rid, tok, host)
+    me = publish.whoami()
+    since = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=7)
+    rows, tot = [], collections.Counter()
+    data = publish._api("GET", f"{publish._uid()}/media", fields="id,timestamp,media_product_type,media_audio_type,"
+                        "like_count,comments_count,caption", limit=20).get("data", [])
+    for m in data:
+        ts = dt.datetime.strptime(m["timestamp"], "%Y-%m-%dT%H:%M:%S%z")
+        if ts < since:
+            continue
+        ins = {}
+        try:
+            ins = {x["name"]: x["values"][0]["value"] for x in publish._api(
+                "GET", f"{m['id']}/insights", metric="views,reach,saved,shares").get("data", [])}
+        except Exception:  # noqa: BLE001
+            pass
+        r = {"date": ts.astimezone(dt.timezone(dt.timedelta(hours=-5))).strftime("%a %b %d"),
+             "type": m.get("media_product_type"), "song": "yes" if m.get("media_audio_type") == "MUSIC" else "no",
+             "views": ins.get("views", 0), "reach": ins.get("reach", 0), "likes": m.get("like_count", 0),
+             "comments": m.get("comments_count", 0), "saves": ins.get("saved", 0), "shares": ins.get("shares", 0),
+             "what": (m.get("caption") or "").split("\n")[0][:60]}
+        rows.append(r)
+        for k in ("views", "reach", "likes", "comments", "saves", "shares"):
+            tot[k] += r[k] or 0
+    print(f"REPORT @{me.get('username')} followers={me.get('followers_count')} posts_last_7_days={len(rows)}")
+    for r in reversed(rows):
+        print("ROW " + json.dumps(r))
+    print("TOTAL " + json.dumps(dict(tot)))
+    return 0
+
+
 def cmd_almanac_check(args) -> int:
     """Confirm the Almanac's token works and print the account it will post to (no posting)."""
     from . import almanac
@@ -441,7 +481,7 @@ def cmd_avatar(args) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="islandmorning")
-    ap.add_argument("command", choices=["daily", "alerts", "weekend", "traffic", "almanac", "almanac-weekly", "almanac-check", "refresh-token", "check", "avatar"])
+    ap.add_argument("command", choices=["daily", "alerts", "weekend", "traffic", "almanac", "almanac-weekly", "almanac-check", "almanac-report", "refresh-token", "check", "avatar"])
     ap.add_argument("--dry-run", action="store_true", help="render only; don't upload or publish")
     ap.add_argument("--sample", action="store_true", help="use bundled fixtures (no network)")
     ap.add_argument("--force", action="store_true", help="post even if already posted today")
@@ -459,7 +499,7 @@ def main(argv=None) -> int:
         args.dry_run = True
     try:
         return {"daily": cmd_daily, "alerts": cmd_alerts, "weekend": cmd_weekend,
-                "traffic": cmd_traffic, "almanac": cmd_almanac, "almanac-weekly": cmd_almanac_weekly, "almanac-check": cmd_almanac_check, "refresh-token": cmd_refresh_token, "check": cmd_check, "avatar": cmd_avatar}[args.command](args)
+                "traffic": cmd_traffic, "almanac": cmd_almanac, "almanac-weekly": cmd_almanac_weekly, "almanac-check": cmd_almanac_check, "almanac-report": cmd_almanac_report, "refresh-token": cmd_refresh_token, "check": cmd_check, "avatar": cmd_avatar}[args.command](args)
     except (fetch.FetchError, publish.PublishError) as e:
         log.error("%s", e)
         return 2
