@@ -196,6 +196,8 @@ async function shippedEmails() {
   const nodemailer = (await import("nodemailer")).default;
   const mail = nodemailer.createTransport({ host: env.SMTP_HOST || "smtp.gmail.com", port: 465, secure: true,
     auth: { user: env.SMTP_USER, pass: env.SMTP_PASS } });
+  try { await mail.verify(); console.log("Mailbox sign-in OK."); }
+  catch (e) { console.log("Mailbox sign-in failed: " + String(e.message).slice(0, 120)); return; }
   const since = Math.floor(Date.now() / 1000) - 30 * 86400;
   let after = "", sent = 0;
   for (;;) {
