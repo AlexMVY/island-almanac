@@ -44,10 +44,10 @@ a{color:inherit}
 <body>
 
 <style>
-.art{width:100%;height:100%;overflow:visible}
-.art path,.art circle,.art rect,.art ellipse{fill:none;stroke:var(--fg);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.art{width:100%;height:100%;overflow:visible;color:var(--fg)}
+.art path,.art circle,.art rect,.art ellipse{fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
 .art .thin{stroke-width:4}.art .bold{stroke-width:12}
-.art .a{fill:var(--accent);stroke-width:5}.art .dot{fill:var(--fg)}.art .island{fill:var(--disc)}
+.art .a{fill:var(--accent);stroke-width:5}.art .dot{fill:currentColor}.art .island{fill:var(--disc)}
 .art .accentline{stroke:var(--accent);stroke-width:12}
 .art.go>*{animation:ink var(--d) ease-in-out var(--t) both}
 .art.go>.a,.art.go>.dot,.art.go>.island{animation:ink var(--d) ease-in-out var(--t) both,fillin .7s ease var(--f) both}
@@ -330,6 +330,8 @@ function draw(holder,name){
   const body=DATA.drawings[name]||DATA.drawings.island;
   holder.innerHTML='<svg class="art" viewBox="0 0 400 400" aria-hidden="true">'+body+'</svg>';
   const svg=holder.firstChild, els=[...svg.children];
+  // Safari can lose the inherited colour while the lines animate, so pin it on the drawing itself.
+  svg.style.color=getComputedStyle(holder).getPropertyValue("--fg").trim()||"";
   const n=els.length, total=2.2, slot=total*.8/(n+.8), dur=slot*1.8;
   els.forEach((el,i)=>{
     el.setAttribute("pathLength","1");
