@@ -231,15 +231,18 @@ DRAWINGS.update({
       <path d="M90 284 Q117 262 145 284 Q172 262 200 284 Q227 262 255 284 Q282 262 310 284" class="thin"/>
       <circle cx="200" cy="161" r="12" class="a"/>""",
     "gayhead": WAVES + """
-      <path d="M40 330 L48 236 Q90 214 130 222 L168 200 L262 200 Q306 206 334 240 L356 330"/>
-      <path d="M52 262 Q160 246 340 262" class="accentline"/>
-      <path d="M54 292 Q180 282 348 294" class="thin"/>
-      <path d="M90 226 Q170 214 300 222" class="thin"/>
-      <path d="M200 200 L206 134 L230 134 L236 200"/>
-      <rect x="205" y="112" width="26" height="22" rx="3"/>
-      <path d="M200 112 L218 96 L236 112"/>
-      <circle cx="218" cy="123" r="6" class="a"/>
-      <path d="M244 118 L292 104 M244 126 L292 140" class="thin"/>""",
+      <path d="M10 296 Q50 262 92 226 Q130 190 176 172 L246 160 Q268 158 280 168 L290 190 L284 210 L302 236 L296 256 L318 282 L338 296"/>
+      <path d="M8 296 L392 296"/>
+      <path d="M96 232 Q170 214 246 222 Q272 224 296 232" class="accentline"/>
+      <path d="M60 262 Q150 248 240 256 Q280 260 310 268" class="thin"/>
+      <path d="M270 176 q-4 16 2 30 M282 240 q-6 14 0 28 M250 272 q-4 12 2 22" class="thin"/>
+      <path d="M338 296 q14 -10 28 -4 q12 6 26 0" class="thin"/>
+      <path d="M120 200 l-4 -11 M127 196 l2 -12 M60 252 l-4 -10 M66 248 l2 -11" class="thin"/>
+      <path d="M196 168 L199 120 L217 120 L220 164"/>
+      <rect x="197" y="100" width="22" height="20" rx="3"/>
+      <path d="M193 100 L208 86 L223 100"/>
+      <circle cx="208" cy="110" r="5" class="a"/>
+      <path d="M226 106 L274 92 M226 114 L274 128" class="thin"/>""",
     "chappyferry": WAVES + """
       <path d="M64 274 L336 274 L316 306 L84 306 Z"/>
       <rect x="184" y="196" width="34" height="44" rx="4"/>
@@ -461,6 +464,59 @@ DRAWINGS.update({
       <path d="M24 280 q8 -14 18 -6 q8 -12 18 -4 q8 -10 18 0 q8 -8 16 4" class="thin"/>""",
 })
 
+
+# ---- fourth set: Vineyard houses and a meeting-house steeple --------------
+DRAWINGS.update({
+    "capecod": """
+      <path d="M40 320 L360 320"/>
+      <path d="M92 320 L92 236 L308 236 L308 320"/>
+      <path d="M80 242 L140 170 L260 170 L320 242"/>
+      <path d="M188 170 L188 144 L212 144 L212 170"/>
+      <path d="M188 320 L188 270 L212 270 L212 320 M188 262 L212 262" class="thin"/>
+      <rect x="112" y="254" width="28" height="32" class="thin"/><rect x="148" y="254" width="28" height="32" class="thin"/>
+      <rect x="224" y="254" width="28" height="32" class="thin"/><rect x="260" y="254" width="28" height="32" class="thin"/>
+      <path d="M126 254 L126 286 M112 270 L140 270 M162 254 L162 286 M148 270 L176 270 M238 254 L238 286 M224 270 L252 270 M274 254 L274 286 M260 270 L288 270" class="thin"/>
+      <path d="M44 330 L44 300 M60 330 L60 300 M76 330 L76 300 M324 330 L324 300 M340 330 L340 300 M356 330 L356 300 M38 312 L82 312 M318 312 L362 312" class="thin"/>
+      <circle cx="170" cy="310" r="7" class="a"/><circle cx="230" cy="310" r="7" class="a"/>""",
+    "saltbox": """
+      <path d="M40 320 L360 320"/>
+      <path d="M78 320 L78 266 M300 320 L300 214"/>
+      <path d="M62 276 L204 156 L316 224"/>
+      <path d="M190 166 L190 128 L214 128 L214 176"/>
+      <rect x="216" y="226" width="26" height="30" class="thin"/><rect x="258" y="232" width="26" height="30" class="thin"/>
+      <rect x="216" y="276" width="26" height="30" class="thin"/>
+      <path d="M260 320 L260 276 L284 276 L284 320" class="thin"/>
+      <rect x="104" y="282" width="26" height="28" class="thin"/><rect x="150" y="272" width="26" height="28" class="thin"/>
+      <path d="M229 226 L229 256 M216 241 L242 241 M271 232 L271 262 M258 247 L284 247 M229 276 L229 306 M216 291 L242 291" class="thin"/>
+      <path d="M36 320 Q46 304 58 320 M318 320 Q330 302 344 320" class="thin"/>
+      <circle cx="320" cy="96" r="18" class="a"/>""",
+    "shinglecottage": """
+      <path d="M40 320 L360 320"/>
+      <path d="M102 320 L102 214 M298 320 L298 214"/>
+      <path d="M86 226 L200 124 L314 226"/>
+      <path d="M90 264 L310 264 M112 264 L112 320 M288 264 L288 320"/>
+      <path d="M128 212 q9 9 18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 M156 188 q9 9 18 0 t18 0 t18 0 t18 0 t18 0" class="thin"/>
+      <path d="M186 168 a14 14 0 0 1 28 0 Z M200 154 L200 168" class="thin"/>
+      <path d="M186 320 L186 282 L214 282 L214 320" class="thin"/>
+      <rect x="132" y="282" width="30" height="26" class="thin"/><rect x="238" y="282" width="30" height="26" class="thin"/>
+      <circle cx="74" cy="306" r="9" class="a"/><circle cx="90" cy="296" r="9" class="a"/><circle cx="86" cy="314" r="8" class="a"/>
+      <circle cx="326" cy="306" r="9" class="a"/><circle cx="310" cy="296" r="9" class="a"/><circle cx="314" cy="314" r="8" class="a"/>""",
+    "church": """
+      <path d="M70 326 L330 326"/>
+      <path d="M112 326 L112 232 L288 232 L288 326"/>
+      <path d="M102 236 L200 182 L298 236"/>
+      <path d="M176 200 L176 140 L224 140 L224 200"/>
+      <rect x="180" y="110" width="40" height="30" class="thin"/>
+      <path d="M190 140 L190 126 q10 -10 20 0 L210 140" class="thin"/>
+      <path d="M176 110 L200 38 L224 110 M172 110 L228 110"/>
+      <circle cx="200" cy="168" r="10" class="a"/>
+      <path d="M184 326 L184 282 Q200 262 216 282 L216 326"/>
+      <path d="M134 300 L134 258 Q146 244 158 258 L158 300 Z M242 300 L242 258 Q254 244 266 258 L266 300 Z" class="thin"/>""",
+})
+
+HOUSES = ("capecod", "saltbox", "shinglecottage", "cottage")
+CHURCH = r"church|meeting.?house|chapel|parish|methodist|baptist|episcopal|congregational|catholic|christian science|ordained|minister|pastor"
+
 # Stories whose generic icon (a flag, a scroll, a book...) gives way to the place itself.
 GENERIC = {"scroll", "book", "cottage", "flag", "compass", "flame", "island", "anchor", "newspaper",
            "ship", "thermometer", "storm", "snow", "lighthouse"}
@@ -482,6 +538,12 @@ PLACES = [  # (pattern, drawing, icons it may replace — None means any generic
 def place_for(text: str, art: str, town: str = "") -> str:
     """Swap a generic icon for a drawing of the place the story happened, when the text names one."""
     import re as _re
+    import zlib
+    if art in ("cottage", "tabernacle") and _re.search(CHURCH, text, _re.I) \
+            and not _re.search(r"campground|camp.?meeting|tabernacle|wesleyan", text, _re.I):
+        return "church"
+    if art == "cottage" and not any(_re.search(p, text, _re.I) for p, *_ in PLACES):
+        return HOUSES[zlib.crc32(text.encode()) % len(HOUSES)]   # a mix of Vineyard houses, steady per story
     if art not in GENERIC:
         return art
     for pat, name, allowed in PLACES:
@@ -494,7 +556,6 @@ def place_for(text: str, art: str, town: str = "") -> str:
     if art in TOWN_ICONS_REPLACE and town in TOWN_SCENES:
         pick = TOWN_SCENES[town]
         if isinstance(pick, tuple):   # towns with two landmarks alternate, steadily per story
-            import zlib
             pick = pick[zlib.crc32(text.encode()) % len(pick)]
         return pick
     return art

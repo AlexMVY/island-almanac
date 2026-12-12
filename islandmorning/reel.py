@@ -16,12 +16,16 @@ CARD_SCALE = 0.9           # keeps text clear of Instagram's side buttons and ca
 CARD_TOP = 300
 
 
-def frame(card_path: Path, out: Path, bg: str = C.SAND) -> Path:
-    """Place the 4:5 card on a 9:16 background in the card's own color."""
+def frame(card_path: Path, out: Path, bg: str = C.SAND, bg2: str | None = None) -> Path:
+    """Place the 4:5 card on a 9:16 background in the card's own color (or its fade, carried on)."""
     card = Image.open(card_path).convert("RGB")
     cw, ch = int(card.width * CARD_SCALE), int(card.height * CARD_SCALE)
     card = card.resize((cw, ch), Image.LANCZOS)
-    canvas = Image.new("RGB", (W, H), bg)
+    if bg2:
+        from .render import gradient
+        canvas = gradient((W, H), bg, bg2, origin=((W - cw) // 2, CARD_TOP), scale=cw / 1080)
+    else:
+        canvas = Image.new("RGB", (W, H), bg)
     canvas.paste(card, ((W - cw) // 2, CARD_TOP))
     canvas.save(out, "PNG")
     return out
@@ -69,7 +73,7 @@ def render(card_path: Path, day: dt.date, out: Path, entry: dict | None = None) 
     """
     out.parent.mkdir(parents=True, exist_ok=True)
     from .render import almanac_theme, render_almanac
-    bg = almanac_theme(day)["bg"]
+    bg, bg2 = almanac_theme(day)["bg"], almanac_theme(day).get("bg2")
     track = music.track_for(day, out.parent, seconds=SECONDS + 0.5)
     fps, frames = 30, SECONDS * 30
     # zoom 1.00 -> 1.05 over the clip, from a 2x source so the motion stays smooth
@@ -81,13 +85,13 @@ def render(card_path: Path, day: dt.date, out: Path, entry: dict | None = None) 
             "-af", f"afade=t=out:st={SECONDS - 1.5}:d=1.5",
             "-shortest", "-movflags", "+faststart", str(out)]
     if entry is None:
-        still = frame(card_path, out.with_suffix(".frame.png"), bg)
+        still = frame(card_path, out.with_suffix(".frame.png"), bg, bg2)
         cmd = ["ffmpeg", "-v", "error", "-y", "-loop", "1", "-framerate", str(fps), "-i", str(still)] + tail
         subprocess.run(cmd, check=True)
         return out
     blank = render_almanac(entry, out.with_suffix(".blank.jpg"), theme=almanac_theme(day), draw_art=False,
                            **{k: entry[k] for k in ("brand", "handle") if k in entry})
-    base = Image.open(frame(blank, out.with_suffix(".frame.png"), bg)).convert("RGBA")
+    base = Image.open(frame(blank, out.with_suffix(".frame.png"), bg, bg2)).convert("RGBA")
     cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
            "-framerate", str(fps), "-i", "-"] + tail
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)

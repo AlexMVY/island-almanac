@@ -509,6 +509,23 @@ _THEME_EPOCH = dt.date(2026, 12, 1)
 _THEME_V2 = dt.date(2026, 12, 12)        # cards before this posted under the first, looser rule
 _OLD_WINTER = ["frost", "frost", "harbor", "storm", "sky", "sand", "seaglass"]
 DARK = {"harbor", "storm"}
+# About one card in three fades from its color into a neighbor (top-left to bottom-right).
+GRADIENT_SHARE = 0.4
+GRADIENT_TO = {"sky": "#F8E4CC", "frost": "#F3E4D0", "sand": "#F1CDAE", "seaglass": "#F4E8D3",
+               "cranberry": "#F7E2C6", "pine": "#F1EBD5", "harbor": "#1D6496", "storm": "#46596A",
+               "meadow": "#F6EBCB", "dune": "#F6D6C6"}
+
+
+def gradient(size: tuple, c1: str, c2: str, origin=(0.0, 0.0), scale: float = 1.0) -> Image.Image:
+    """A soft diagonal fade over a 1080x1350 card. origin/scale place the card inside a bigger
+    image (a Reel frame), so the fade carries on past the card's edges without a seam."""
+    import numpy as np
+    w, h = size
+    x = (np.arange(w) - origin[0]) / (1080 * scale)
+    y = (np.arange(h) - origin[1]) / (1350 * scale)
+    t = np.clip(0.35 * x[None, :] + 0.65 * y[:, None], 0, 1)[..., None]
+    a, b = np.array(hexrgb(c1), float), np.array(hexrgb(c2), float)
+    return Image.fromarray((a + (b - a) * t).astype("uint8"), "RGB")
 FAMILY = {"frost": "pale-blue", "sky": "pale-blue", "seaglass": "green", "pine": "green"}   # too alike to sit side by side
 
 
@@ -534,7 +551,7 @@ _theme_cache: dict = {}
 def almanac_theme(day: dt.date) -> dict:
     """The card colors for a day: a seasonal pick that stays clear of the last few days' colors."""
     if day in _theme_cache:
-        return _BY_NAME[_theme_cache[day]]
+        return _theme_for(day)
     d = day - dt.timedelta(days=30) if day < _THEME_EPOCH else _THEME_EPOCH
     recent: list = []
     while d <= day:
@@ -542,7 +559,14 @@ def almanac_theme(day: dt.date) -> dict:
             _theme_cache[d] = _pick_theme(d, recent)
         recent = (recent + [_theme_cache[d]])[-3:]
         d += dt.timedelta(days=1)
-    return _BY_NAME[_theme_cache[day]]
+    return _theme_for(day)
+
+
+def _theme_for(day: dt.date) -> dict:
+    t = dict(_BY_NAME[_theme_cache[day]])
+    if day >= _THEME_V2 and random.Random(day.toordinal() * 71 + 5).random() < GRADIENT_SHARE:
+        t["bg2"] = GRADIENT_TO.get(t["name"])
+    return t
 
 
 def _hex(rgb) -> str:
@@ -562,6 +586,8 @@ def render_almanac(e: dict, path: Path, brand: str = "Island Almanac", handle: s
     rule = mix(t["fg"], t["bg"], 0.78)
     disc = mix(t["bg"], t["fg"], 0.07)
     cv = Canvas(1080, 1350, bg)
+    if t.get("bg2"):
+        cv.img.paste(gradient(cv.img.size, t["bg"], t["bg2"], scale=SS))
     M = 84
 
     # header: seal logo (colors follow the theme), wordmark, tagline, date
