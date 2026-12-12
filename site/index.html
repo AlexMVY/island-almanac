@@ -534,6 +534,21 @@ async function update(){
   const buy=$("kBuy");buy.disabled=!SHOP.checkout;
   buy.textContent=SHOP.checkout?"Order framed print":"Ordering opens soon";
 }
+// A small framed JPEG of the current preview, uploaded so checkout can show the customer their own page.
+async function previewKey(){
+  const svg=$("kSheet").querySelector("svg");if(!svg)return null;
+  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:"image/svg+xml"}));
+  const img=new Image();img.src=url;
+  await Promise.race([img.decode(),new Promise((_,no)=>setTimeout(()=>no(new Error("slow")),3000))]);
+  const F={black:"#1b1b1b",white:"#f4f2ee",natural:"#c9a77c"}[$("kFrame").value]||"#1b1b1b";
+  const W=600,H=800,B=36,c=document.createElement("canvas");c.width=W+2*B;c.height=H+2*B;
+  const g=c.getContext("2d");g.fillStyle=F;g.fillRect(0,0,c.width,c.height);
+  g.fillStyle="#FBF5EA";g.fillRect(B,B,W,H);g.drawImage(img,B,B,W,H);URL.revokeObjectURL(url);
+  const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",0.85));
+  const up=await Promise.race([fetch(SHOP.checkout.replace(/checkout$/,"preview"),{method:"POST",headers:{"content-type":"image/jpeg"},body:blob}),
+    new Promise((_,no)=>setTimeout(()=>no(new Error("slow")),5000))]);
+  return up.ok?(await up.json()).key:null;
+}
 function history_replace(date){window.history.replaceState(null,"","#print-"+date)}
 var touched=false;
 $("kForm").addEventListener("input",()=>{touched=true;update()});
@@ -542,7 +557,8 @@ $("kForm").addEventListener("submit",async ev=>{
   if(!SHOP.checkout||!LIB.parseDate($("kDate").value))return;
   const b=$("kBuy");b.disabled=true;$("kMsg").className="kmsg";$("kMsg").textContent="Opening secure checkout…";
   try{
-    const r=await fetch(SHOP.checkout,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({date:$("kDate").value,note:LIB.cleanNote($("kNote").value),size:$("kSize").value,frame:$("kFrame").value})});
+    const preview=await previewKey().catch(()=>null);   // their own page, shown on the Stripe checkout
+    const r=await fetch(SHOP.checkout,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({date:$("kDate").value,note:LIB.cleanNote($("kNote").value),size:$("kSize").value,frame:$("kFrame").value,preview})});
     const j=await r.json();
     if(!r.ok||!j.url)throw new Error(j.error||"checkout");
     location.href=j.url;

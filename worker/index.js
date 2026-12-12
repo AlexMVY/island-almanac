@@ -29,7 +29,10 @@ export function cleanNote(s) {
     .replace(/[^\x20-\x7E -ÿ–—…&]/g, "").replace(/[<>{}]/g, "").replace(/\s+/g, " ").trim().slice(0, 60);
 }
 
-export function sessionForm(body, env) {
+// Delivery promise shown at checkout: Prodigi makes and frames in 2-4 business days, then US standard shipping.
+export const DELIVERY = { min: 6, max: 10 };
+
+export function sessionForm(body, env, previewUrl = null) {
   const D = validDate(body.date);
   const size = SHOP.sizes[body.size], frame = SHOP.frames[body.frame];
   if (!D || !size || !frame) return null;
@@ -47,9 +50,27 @@ export function sessionForm(body, env) {
     "line_items[0][price_data][product_data][description]":
       `${size.label}, ${frame.toLowerCase()} frame` + (note ? `. Your line: "${note}"` : ""),
     "shipping_address_collection[allowed_countries][0]": "US",
+    "shipping_options[0][shipping_rate_data][type]": "fixed_amount",
+    "shipping_options[0][shipping_rate_data][display_name]": "Free shipping",
+    "shipping_options[0][shipping_rate_data][fixed_amount][amount]": "0",
+    "shipping_options[0][shipping_rate_data][fixed_amount][currency]": "usd",
+    "shipping_options[0][shipping_rate_data][delivery_estimate][minimum][unit]": "business_day",
+    "shipping_options[0][shipping_rate_data][delivery_estimate][minimum][value]": String(DELIVERY.min),
+    "shipping_options[0][shipping_rate_data][delivery_estimate][maximum][unit]": "business_day",
+    "shipping_options[0][shipping_rate_data][delivery_estimate][maximum][value]": String(DELIVERY.max),
+    "custom_text[submit][message]": "Printed on archival fine-art paper behind acrylic glazing, framed and shipped "
+      + "from the US by our print studio. A card with your gift note (if you add one) goes in the box. "
+      + "Questions: hello@islandalmanac.com",
+    "custom_fields[0][key]": "giftnote",
+    "custom_fields[0][label][type]": "custom",
+    "custom_fields[0][label][custom]": "Gift note for the enclosed card (optional)",
+    "custom_fields[0][type]": "text",
+    "custom_fields[0][optional]": "true",
+    "custom_fields[0][text][maximum_length]": "200",
     "phone_number_collection[enabled]": "true",
     "automatic_tax[enabled]": env.STRIPE_TAX === "on" ? "true" : "false",
   });
+  if (previewUrl) f.set("line_items[0][price_data][product_data][images][0]", previewUrl);
   for (const [k, v] of Object.entries(meta)) {
     f.set(`metadata[${k}]`, v);
     f.set(`payment_intent_data[metadata][${k}]`, v);
@@ -61,7 +82,10 @@ async function checkout(req, env) {
   if (!env.STRIPE_SECRET_KEY) return json(req, { error: "not open yet" }, 503);
   let body;
   try { body = await req.json(); } catch { return json(req, { error: "bad request" }, 400); }
-  const form = sessionForm(body, env);
+  let preview = null;   // the customer's own page, uploaded by the site a moment before
+  if (/^[a-f0-9]{40}$/.test(String(body.preview || "")) && await env.ASSETS.get("p-" + body.preview, "stream"))
+    preview = `${new URL(req.url).origin}/preview/${body.preview}.jpg`;
+  const form = sessionForm(body, env, preview);
   if (!form) return json(req, { error: "bad request" }, 400);
   const r = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST", body: form,
@@ -70,6 +94,23 @@ async function checkout(req, env) {
   const s = await r.json();
   if (!r.ok) { console.log("stripe error", s.error && s.error.message); return json(req, { error: "checkout failed" }, 502); }
   return json(req, { url: s.url });
+}
+
+// The site uploads a small JPEG of the customer's preview so Stripe Checkout can show it.
+async function previewUpload(req, env) {
+  const len = +(req.headers.get("content-length") || 0);
+  if (!len || len > 500_000) return json(req, { error: "too large" }, 413);
+  const buf = new Uint8Array(await req.arrayBuffer());
+  if (buf.length > 500_000 || buf[0] !== 0xFF || buf[1] !== 0xD8) return json(req, { error: "not a jpeg" }, 400);
+  const key = [...crypto.getRandomValues(new Uint8Array(20))].map(b => b.toString(16).padStart(2, "0")).join("");
+  await env.ASSETS.put("p-" + key, buf, { expirationTtl: 60 * 60 * 24 * 3, metadata: { type: "image/jpeg" } });
+  return json(req, { key });
+}
+async function previewGet(req, env, name) {
+  const m = /^([a-f0-9]{40})\.jpg$/.exec(name);
+  const v = m && await env.ASSETS.get("p-" + m[1], "stream");
+  if (!v) return new Response("not found", { status: 404 });
+  return new Response(v, { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=86400" } });
 }
 
 // The print job and this worker both hold the Stripe key, so the upload password is derived from it.
@@ -102,6 +143,8 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) });
     if (url.pathname === "/checkout" && req.method === "POST") return checkout(req, env);
     if (url.pathname.startsWith("/asset/")) return asset(req, env, url.pathname.slice(7));
+    if (url.pathname === "/preview" && req.method === "POST") return previewUpload(req, env);
+    if (url.pathname.startsWith("/preview/") && req.method === "GET") return previewGet(req, env, url.pathname.slice(9));
     if (url.pathname === "/") return new Response("Island Almanac shop");
     return new Response("not found", { status: 404 });
   },

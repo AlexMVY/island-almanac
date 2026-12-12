@@ -12,7 +12,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { renderPrint } from "./render.mjs";
+import { renderPrint, renderCard } from "./render.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SHOP = JSON.parse(fs.readFileSync(path.join(ROOT, "site", "shop.json"), "utf8"));
@@ -60,6 +60,10 @@ function recipient(s) {
   return rec;
 }
 
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
+  "September", "October", "November", "December"];
+const longDate = d => `${MONTHS[+d.slice(5, 7) - 1]} ${+d.slice(8, 10)}, ${d.slice(0, 4)}`;
+
 async function getJSON(url) {
   const r = await fetch(url);
   if (!r.ok) throw new Error(`${r.status} for ${url.replace(SITE, "site")}`);
@@ -77,15 +81,32 @@ async function fulfil(s, liveData) {
   const up = await fetch(url, { method: "PUT", body: jpg, headers: { authorization: `Bearer ${ASSET_TOKEN}`, "content-type": "image/jpeg" } });
   if (!up.ok) throw new Error(`storing the print file failed (${up.status})`);
 
+  // The card in the box: the date, plus the buyer's gift note if they wrote one at checkout.
+  let cardUrl = null;
+  try {
+    const gift = ((s.custom_fields || []).find(c => c.key === "giftnote") || {}).text;
+    const card = renderCard({ title: longDate(m.date), giftNote: (gift && gift.value) || "" });
+    const ckey = crypto.createHash("sha256").update(s.id + ":card:" + ASSET_TOKEN).digest("hex").slice(0, 40) + ".jpg";
+    const cu = await fetch(`${SHOP_API}/asset/${ckey}`, { method: "PUT", body: card,
+      headers: { authorization: `Bearer ${ASSET_TOKEN}`, "content-type": "image/jpeg" } });
+    if (cu.ok) cardUrl = `${SHOP_API}/asset/${ckey}`;
+  } catch (e) { console.log(`card for ${tail(s.id)} skipped: ${e.message}`); }
+
   const order = {
     merchantReference: s.id, idempotencyKey: s.id, shippingMethod: "Standard", recipient: recipient(s),
     items: [{ merchantReference: `${m.date}-${m.size}`, sku: size.sku, copies: 1, sizing: "fillPrintArea",
       attributes: { color: frame }, assets: [{ printArea: "default", url }] }],
     metadata: { date: m.date },
   };
-  const r = await fetch(`${PRODIGI_URL}/Orders`, { method: "POST", body: JSON.stringify(order),
+  if (cardUrl) order.branding = { postcard: { url: cardUrl } };
+  const send = o => fetch(`${PRODIGI_URL}/Orders`, { method: "POST", body: JSON.stringify(o),
     headers: { "X-API-Key": PRODIGI, "content-type": "application/json" } });
-  const j = await r.json().catch(() => ({}));
+  let r = await send(order), j = await r.json().catch(() => ({}));
+  if ((!r.ok || !(j.order && j.order.id)) && order.branding) {   // a lab that can't add inserts: send the print alone
+    console.log(`order ${tail(s.id)}: card not accepted (${j.outcome || r.status}); sending without it`);
+    delete order.branding;
+    r = await send(order); j = await r.json().catch(() => ({}));
+  }
   const id = j.order && j.order.id;
   if (!r.ok || !id) {
     const why = (j.failures && JSON.stringify(Object.keys(j.failures))) || j.outcome || r.status;
