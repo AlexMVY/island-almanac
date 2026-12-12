@@ -1,7 +1,12 @@
 name: Print costs
 
 # Manual: show Prodigi's current cost for each print size, to set prices in site/shop.json.
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      skus:
+        description: "Extra SKUs to price (space-separated)"
+        default: ""
 
 permissions:
   contents: read
@@ -14,7 +19,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: node print/quote.mjs GLOBAL-CFP-6X8 GLOBAL-CFP-9X12 GLOBAL-CFP-8X10 GLOBAL-CFP-11X14 GLOBAL-CFP-8X8 GLOBAL-CFP-A4 GLOBAL-CFP-6X6
+      - run: node print/quote.mjs ${{ inputs.skus }}
         env:
           PRODIGI_API_KEY: ${{ secrets.PRODIGI_API_KEY }}
           PRODIGI_ENV: live

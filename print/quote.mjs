@@ -6,6 +6,8 @@ const k = (process.env.PRODIGI_API_KEY || "").trim();
 const base = process.env.PRODIGI_ENV === "live" ? "https://api.prodigi.com/v4.0" : "https://api.sandbox.prodigi.com/v4.0";
 const skus = [...Object.values(SHOP.sizes).map(s => s.sku), ...process.argv.slice(2)];
 for (const sku of skus) {
+  const pr = await fetch(`${base}/products/${sku}`, { headers: { "X-API-Key": k } }).then(r => r.json()).catch(() => ({}));
+  if (pr.product) console.log(`${sku}: ${pr.product.description} | attributes ${JSON.stringify(pr.product.attributes)} | size ${JSON.stringify(pr.product.printAreas)}`);
   const r = await fetch(`${base}/quotes`, { method: "POST", headers: { "X-API-Key": k, "content-type": "application/json" },
     body: JSON.stringify({ shippingMethod: "Standard", destinationCountryCode: "US", currencyCode: "USD",
       items: [{ sku, copies: 1, attributes: { color: "black" }, assets: [{ printArea: "default" }] }] }) });
