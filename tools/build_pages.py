@@ -8,6 +8,7 @@ Sad or death-related events (events.SOMBER) stay off these pages, as they do on 
 import calendar
 import datetime as dt
 import html
+import hashlib
 import json
 import shutil
 import sys
@@ -43,6 +44,29 @@ def src_link(key: str) -> str:
     if not name:
         return ""
     return f'<a href="{esc(url)}" rel="nofollow noopener">{esc(name)}</a>' if url else esc(name)
+
+
+SHARE_STORIES: dict = {}   # share-picture id -> (entry, month, day), drawn at the end of the build
+ARTS: set = set()
+
+
+def story_card(y, m, d, text, town, key, art_name, with_date=True) -> str:
+    """One story as a card: drawing, date and place, year, text, source, Share (with a preview) and Frame."""
+    art_name = art_name or "island"
+    ARTS.add(art_name)
+    sid = hashlib.md5(f"{y}-{m}-{d}-{text}".encode()).hexdigest()[:10]
+    SHARE_STORIES[sid] = ({"kind": "dated", "big": str(y), "text": text, "art": art_name}, m, d)
+    day = f"/on-this-day/{slug(m, d)}/"
+    place = esc(town if town != "Island-wide" else "Martha's Vineyard")
+    where = (f'<a href="{day}">{MONTHS[m - 1]} {d}</a> · {place}' if with_date else place)
+    frame = (f'<a class="framethis" href="/frame/#print-{y}-{m:02d}-{d:02d}">Frame this day</a>'
+             if 1850 <= y <= dt.date.today().year else "")
+    share_text = f"{MONTHS[m - 1]} {d}, {y} on Martha's Vineyard, from @island_almanac"
+    return (f'<li class="card"><img class="cart" src="/art/{art_name}.svg" alt="" width="80" height="80" loading="lazy">'
+            f'<div><div class="where">{where}</div><span class="yr"><a href="/year/{y}/">{y}</a></span><p>{esc(text)}</p>'
+            f'<div class="src">Source: {src_link(key)}</div>'
+            f'<div class="cact"><button class="sbtn" type="button" data-preview data-img="/share/s/{sid}.jpg" data-url="{day}" '
+            f'data-text="{esc(share_text)}">Share</button>{frame}</div></div></li>')
 
 
 def records(m: int, d: int) -> list[str]:
@@ -81,6 +105,14 @@ ol.events{list-style:none;padding:0;margin:0 0 30px}ol.events li{padding:16px 0;
 .box ul{margin:6px 0 0;padding-left:18px}.cta{display:inline-block;background:var(--accent);color:var(--ink);font-weight:600;text-decoration:none;padding:12px 22px;border-radius:999px;margin:6px 0 30px}
 .pn{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:18px;font-size:15px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px}.grid h2{font-size:22px}.grid ul{list-style:none;padding:0;margin:0;columns:2;font-size:15px}
+ol.cards{list-style:none;padding:0;margin:0 0 30px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+li.card{background:#FFF8EC;border:1.5px solid var(--line);border-radius:16px;padding:16px;display:grid;grid-template-columns:80px 1fr;gap:14px;align-content:start}
+.cart{width:80px;height:80px;background:#F3E4CB;border-radius:50%;padding:10px;box-sizing:border-box}
+li.card .yr{font-size:28px;margin:2px 0 4px}li.card .yr a{text-decoration:none}li.card p{margin:0 0 6px;font-size:16px;line-height:1.5}
+.cact{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:8px}.cact .framethis{margin:0}
+.sbtn{font:600 13px Inter,sans-serif;border:1.5px solid var(--ink);background:none;color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+@media(max-width:760px){ol.cards{grid-template-columns:1fr}li.card{grid-template-columns:60px 1fr;padding:14px}.cart{width:60px;height:60px;padding:7px}}
+@media(max-width:640px){header{flex-wrap:wrap;gap:10px}nav{display:flex;flex-wrap:wrap;gap:4px 14px}nav a{margin-left:0}}
 .share{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 10px}.share button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 20px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--page);cursor:pointer}.share a{font-size:14px;color:var(--soft)}
 .follow{font-size:15px;color:var(--soft);margin:0 0 26px}.follow a{color:var(--ink);font-weight:600}
 .years{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:15px}footer{font-size:13px;color:var(--soft);padding-bottom:40px;border-top:1px solid var(--line);padding-top:18px}
@@ -164,6 +196,7 @@ def page(path: str, title: str, desc: str, body: str, crumbs: list[tuple[str, st
 <main>
 {body}
 </main>
+<script src="/brand/share.js" defer></script>
 <footer>Island Almanac · Martha's Vineyard, Massachusetts · <a href="/">islandalmanac.com</a> · <a href="https://www.instagram.com/island_almanac/">@island_almanac</a></footer>
 </body>
 </html>
@@ -226,23 +259,19 @@ def build_topics(urls):
         rx = re.compile(pat, re.I) if pat else None
         ex = re.compile(EXCLUDE[slug_], re.I) if slug_ in EXCLUDE else None
         hit = (lambda t, town: (bool(rx and rx.search(t)) or bool(towns and town in towns)) and not (ex and ex.search(t)))
-        dated = sorted([(y, m, d, t, town, key) for m, d, y, t, town, art, key, *_ in DATED
+        dated = sorted([(y, m, d, t, town, key, art) for m, d, y, t, town, art, key, *_ in DATED
                         if (m, d, y) not in SOMBER and hit(t, town)])
         facts = [(t, town, key) for t, town, art, key, *_ in FACTS if hit(t, town)]
         if len(dated) < 3:
             continue
-        items = "".join(
-            f'<li><span class="yr"><a href="/year/{y}/">{y}</a></span>'
-            f'<div class="where"><a href="/on-this-day/{slug(m, d)}/">{MONTHS[m - 1]} {d}</a>'
-            f'{" · " + esc(town) if town != "Island-wide" else ""}</div>{esc(t)}'
-            f'<div class="src">Source: {src_link(key)}</div></li>' for y, m, d, t, town, key in dated)
+        items = "".join(story_card(y, m, d, t, town, key, a_) for y, m, d, t, town, key, a_ in dated)
         more = ""
         if facts:
             more = "<h2>More about it</h2><ul class=\"facts\">" + "".join(
                 f'<li>{esc(t)}<div class="src">Source: {src_link(k)}</div></li>' for t, town, k in facts[:12]) + "</ul>"
         lede = f"{desc} {len(dated)} dated moments, from {dated[0][0]} to {dated[-1][0]}."
         body = (f'<p class="kick">Martha\'s Vineyard history</p><h1>{esc(title)}</h1><p class="lede">{esc(lede)}</p>'
-                f'<ol class="events">{items}</ol>{more}'
+                f'<ol class="cards">{items}</ol>{more}'
                 f'<a class="cta" href="/topics/">More island topics</a>')
         path = f"/topics/{slug_}/"
         out = SITE / "topics" / slug_ / "index.html"
@@ -250,7 +279,7 @@ def build_topics(urls):
         full = f"{title}: A Timeline · Island Almanac"
         out.write_text(page(path, full if len(full) <= 62 else f"{title} · Island Almanac", lede, body,
                             [("Island Almanac", "/"), ("Topics", "/topics/"), (label, path)],
-                            stories=[story(y, m, d, t, town, key) for y, m, d, t, town, key in dated]))
+                            stories=[story(y, m, d, t, town, key) for y, m, d, t, town, key, _a in dated]))
         urls.append((f"{BASE}{path}", "0.7"))
         cards.append(f'<li><a href="{path}">{esc(label)}</a><div class="where">{esc(desc)} {len(dated)} moments.</div></li>')
     body = ('<p class="kick">Martha\'s Vineyard history</p><h1>Topics</h1>'
@@ -271,7 +300,7 @@ def build():
     by_day = defaultdict(list)
     for m, d, y, t, town, art, key, *_ in DATED:
         if (m, d, y) not in SOMBER:
-            by_day[(m, d)].append((y, t, town, key))
+            by_day[(m, d)].append((y, t, town, key, art))
     by_year = defaultdict(list)
     for y, t, m, d, town, art in year_events():
         by_year[y].append((m, d, t, town))
@@ -288,13 +317,8 @@ def build():
             span = f"from {first} to {last}" if first != last else (f"in {first}" if len(evs) == 1 else f"all in {first}")
             lede = (f"One moment from Martha's Vineyard history on {name}, {span}." if len(evs) == 1
                     else f"{len(evs)} moments from Martha's Vineyard history on {name}, {span}.")
-            items = "\n".join(
-                f'<li><span class="yr"><a href="/year/{y}/">{y}</a></span>{esc(t)}'
-                f'<div class="where">{esc(town if town != "Island-wide" else "Martha\'s Vineyard")}</div>'
-                f'<div class="src">Source: {src_link(k)}</div>'
-                + (f'<a class="framethis" href="/frame/#print-{y}-{m:02d}-{d:02d}">Frame this day</a>' if 1850 <= y <= dt.date.today().year else "")
-                + '</li>' for y, t, town, k in evs)
-            listing = f'<ol class="events">{items}</ol>'
+            items = "\n".join(story_card(y, m, d, t, town, k, a_, with_date=False) for y, t, town, k, a_ in evs)
+            listing = f'<ol class="cards">{items}</ol>'
             frame_year = max(y for y, *_ in evs if y >= 1850) if any(y >= 1850 for y, *_ in evs) else 1990
             desc = f"What happened on Martha's Vineyard on {name}? {evs[-1][1]}"
         else:
@@ -315,7 +339,7 @@ def build():
                 near.append(f'<li><a href="/on-this-day/{slug(qm, qd)}/">{MONTHS[qm - 1]} {qd}, {yy}</a>: {esc(clip(tt, 120))}</li>')
         near_html = (f'<h2>Around {esc(name)} in island history</h2><ul class="facts">{"".join(near)}</ul>') if near else ""
         tops = {}
-        for y, t, town, k in evs:
+        for y, t, town, k, _a in evs:
             for sl, lb in topics_for(t, town):
                 tops[sl] = lb
         top_html = ('<p class="where">More on ' + ", ".join(f'<a href="/topics/{sl}/">{esc(lb)}</a>' for sl, lb in tops.items())
@@ -327,7 +351,7 @@ def build():
                       f'<a href="/share/{md}-story.jpg" download="island-almanac-{slug(m, d)}.jpg">Save the picture for Instagram Stories</a></div>'
                       '<p class="follow">A new island story every morning on Instagram: '
                       '<a href="https://www.instagram.com/island_almanac/">follow @island_almanac</a></p>'
-                      '<script src="/brand/share.js" defer></script>')
+                      )
         body = f"""<p class="kick">On this day on Martha's Vineyard</p>
 <h1>{esc(name)}</h1>
 <p class="lede">{esc(lede)}</p>
@@ -342,7 +366,7 @@ def build():
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(page(path, f"{name} in Martha's Vineyard History · Island Almanac", desc, body,
                             [("Island Almanac", "/"), ("On this day", "/on-this-day/"), (name, path)],
-                            stories=[story(y, m, d, t, town, k) for y, t, town, k in evs],
+                            stories=[story(y, m, d, t, town, k) for y, t, town, k, _a in evs],
                             og_image=f"/share/{m:02d}-{d:02d}.jpg"))
         urls.append((f"{BASE}{path}", "0.7" if evs else "0.4"))
 
@@ -407,6 +431,16 @@ def build():
     urls.append((f"{BASE}/year/", "0.8"))
 
     n_topics = build_topics(urls)
+    # drawings for the story cards, and a share picture for every story card
+    shutil.rmtree(SITE / "art", ignore_errors=True)
+    (SITE / "art").mkdir()
+    from islandmorning import art as _art
+    for a_ in ARTS:
+        (SITE / "art" / f"{a_}.svg").write_text(_art.svg(a_))
+    from tools.build_share import story as share_story
+    (SITE / "share" / "s").mkdir(parents=True, exist_ok=True)
+    for sid, (e, m, d) in SHARE_STORIES.items():
+        share_story(e, m, d).save(SITE / "share" / "s" / f"{sid}.jpg", quality=84)
     urls.append((f"{BASE}/frame/", "0.7"))
     urls.append((f"{BASE}/tides/", "0.8"))
     from tools.build_tides import build_tides
