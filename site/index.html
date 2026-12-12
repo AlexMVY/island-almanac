@@ -167,6 +167,16 @@ select{font:500 16px Inter,sans-serif;min-height:44px;padding:0 36px 0 14px;bord
 #browse h2{font-size:clamp(28px,3.4vw,40px)}
 #browse .lede{color:var(--soft);max-width:62ch;margin:10px 0 0}
 #browse h3{font:600 13px Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--soft);margin:34px 0 12px}
+#browse .wkhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+#browse .wkhead a{font:600 14px Inter,sans-serif;margin:34px 0 12px}
+#browse .wkrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+#browse .wk{--fg:#042C53;--accent:#EF9F27;--disc:transparent;background:var(--chip);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px 14px;text-decoration:none;display:flex;flex-direction:column;transition:transform .15s,border-color .15s}
+#browse .wk:hover{transform:translateY(-2px);border-color:#EF9F27}
+#browse .wkd{font:600 12px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}#browse .wkd span{color:#2563A6}
+#browse .wk .art{width:60px;margin:8px 0 4px}
+#browse .wky{font:500 26px/1 Lora,Georgia,serif}#browse .wky.word{font-size:19px;line-height:1.15}
+#browse .wk p{font:400 14px/1.4 Inter,sans-serif;margin:6px 0 0;color:var(--ink);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:900px){#browse .wkrow{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(200px,1fr);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}#browse .wk{scroll-snap-align:start}}
 #browse .grid12{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
 #browse .mt{border-radius:14px;padding:12px 8px 10px;display:grid;justify-items:center;gap:4px;text-decoration:none;font:600 14px Inter,sans-serif;transition:transform .15s}
 #browse .tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
@@ -188,6 +198,8 @@ select{font:500 16px Inter,sans-serif;min-height:44px;padding:0 36px 0 14px;bord
     <div class="bh"><div><h2 id="browseH">Browse Martha's Vineyard history</h2>
     <p class="lede">Every date has its own page: what happened on the island that day across the centuries, with sources, plus Edgartown's weather records.</p></div>
     <a class="btn" href="/year/">Read it year by year</a></div>
+    <div class="wkhead"><h3>This week on the island</h3><a id="wkAll" href="/on-this-day/">All of this month →</a></div>
+    <div class="wkrow" id="wkRow"></div>
     <h3>By month</h3>
     <div class="grid12"><a class="mt" href="/on-this-day/#january" style="background:#E8ECF0;color:#1E2F45"><img src="/brand/icons/m01.svg" alt="" width="56" height="56" loading="lazy"><span>January</span></a><a class="mt" href="/on-this-day/#february" style="background:#E7E5F1;color:#2A2850"><img src="/brand/icons/m02.svg" alt="" width="56" height="56" loading="lazy"><span>February</span></a><a class="mt" href="/on-this-day/#march" style="background:#CDD9E7;color:#1C2E4A"><img src="/brand/icons/m03.svg" alt="" width="56" height="56" loading="lazy"><span>March</span></a><a class="mt" href="/on-this-day/#april" style="background:#E8EED8;color:#22381F"><img src="/brand/icons/m04.svg" alt="" width="56" height="56" loading="lazy"><span>April</span></a><a class="mt" href="/on-this-day/#may" style="background:#F6E2E4;color:#4A2030"><img src="/brand/icons/m05.svg" alt="" width="56" height="56" loading="lazy"><span>May</span></a><a class="mt" href="/on-this-day/#june" style="background:#E2EEF9;color:#042C53"><img src="/brand/icons/m06.svg" alt="" width="56" height="56" loading="lazy"><span>June</span></a><a class="mt" href="/on-this-day/#july" style="background:#DDEEE5;color:#0B3A4A"><img src="/brand/icons/m07.svg" alt="" width="56" height="56" loading="lazy"><span>July</span></a><a class="mt" href="/on-this-day/#august" style="background:#FFF8EC;color:#042C53;box-shadow:inset 0 0 0 1.5px #E3D2B6"><img src="/brand/icons/m08.svg" alt="" width="56" height="56" loading="lazy"><span>August</span></a><a class="mt" href="/on-this-day/#september" style="background:#F5DCBB;color:#042C53"><img src="/brand/icons/m09.svg" alt="" width="56" height="56" loading="lazy"><span>September</span></a><a class="mt" href="/on-this-day/#october" style="background:#DEDCC2;color:#33361A"><img src="/brand/icons/m10.svg" alt="" width="56" height="56" loading="lazy"><span>October</span></a><a class="mt" href="/on-this-day/#november" style="background:#F4E1DC;color:#3A1F2B"><img src="/brand/icons/m11.svg" alt="" width="56" height="56" loading="lazy"><span>November</span></a><a class="mt" href="/on-this-day/#december" style="background:#CFDCCB;color:#1C3328"><img src="/brand/icons/m12.svg" alt="" width="56" height="56" loading="lazy"><span>December</span></a></div>
     <h3>By topic</h3>
@@ -420,8 +432,24 @@ function showHero(){
   srcLink($("hSrc"),e);
   draw($("hArt"),e.art);
   showTides();
+  showWeek();
 }
 
+
+function showWeek(){
+  const row=$("wkRow");if(!row)return;
+  const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],out=[],now=new Date();
+  for(let i=1;i<=6;i++){
+    const t=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i),m=t.getMonth()+1,d=t.getDate(),e=DATA.days[pad(m)+"-"+pad(d)];
+    if(!e)continue;
+    const L=lines(e),body=DATA.drawings[e.art]||DATA.drawings.island;
+    out.push(`<a class="wk" href="/on-this-day/${slug(m,d)}/"><div class="wkd"><span>${DOW[t.getDay()]}</span> ${MONTHS[m-1].slice(0,3)} ${d}</div>`
+      +`<svg class="art" viewBox="0 0 400 400" aria-hidden="true">${body}</svg><div class="wky${L.word?" word":""}">${L.big}</div><p></p></a>`);
+  }
+  row.innerHTML=out.join("");
+  [...row.querySelectorAll("p")].forEach((p,i)=>{const t=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i+1);p.textContent=DATA.days[pad(t.getMonth()+1)+"-"+pad(t.getDate())].text});
+  $("wkAll").href="/on-this-day/#"+MONTHS[now.getMonth()].toLowerCase();$("wkAll").textContent=`All of ${MONTHS[now.getMonth()]} →`;
+}
 function slug(m,d){return MONTHS[m-1].toLowerCase()+"-"+d}
 function fromSlug(s){
   const r=/^([a-z]+)-(\d{1,2})$/.exec(s||"");if(!r)return null;
