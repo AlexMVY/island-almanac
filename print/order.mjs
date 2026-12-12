@@ -100,22 +100,7 @@ async function fulfil(s, liveData) {
       attributes: { color: frame }, assets: [{ printArea: "default", url }] }],
     metadata: { date: m.date },
   };
-  if (cardUrl) order.branding = { postcard: { url: cardUrl } };
-  const send = o => fetch(`${PRODIGI_URL}/Orders`, { method: "POST", body: JSON.stringify(o),
-    headers: { "X-API-Key": PRODIGI, "content-type": "application/json" } });
-  let r = await send(order), j = await r.json().catch(() => ({}));
-  if ((!r.ok || !(j.order && j.order.id)) && order.branding) {   // a lab that can't add inserts: send the print alone
-    console.log(`order ${tail(s.id)}: card not accepted (${j.outcome || r.status}); sending without it`);
-    delete order.branding;
-    r = await send(order); j = await r.json().catch(() => ({}));
-  }
-  const id = j.order && j.order.id;
-  if (!r.ok || !id) {
-    const why = (j.failures && JSON.stringify(Object.keys(j.failures))) || j.outcome || r.status;
-    throw new Error(`Prodigi did not accept the order (${why})`);
-  }
-  await stripe("POST", `payment_intents/${s.payment_intent.id}`, { "metadata[prodigi_order]": id });
-  return id;
+  return await placeOrder(s, order, cardUrl);
 }
 
 // The calendar PDF is drawn by tools/calendar_pdf.py in headless Chromium. Its tools are only
@@ -185,17 +170,48 @@ async function placeOrder(s, order, cardUrl) {
     throw new Error(`Prodigi did not accept the order (${why})`);
   }
   await stripe("POST", `payment_intents/${s.payment_intent.id}`, { "metadata[prodigi_order]": id });
+  await orderEmail(s).catch(e => console.log(`order email for ${tail(s.id)} failed: ${e.message}`));
   return id;
+}
+
+// "We've got your order": a short note from hello@ once the order is with the print lab.
+let MAILER = null;
+async function mailer() {
+  if (!env.SMTP_USER || !env.SMTP_PASS) return null;
+  if (!MAILER) {
+    const nodemailer = (await import("nodemailer")).default;
+    MAILER = nodemailer.createTransport({ host: env.SMTP_HOST || "smtp.gmail.com", port: 465, secure: true,
+      auth: { user: env.SMTP_USER, pass: env.SMTP_PASS } });
+  }
+  return MAILER;
+}
+async function orderEmail(s) {
+  const to = s.customer_details && s.customer_details.email, mail = await mailer();
+  if (!to || !mail || DRY) return;
+  const cal = s.metadata.kind === "calendar";
+  const what = cal ? "Island Almanac calendar" : "framed almanac page";
+  let detail;
+  if (cal) {
+    const [y, mo] = s.metadata.start.split("-").map(Number);
+    detail = mo === 1 ? ` for ${y}` : ` starting ${MONTHS[mo - 1]} ${y}`;
+  } else detail = ` for ${longDate(s.metadata.date)}`;
+  const text = `Thank you for your order!\n\nYour ${what}${detail} is now with our print studio. `
+    + (cal ? "It's printed to order, wire-bound and packed, and usually ships within about a week."
+           : "It's printed, framed and packed to order, and usually ships within about a week.")
+    + `\n\nWe'll email you again with tracking as soon as it's on its way. Your payment receipt comes separately from Stripe.`
+    + `\n\nWhile you wait, there's a new island story every morning on Instagram: https://www.instagram.com/island_almanac/`
+    + `\n\nIsland Almanac\nislandalmanac.com\nQuestions? Just reply to this email.`;
+  await mail.sendMail({ from: MAIL_FROM, replyTo: "hello@islandalmanac.com", to, subject: `We've got your order: your ${what}`, text });
+  await stripe("POST", `payment_intents/${s.payment_intent.id}`, { "metadata[order_email]": new Date().toISOString().slice(0, 10) });
+  console.log(`order email for ${tail(s.id)} sent`);
 }
 
 // ---- "Your order is on its way": once Prodigi reports a shipment with tracking, email the buyer once.
 // Sent from the shop's Google Workspace mailbox (SMTP_USER / SMTP_PASS app password). Without them this does nothing.
 const MAIL_FROM = env.MAIL_FROM || "Island Almanac <hello@islandalmanac.com>";
 async function shippedEmails() {
-  if (!env.SMTP_USER || !env.SMTP_PASS) { console.log("Shipping emails not set up yet; skipping."); return; }
-  const nodemailer = (await import("nodemailer")).default;
-  const mail = nodemailer.createTransport({ host: env.SMTP_HOST || "smtp.gmail.com", port: 465, secure: true,
-    auth: { user: env.SMTP_USER, pass: env.SMTP_PASS } });
+  const mail = await mailer();
+  if (!mail) { console.log("Shipping emails not set up yet; skipping."); return; }
   try { await mail.verify(); console.log("Mailbox sign-in OK."); }
   catch (e) { console.log("Mailbox sign-in failed: " + String(e.message).slice(0, 120)); return; }
   const since = Math.floor(Date.now() / 1000) - 30 * 86400;
