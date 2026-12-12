@@ -2501,3 +2501,11 @@ DATED += [
     (12, 21, 1905, 'In a southeast gale the schooner W. E. and W. L. Tuck dragged her anchors onto a shoal off Gay Head, flying distress signals.', 'Aquinnah', 'storm', 'm19_19051221'),
 ]
 SOMBER |= {(2, 27, 1758), (3, 20, 1769), (9, 8, 1878), (10, 28, 1801), (11, 6, 1868), (11, 19, 1776)}
+SOURCES.update({
+    'm19_19320318': ('New York Times obituary, via The Sun Bulletin', 'https://www.thesunbulletin.com/robert-s-douglas-founder-of-the-black-dog-dies-at-93/'),
+    'm19_18890117': ('C. Suydam Cutting biography (birth date and Lhasa expedition corroborated by American Museum of Natural History authority record)', 'https://en.wikipedia.org/wiki/C._Suydam_Cutting'),
+})
+DATED += [
+    (3, 18, 1932, 'Robert S. Douglas was born. He moved to the Vineyard in 1960, designed the schooner Shenandoah with no formal training, and founded the Black Dog.', 'Tisbury', 'ship', 'm19_19320318'),
+    (1, 17, 1889, 'Explorer C. Suydam Cutting was born. He reached forbidden Lhasa, brought the Lhasa Apso to America, and died at his summer home on Chappaquiddick.', 'Chappaquiddick', 'compass', 'm19_18890117'),
+]
