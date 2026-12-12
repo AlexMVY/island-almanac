@@ -505,14 +505,36 @@ ALMANAC_THEMES = [
     {"name": "mustard",   "bg": "#F0E0B0", "fg": "#3A2C08", "label": "#8C6A12", "accent": "#C9452F"},
     {"name": "olive",     "bg": "#DEDCC2", "fg": "#33361A", "label": "#6A6E2F", "accent": "#EF9F27"},
     {"name": "rust",      "bg": "#7A3B22", "fg": "#F7EBDD", "label": "#F0B38A", "accent": "#F2C14E"},
+    # bright summer
+    {"name": "aqua",      "bg": "#8FDCDD", "fg": "#06303F", "label": "#0B5868", "accent": "#FFD23F"},
+    {"name": "lemon",     "bg": "#FFE36E", "fg": "#2E2400", "label": "#8A5A00", "accent": "#F05A3C"},
+    {"name": "watermelon","bg": "#FF9C94", "fg": "#3D0F0C", "label": "#8E1F1A", "accent": "#FFE36E"},
+    {"name": "bluesky",   "bg": "#9FD3FA", "fg": "#05294A", "label": "#1250A0", "accent": "#FFC93C"},
+    {"name": "hydrangea", "bg": "#B7B8F5", "fg": "#1D1B4F", "label": "#3F3AA3", "accent": "#FFC93C"},
+    {"name": "ocean",     "bg": "#0A6AA8", "fg": "#FFFFFF", "label": "#BDE4FF", "accent": "#FFD23F"},
+    {"name": "sunset",    "bg": "#FFB86B", "fg": "#3A1A00", "label": "#8E3B00", "accent": "#E8364F"},
+    # bright spring
+    {"name": "sprout",    "bg": "#BFE7A1", "fg": "#17351A", "label": "#2F6B26", "accent": "#F28C28"},
+    {"name": "peony",     "bg": "#F9BFD0", "fg": "#4A1027", "label": "#A12A55", "accent": "#F2B705"},
+    {"name": "violet",    "bg": "#D2C0F5", "fg": "#2A1A57", "label": "#5B3BB0", "accent": "#F2B705"},
+    {"name": "daffodil",  "bg": "#FFE98F", "fg": "#2F2700", "label": "#7A5F00", "accent": "#E8566A"},
+    {"name": "robin",     "bg": "#A9E2E6", "fg": "#093540", "label": "#13646F", "accent": "#F28C28"},
+    {"name": "lagoon",    "bg": "#1D7F7A", "fg": "#FFFFFF", "label": "#BFF0E8", "accent": "#FFD23F"},
+    # festive fall
+    {"name": "pumpkin",   "bg": "#F29A4A", "fg": "#2E1300", "label": "#6E2C00", "accent": "#7A1020"},
+    {"name": "harvest",   "bg": "#ECBE4C", "fg": "#2E2000", "label": "#6E4A00", "accent": "#B3261E"},
+    {"name": "apple",     "bg": "#A3202E", "fg": "#FFF3E6", "label": "#FFC9A8", "accent": "#F2B705"},
+    {"name": "plum",      "bg": "#4E2347", "fg": "#FBEFF6", "label": "#E8B3D6", "accent": "#F29A4A"},
+    {"name": "forest",    "bg": "#2E4B2C", "fg": "#F5F1E3", "label": "#C9DDA4", "accent": "#F29A4A"},
+    {"name": "cider",     "bg": "#F6D7B0", "fg": "#3A1A05", "label": "#9A3F0E", "accent": "#C0392B"},
 ]
 _BY_NAME = {t["name"]: t for t in ALMANAC_THEMES}
 # Names repeat to weight the draw toward each season's look.
-SEASON_THEMES = {   # each season keeps its temperature: cool winters, fresh springs, warm summers, earthy falls
+SEASON_THEMES = {   # cool winters, bright springs, very bright summers, festive falls
     "winter": ["frost", "frost", "sky", "sky", "slate", "ice", "seaglass", "pine", "harbor", "teal", "wintergreen"],
-    "spring": ["meadow", "meadow", "blush", "lilac", "butter", "sky", "seaglass", "pine", "harbor"],
-    "summer": ["sand", "sand", "dune", "coral", "sunflower", "sky", "seaglass", "harbor"],
-    "fall":   ["cranberry", "cranberry", "mustard", "olive", "dune", "rust", "harbor", "storm", "sand"],
+    "spring": ["sprout", "sprout", "peony", "violet", "daffodil", "robin", "lagoon", "bluesky"],
+    "summer": ["aqua", "lemon", "watermelon", "bluesky", "hydrangea", "ocean", "sunset", "sand"],
+    "fall":   ["pumpkin", "harvest", "apple", "plum", "forest", "cider", "cranberry", "mustard"],
 }
 
 
@@ -524,18 +546,18 @@ def _season(day: dt.date) -> str:
 _THEME_EPOCH = dt.date(2026, 12, 1)
 _THEME_V2 = dt.date(2026, 12, 12)        # cards before this posted under the first, looser rule
 _OLD_WINTER = ["frost", "frost", "harbor", "storm", "sky", "sand", "seaglass"]
-DARK = {"harbor", "storm", "teal", "wintergreen", "rust"}
+DARK = {"harbor", "storm", "teal", "wintergreen", "rust", "ocean", "lagoon", "apple", "plum", "forest"}
 # About one card in three fades from its color into a neighbor (top-left to bottom-right).
 GRADIENT_SHARE = 0.4
-GRADIENT_TO = {   # fades stay inside the season's temperature
+GRADIENT_TO = {   # fades stay inside the season's feel
     "winter": {"frost": "#DCE6F3", "sky": "#E3DEF0", "slate": "#E2E0EF", "ice": "#DCE8F5", "seaglass": "#DCE7F3",
                "pine": "#DCEAE2", "harbor": "#0E4C6E", "storm": "#1D3349", "teal": "#1D6A72", "wintergreen": "#2E5546"},
-    "spring": {"meadow": "#F4EFCF", "blush": "#ECE2F2", "lilac": "#E1ECF7", "butter": "#F6E3E2", "sky": "#E6EFD9",
-               "seaglass": "#EDEFD3", "pine": "#E4EDCF", "harbor": "#1D6496"},
-    "summer": {"sand": "#F4D4B4", "dune": "#F7D6C8", "coral": "#F9E8C9", "sunflower": "#F8D9BE", "sky": "#F8E4CC",
-               "seaglass": "#F4E8D3", "harbor": "#1D6496"},
-    "fall":   {"cranberry": "#F4DCC3", "mustard": "#F2D2B4", "olive": "#EDE1C4", "dune": "#F3CDB4", "rust": "#5E2C1A",
-               "harbor": "#2A3E5A", "storm": "#4A3F3B", "sand": "#F2D7BC"},
+    "spring": {"sprout": "#FFEB99", "peony": "#D9C4F7", "violet": "#B5D8FA", "daffodil": "#C9EBA6", "robin": "#C7EBA8",
+               "lagoon": "#2A9A86", "bluesky": "#B9E6C9"},
+    "summer": {"aqua": "#C7F0C8", "lemon": "#FFC07A", "watermelon": "#FFD08A", "bluesky": "#A6EDE3",
+               "hydrangea": "#F7B9D9", "ocean": "#1590B8", "sunset": "#FF9AA0", "sand": "#FFD7A8"},
+    "fall":   {"pumpkin": "#EFBE52", "harvest": "#F2A35A", "apple": "#7C1424", "plum": "#6E2A43", "forest": "#4A5A26",
+               "cider": "#F2C08E", "cranberry": "#F4D0B6", "mustard": "#F2C59A"},
 }
 
 
@@ -552,7 +574,9 @@ def gradient(size: tuple, c1: str, c2: str, origin=(0.0, 0.0), scale: float = 1.
 FAMILY = {"frost": "pale-blue", "sky": "pale-blue", "slate": "pale-blue", "seaglass": "green", "pine": "green",
           "meadow": "green", "olive": "green", "sand": "warm", "dune": "warm", "butter": "yellow",
           "sunflower": "yellow", "mustard": "yellow", "blush": "pink", "coral": "pink", "cranberry": "pink",
-          "harbor": "navy", "storm": "navy"}   # too alike to sit side by side
+          "harbor": "navy", "storm": "navy", "lemon": "yellow", "daffodil": "yellow", "harvest": "yellow",
+          "aqua": "aqua", "robin": "aqua", "bluesky": "pale-blue", "pumpkin": "orange", "sunset": "orange",
+          "peony": "pink", "watermelon": "pink", "violet": "purple", "hydrangea": "purple"}   # too alike to sit side by side
 
 
 def _pick_theme(d: dt.date, recent: list) -> str:
