@@ -539,6 +539,8 @@ def place_for(text: str, art: str, town: str = "") -> str:
     """Swap a generic icon for a drawing of the place the story happened, when the text names one."""
     import re as _re
     import zlib
+    if art == "cliffs":
+        return "gayhead"   # one drawing of the cliffs, the newer one
     if art == "umbrella" and _re.search(r"degrees|inches|wettest|coldest|warmest|hottest", text, _re.I):
         # weather records: a beach umbrella only for a hot beach-season day
         if _re.search(r"inches of rain|wettest", text, _re.I):

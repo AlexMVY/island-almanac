@@ -479,24 +479,40 @@ def render_traffic(vessels: list[dict], updated: dt.datetime, path: Path,
 # same card) from the season's set, never the same as the day before -- so the grid doesn't run in a
 # visible cycle. fg = text and line art, label = small caps kicker, accent = the drawing's warm spot.
 ALMANAC_THEMES = [
-    {"name": "sand",      "bg": "#FAEEDA", "fg": "#042C53", "label": "#2563A6", "accent": "#EF9F27"},
-    {"name": "sky",       "bg": "#E2EEF9", "fg": "#042C53", "label": "#2563A6", "accent": "#EF9F27"},
-    {"name": "harbor",    "bg": "#042C53", "fg": "#FAEEDA", "label": "#8EC0F2", "accent": "#EF9F27"},
-    {"name": "dune",      "bg": "#F5DCBB", "fg": "#042C53", "label": "#9A4E12", "accent": "#EF9F27"},
-    {"name": "seaglass",  "bg": "#DDEEE5", "fg": "#0B3A4A", "label": "#25705F", "accent": "#EF9F27"},
-    {"name": "cranberry", "bg": "#F4E1DC", "fg": "#3A1F2B", "label": "#9B2C35", "accent": "#C9452F"},
+    # cool
     {"name": "frost",     "bg": "#E8ECF0", "fg": "#1E2F45", "label": "#4A6A8A", "accent": "#EF9F27"},
-    {"name": "meadow",    "bg": "#E8EED8", "fg": "#22381F", "label": "#4F6B2A", "accent": "#EF9F27"},
-    {"name": "storm",     "bg": "#2E3B47", "fg": "#F2EDE4", "label": "#A9C4DA", "accent": "#EF9F27"},
+    {"name": "sky",       "bg": "#E2EEF9", "fg": "#042C53", "label": "#2563A6", "accent": "#EF9F27"},
+    {"name": "slate",     "bg": "#CDD9E7", "fg": "#1C2E4A", "label": "#3D5F8F", "accent": "#EF9F27"},
+    {"name": "ice",       "bg": "#E7E5F1", "fg": "#2A2850", "label": "#5B579A", "accent": "#EF9F27"},
+    {"name": "seaglass",  "bg": "#DDEEE5", "fg": "#0B3A4A", "label": "#25705F", "accent": "#EF9F27"},
     {"name": "pine",      "bg": "#CFDCCB", "fg": "#1C3328", "label": "#3E6B55", "accent": "#EF9F27"},
+    {"name": "harbor",    "bg": "#042C53", "fg": "#FAEEDA", "label": "#8EC0F2", "accent": "#EF9F27"},
+    {"name": "storm",     "bg": "#2E3B47", "fg": "#F2EDE4", "label": "#A9C4DA", "accent": "#EF9F27"},
+    {"name": "teal",      "bg": "#0F4C5C", "fg": "#EAF4F2", "label": "#8FD3CF", "accent": "#EF9F27"},
+    {"name": "wintergreen", "bg": "#1F3D33", "fg": "#EEF2EA", "label": "#A8C9B4", "accent": "#EF9F27"},
+    # spring
+    {"name": "meadow",    "bg": "#E8EED8", "fg": "#22381F", "label": "#4F6B2A", "accent": "#EF9F27"},
+    {"name": "blush",     "bg": "#F6E2E4", "fg": "#4A2030", "label": "#A84B66", "accent": "#EF9F27"},
+    {"name": "lilac",     "bg": "#ECE4F2", "fg": "#2F2547", "label": "#6A4F9A", "accent": "#EF9F27"},
+    {"name": "butter",    "bg": "#F7F0D2", "fg": "#3A3015", "label": "#8A6D12", "accent": "#C9452F"},
+    # summer
+    {"name": "sand",      "bg": "#FAEEDA", "fg": "#042C53", "label": "#2563A6", "accent": "#EF9F27"},
+    {"name": "dune",      "bg": "#F5DCBB", "fg": "#042C53", "label": "#9A4E12", "accent": "#EF9F27"},
+    {"name": "coral",     "bg": "#F9DDD2", "fg": "#4A1F14", "label": "#B5472A", "accent": "#EF9F27"},
+    {"name": "sunflower", "bg": "#F8E7B0", "fg": "#3A2A05", "label": "#946A00", "accent": "#C9452F"},
+    # fall
+    {"name": "cranberry", "bg": "#F4E1DC", "fg": "#3A1F2B", "label": "#9B2C35", "accent": "#C9452F"},
+    {"name": "mustard",   "bg": "#F0E0B0", "fg": "#3A2C08", "label": "#8C6A12", "accent": "#C9452F"},
+    {"name": "olive",     "bg": "#DEDCC2", "fg": "#33361A", "label": "#6A6E2F", "accent": "#EF9F27"},
+    {"name": "rust",      "bg": "#7A3B22", "fg": "#F7EBDD", "label": "#F0B38A", "accent": "#F2C14E"},
 ]
 _BY_NAME = {t["name"]: t for t in ALMANAC_THEMES}
 # Names repeat to weight the draw toward each season's look.
-SEASON_THEMES = {
-    "winter": ["frost", "frost", "harbor", "storm", "sky", "sand", "seaglass", "cranberry", "pine"],
-    "spring": ["meadow", "meadow", "seaglass", "sky", "sand", "dune", "harbor"],
-    "summer": ["sand", "sky", "sky", "seaglass", "dune", "harbor", "meadow"],
-    "fall":   ["cranberry", "cranberry", "dune", "harbor", "sand", "storm", "seaglass"],
+SEASON_THEMES = {   # each season keeps its temperature: cool winters, fresh springs, warm summers, earthy falls
+    "winter": ["frost", "frost", "sky", "sky", "slate", "ice", "seaglass", "pine", "harbor", "teal", "wintergreen"],
+    "spring": ["meadow", "meadow", "blush", "lilac", "butter", "sky", "seaglass", "pine", "harbor"],
+    "summer": ["sand", "sand", "dune", "coral", "sunflower", "sky", "seaglass", "harbor"],
+    "fall":   ["cranberry", "cranberry", "mustard", "olive", "dune", "rust", "harbor", "storm", "sand"],
 }
 
 
@@ -508,12 +524,19 @@ def _season(day: dt.date) -> str:
 _THEME_EPOCH = dt.date(2026, 12, 1)
 _THEME_V2 = dt.date(2026, 12, 12)        # cards before this posted under the first, looser rule
 _OLD_WINTER = ["frost", "frost", "harbor", "storm", "sky", "sand", "seaglass"]
-DARK = {"harbor", "storm"}
+DARK = {"harbor", "storm", "teal", "wintergreen", "rust"}
 # About one card in three fades from its color into a neighbor (top-left to bottom-right).
 GRADIENT_SHARE = 0.4
-GRADIENT_TO = {"sky": "#F8E4CC", "frost": "#F3E4D0", "sand": "#F1CDAE", "seaglass": "#F4E8D3",
-               "cranberry": "#F7E2C6", "pine": "#F1EBD5", "harbor": "#1D6496", "storm": "#46596A",
-               "meadow": "#F6EBCB", "dune": "#F6D6C6"}
+GRADIENT_TO = {   # fades stay inside the season's temperature
+    "winter": {"frost": "#DCE6F3", "sky": "#E3DEF0", "slate": "#E2E0EF", "ice": "#DCE8F5", "seaglass": "#DCE7F3",
+               "pine": "#DCEAE2", "harbor": "#0E4C6E", "storm": "#1D3349", "teal": "#1D6A72", "wintergreen": "#2E5546"},
+    "spring": {"meadow": "#F4EFCF", "blush": "#ECE2F2", "lilac": "#E1ECF7", "butter": "#F6E3E2", "sky": "#E6EFD9",
+               "seaglass": "#EDEFD3", "pine": "#E4EDCF", "harbor": "#1D6496"},
+    "summer": {"sand": "#F4D4B4", "dune": "#F7D6C8", "coral": "#F9E8C9", "sunflower": "#F8D9BE", "sky": "#F8E4CC",
+               "seaglass": "#F4E8D3", "harbor": "#1D6496"},
+    "fall":   {"cranberry": "#F4DCC3", "mustard": "#F2D2B4", "olive": "#EDE1C4", "dune": "#F3CDB4", "rust": "#5E2C1A",
+               "harbor": "#2A3E5A", "storm": "#4A3F3B", "sand": "#F2D7BC"},
+}
 
 
 def gradient(size: tuple, c1: str, c2: str, origin=(0.0, 0.0), scale: float = 1.0) -> Image.Image:
@@ -526,7 +549,10 @@ def gradient(size: tuple, c1: str, c2: str, origin=(0.0, 0.0), scale: float = 1.
     t = np.clip(0.35 * x[None, :] + 0.65 * y[:, None], 0, 1)[..., None]
     a, b = np.array(hexrgb(c1), float), np.array(hexrgb(c2), float)
     return Image.fromarray((a + (b - a) * t).astype("uint8"), "RGB")
-FAMILY = {"frost": "pale-blue", "sky": "pale-blue", "seaglass": "green", "pine": "green"}   # too alike to sit side by side
+FAMILY = {"frost": "pale-blue", "sky": "pale-blue", "slate": "pale-blue", "seaglass": "green", "pine": "green",
+          "meadow": "green", "olive": "green", "sand": "warm", "dune": "warm", "butter": "yellow",
+          "sunflower": "yellow", "mustard": "yellow", "blush": "pink", "coral": "pink", "cranberry": "pink",
+          "harbor": "navy", "storm": "navy"}   # too alike to sit side by side
 
 
 def _pick_theme(d: dt.date, recent: list) -> str:
@@ -565,7 +591,7 @@ def almanac_theme(day: dt.date) -> dict:
 def _theme_for(day: dt.date) -> dict:
     t = dict(_BY_NAME[_theme_cache[day]])
     if day >= _THEME_V2 and random.Random(day.toordinal() * 71 + 5).random() < GRADIENT_SHARE:
-        t["bg2"] = GRADIENT_TO.get(t["name"])
+        t["bg2"] = GRADIENT_TO[_season(day)].get(t["name"])
     return t
 
 
