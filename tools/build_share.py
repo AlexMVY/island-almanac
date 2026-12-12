@@ -128,32 +128,43 @@ def story(e, m, d):
     p = PLAN[m - 1]
     bg, fg, soft = p["bg"], p["fg"], p["soft"]
     W, H = 1080, 1920
+    TOP, BOT = 250, 1670          # Instagram's own buttons cover the top and bottom 250px
     img = Image.new("RGB", (W, H), rgb(bg))
     dr = ImageDraw.Draw(img)
-    # top 250px and bottom 250px stay clear of Instagram's own buttons
-    t = "ISLAND ALMANAC · MARTHA'S VINEYARD"
-    tf = font("sans-sb", 26)
-    tracked(dr, ((W - tracked_len(dr, t, tf, 5)) / 2, 270), t, tf, rgb(soft), 5)
-    disc(img, W // 2, 700, 330, bg, fg, e.get("art") or "island")
     kick, big, text = texts(e, m, d)
-    kf = font("sans-sb", 30)
-    tracked(dr, ((W - tracked_len(dr, kick, kf, 4)) / 2, 1090), kick, kf, rgb(soft), 4)
+    tf, kf, hf, sf = font("sans-sb", 26), font("sans-sb", 30), font("sans-sb", 38), font("sans-md", 28)
     bf = font("serif-md", 150 if len(big) <= 6 else 92)
-    dr.text(((W - dr.textlength(big, font=bf)) / 2, 1140), big, font=bf, fill=rgb(fg))
-    top = 1140 + (175 if len(big) <= 6 else 120)
-    f, lines = fit(dr, text, "serif", (50, 46, 42, 38), 880, 6)
+    big_h = 175 if len(big) <= 6 else 120
+    f, lines = fit(dr, text, "serif", (50, 46, 42, 38), 880, 7)
     lh = int(f.size * 1.36)
-    for i, ln in enumerate(lines):
-        dr.text(((W - dr.textlength(ln, font=f)) / 2, top + i * lh), ln, font=f, fill=rgb(fg))
+    # measure everything, then shrink the drawing until it all fits between the safe lines
+    def total(r):
+        return 36 + 50 + 2 * r + 60 + 40 + 16 + big_h + len(lines) * lh + 56 + 78 + 22 + 34
+    r = 330
+    while total(r) > BOT - TOP and r > 170:
+        r -= 10
+    y = TOP + max(0, (BOT - TOP - total(r)) // 2)
+    t = "ISLAND ALMANAC · MARTHA'S VINEYARD"
+    tracked(dr, ((W - tracked_len(dr, t, tf, 5)) / 2, y), t, tf, rgb(soft), 5)
+    y += 36 + 50
+    disc(img, W // 2, y + r, r, bg, fg, e.get("art") or "island")
+    y += 2 * r + 60
+    tracked(dr, ((W - tracked_len(dr, kick, kf, 4)) / 2, y), kick, kf, rgb(soft), 4)
+    y += 40 + 16
+    dr.text(((W - dr.textlength(big, font=bf)) / 2, y), big, font=bf, fill=rgb(fg))
+    y += big_h
+    for ln in lines:
+        dr.text(((W - dr.textlength(ln, font=f)) / 2, y), ln, font=f, fill=rgb(fg))
+        y += lh
+    y += 56
     h = "@island_almanac"
-    hf = font("sans-sb", 38)
     hw = dr.textlength(h, font=hf)
-    bx, by = (W - hw) / 2 - 34, 1590
-    dr.rounded_rectangle([bx, by, bx + hw + 68, by + 78], radius=39, fill=rgb(fg))
-    dr.text((bx + 34, by + 15), h, font=hf, fill=rgb(bg))
+    bx = (W - hw) / 2 - 34
+    dr.rounded_rectangle([bx, y, bx + hw + 68, y + 78], radius=39, fill=rgb(fg))
+    dr.text((bx + 34, y + 15), h, font=hf, fill=rgb(bg))
+    y += 78 + 22
     s = "islandalmanac.com"
-    sf = font("sans-md", 28)
-    dr.text(((W - dr.textlength(s, font=sf)) / 2, 1690), s, font=sf, fill=rgb(soft))
+    dr.text(((W - dr.textlength(s, font=sf)) / 2, y), s, font=sf, fill=rgb(soft))
     return img
 
 
