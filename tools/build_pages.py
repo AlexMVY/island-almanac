@@ -394,6 +394,7 @@ def build():
 
     n_topics = build_topics(urls)
     urls.append((f"{BASE}/frame/", "0.7"))
+    urls.append((f"{BASE}/tides/", "0.7"))
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     sm += [f"<url><loc>{u}</loc></url>" for u, _p in urls]   # no lastmod: every page rebuilds daily, so it'd mislead
     sm.append("</urlset>")

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Martha's Vineyard Tides Today · Edgartown, Oak Bluffs, Vineyard Haven, Menemsha</title>
+<meta name="description" content="Today's high and low tides on Martha's Vineyard for Edgartown, Oak Bluffs, Vineyard Haven and Menemsha, with a tide chart, the next few days and sunrise and sunset. NOAA predictions.">
+<link rel="canonical" href="https://islandalmanac.com/tides/">
+<meta property="og:title" content="Martha's Vineyard tides today">
+<meta property="og:description" content="High and low tides for Edgartown, Oak Bluffs, Vineyard Haven and Menemsha, with sunrise and sunset.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://islandalmanac.com/tides/">
+<meta property="og:site_name" content="Island Almanac"><meta property="og:image" content="https://islandalmanac.com/brand/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--page:#FAEEDA;--ink:#042C53;--soft:#4F6077;--line:#E3D2B6;--chip:#FFF8EC}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lora,Georgia,serif;font-weight:500;line-height:1.05;text-wrap:balance;margin:0}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;font:600 15px Inter,sans-serif;text-decoration:none;border:2px solid currentColor;background:none;color:inherit;cursor:pointer}
+.btn.solid{background:var(--fg,var(--ink));color:var(--bg,var(--page));border-color:var(--fg,var(--ink))}
+.btn.accent{background:#EF9F27;color:#042C53;border-color:#EF9F27;box-shadow:0 2px 0 rgba(4,44,83,.25)}
+.btn.accent:hover{background:#F5B04A;border-color:#F5B04A}
+.btn:focus-visible,select:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+:root{--fg:#042C53;--bg:#FAEEDA;--muted:#4F6077;--label:#2563A6;--rule:#E3D2B6;--disc:#F3E1C4;--accent:#EF9F27}
+.site{max-width:1240px;margin:0 auto;padding:22px max(5vw,16px);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.site .brand{font:500 22px Lora,Georgia,serif;text-decoration:none;display:flex;gap:10px;align-items:center}
+.site nav a{font-size:14px;color:var(--soft);margin-left:16px}
+h1{font-size:clamp(32px,4.4vw,48px)}
+.lede{color:var(--soft);max-width:62ch;margin:10px 0 0}
+.kick{font:600 13px Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--label)}
+.days{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px}
+.dcard{background:var(--chip);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px}
+.dcard h3{font:500 19px Lora,Georgia,serif;margin:0 0 8px}
+.dcard ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font:500 15px Inter,sans-serif}
+.dcard b{display:inline-block;width:44px;font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--label)}
+.dcard small{color:var(--muted)}
+.dcard .sun{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.foot{max-width:1240px;margin:0 auto;padding:20px max(5vw,16px) 40px;font-size:14px;color:var(--soft);border-top:1px solid var(--line)}
+@media(max-width:760px){.days{grid-template-columns:1fr}}
+.tidebar{margin-top:clamp(24px,3.5vw,40px);padding-top:18px;border-top:2px solid var(--rule,#E3D2B6);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px 36px;align-items:center}
+.tidebar[hidden]{display:none}
+.tb-top{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.tb-top .kick{margin:0}
+.tb-now{font:500 15px Inter,sans-serif;color:var(--fg)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.chip{font:600 13px Inter,sans-serif;min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--rule,#E3D2B6);background:none;color:var(--muted);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.chip:focus-visible{outline:3px solid #EF9F27;outline-offset:2px}
+.tcurve{width:100%;height:96px;display:block;overflow:visible}
+.tcurve .area{fill:var(--disc)}.tcurve .line{fill:none;stroke:var(--fg);stroke-width:2.5}
+.tcwrap{position:relative}.tdot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--bg)}.tcurve .grid{stroke:var(--rule);stroke-width:1}
+.thours{display:flex;justify-content:space-between;font:500 12px Inter,sans-serif;color:var(--muted);margin-top:4px}
+.tlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
+.tlist li{font:500 15px Inter,sans-serif;white-space:nowrap}
+.tlist b{display:block;font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--label)}
+.tlist small{color:var(--muted);font-size:13px}
+.tsun{grid-column:2;display:flex;gap:18px;font:500 15px Inter,sans-serif;padding-top:10px;border-top:1px solid var(--rule,#E3D2B6)}
+.tsun b{font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--label);margin-right:6px}
+.tnote{grid-column:1/-1;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="site"><a class="brand" href="/"><img src="/favicon.svg" alt="Island Almanac" width="30" height="30"><span aria-hidden="true">Island Almanac</span></a>
+<nav><a href="/on-this-day/">Every day</a><a href="/topics/">Topics</a><a href="/#calendar">Wall calendar</a></nav></header>
+<main class="band"><div class="wrap">
+  <h1>Martha's Vineyard tides today</h1>
+  <p class="lede">High and low tides for the island's four harbors, from NOAA's predictions, with sunrise and sunset. Pick a harbor to switch the chart.</p>
+  <div class="tidebar" id="tidebar" hidden>
+    <div class="tb-top"><span class="kick">Today</span><span class="tb-now" id="tNow"></span>
+      <div class="chips" id="tChips" role="group" aria-label="Harbor"></div></div>
+    <div><div class="tcwrap"><svg class="tcurve" id="tCurve" viewBox="0 0 600 96" preserveAspectRatio="none" role="img" aria-label="Tide height through the day"></svg><span class="tdot" id="tDot" hidden></span></div>
+      <div class="thours"><span>12 am</span><span>6 am</span><span>Noon</span><span>6 pm</span><span>12 am</span></div></div>
+    <ul class="tlist" id="tList"></ul>
+    <div class="tsun" id="tSun"></div>
+    <div class="tnote" id="tNote">NOAA tide predictions. Times are Eastern.</div>
+  </div>
+  <p class="lede" id="tWait">Loading today's tides…</p>
+  <div class="days" id="tDays"></div>
+</div></main>
+<p class="foot">Island Almanac · Martha's Vineyard history, one day at a time · <a href="/">islandalmanac.com</a> · <a href="https://www.instagram.com/island_almanac/">@island_almanac</a></p>
+<script type="module">
+const $=id=>document.getElementById(id);
+let DATA=null;
+const TZ="America/New_York";
+function etParts(d){const o={};for(const p of new Intl.DateTimeFormat("en-US",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(d))o[p.type]=p.value;return o}
+const wall=s=>{const[a,b]=s.split("T");const[y,m,d]=a.split("-").map(Number);const[h,mi]=b.split(":").map(Number);return Date.UTC(y,m-1,d,h,mi)/6e4};
+function fmt12(hm){let[h,m]=hm.split(":").map(Number);const ap=h<12?"am":"pm";h=h%12||12;return h+":"+String(m).padStart(2,"0")+" "+ap}
+function level(tides,t){for(let i=0;i<tides.length-1;i++){const a=tides[i],b=tides[i+1];if(t>=a.m&&t<=b.m){const f=(t-a.m)/(b.m-a.m);return a.ft+(b.ft-a.ft)*(1-Math.cos(Math.PI*f))/2}}return null}
+let tideStation=null;
+function showTides(town){
+  const T=DATA.today;if(!T||!T.stations||!Object.keys(T.stations).length)return;
+  const names=Object.keys(T.stations);
+  if(!tideStation||!T.stations[tideStation])tideStation=T.town_station[town]&&T.stations[T.town_station[town]]?T.town_station[town]:(T.stations[T.default_station]?T.default_station:names[0]);
+  const p=etParts(new Date()),day=p.year+"-"+p.month+"-"+p.day,now=wall(day+"T"+p.hour+":"+p.minute),d0=wall(day+"T00:00"),d1=d0+1440;
+  const tides=T.stations[tideStation].tides.map(x=>({...x,m:wall(x.t)}));
+  const todays=tides.filter(x=>x.m>=d0&&x.m<d1);
+  if(!todays.length||level(tides,d0)==null||level(tides,d1-1)==null){$("tidebar").hidden=true;return}
+  $("tidebar").hidden=false;
+  $("tChips").innerHTML=names.map(n=>`<button class="chip" type="button" aria-pressed="${n===tideStation}" data-st="${n}">${n}</button>`).join("");
+  const pts=[];let lo=Infinity,hi=-Infinity;for(let t=d0;t<=d1;t+=15){const v=level(tides,t);pts.push([t,v]);lo=Math.min(lo,v);hi=Math.max(hi,v)}
+  const pad=(hi-lo)*.15||.5,X=t=>(t-d0)/1440*600,Y=v=>88-(v-lo+pad)/(hi-lo+2*pad)*80;
+  const line=pts.map(([t,v],i)=>(i?"L":"M")+X(t).toFixed(1)+" "+Y(v).toFixed(1)).join("");
+  let svg=[6,12,18].map(h=>`<line class="grid" x1="${X(d0+h*60)}" x2="${X(d0+h*60)}" y1="4" y2="92"/>`).join("");
+  svg+=`<path class="area" d="${line}L600 96L0 96Z"/><path class="line" d="${line}" vector-effect="non-scaling-stroke"/>`;
+  const nv=level(tides,now);
+  const dot=$("tDot");
+  if(now>=d0&&now<d1&&nv!=null){dot.hidden=false;dot.style.left=(X(now)/6)+"%";dot.style.top=(Y(nv)/96*100)+"%"}else dot.hidden=true;
+  $("tCurve").innerHTML=svg;
+  $("tList").innerHTML=todays.map(x=>`<li><b>${x.type==="H"?"High":"Low"}</b>${fmt12(x.t.slice(11))} <small>${x.ft.toFixed(1)} ft</small></li>`).join("");
+  const next=tides.find(x=>x.m>now);
+  $("tNow").textContent=next&&nv!=null?(next.type==="H"?"Rising":"Falling")+` at ${tideStation}, ${next.type==="H"?"high":"low"} at ${fmt12(next.t.slice(11))}`:tideStation;
+  const sun=T.sun[day];
+  $("tSun").innerHTML=sun?`<span><b>Sunrise</b>${fmt12(sun.rise)}</span><span><b>Sunset</b>${fmt12(sun.set)}</span>`:"";
+  $("tNote").textContent=`NOAA tide predictions for ${tideStation}. Times are Eastern.`;
+  week(T,tides,day);
+}
+
+
+function week(T,tides,day){
+  const out=[];
+  for(let i=1;i<=3;i++){
+    const d=new Date(Date.UTC(+day.slice(0,4),+day.slice(5,7)-1,+day.slice(8,10)+i)),iso=d.toISOString().slice(0,10);
+    const list=tides.filter(x=>x.t.startsWith(iso));if(!list.length)continue;
+    const sun=T.sun[iso];
+    out.push(`<div class="dcard"><h3>${d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",timeZone:"UTC"})}</h3><ul>${list.map(x=>`<li><b>${x.type==="H"?"High":"Low"}</b>${fmt12(x.t.slice(11))} <small>${x.ft.toFixed(1)} ft</small></li>`).join("")}</ul>${sun?`<div class="sun">Sunrise ${fmt12(sun.rise)} · Sunset ${fmt12(sun.set)}</div>`:""}</div>`);
+  }
+  $("tDays").innerHTML=out.join("");
+}
+fetch("/data.json").then(r=>r.json()).then(d=>{DATA=d;const want=new URLSearchParams(location.search).get("harbor");if(want&&d.today&&d.today.stations[want])tideStation=want;showTides(null);$("tWait").hidden=!$("tidebar").hidden;if($("tidebar").hidden)$("tWait").textContent="Tide predictions aren't available right now. Please check back later."})
+  .catch(()=>{$("tWait").textContent="Tide predictions aren't available right now. Please check back later."});
+$("tChips").addEventListener("click",ev=>{const b=ev.target.closest("[data-st]");if(!b)return;tideStation=b.dataset.st;showTides(null)});
+</script>
+</body>
+</html>
