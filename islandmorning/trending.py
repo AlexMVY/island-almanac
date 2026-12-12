@@ -35,6 +35,9 @@ def _ok(a: dict) -> bool:
 # Instagram's "trending" list mixes real hits with production-library tracks that sound like
 # stock music. It gives no popularity figure, so we look each artist up on Deezer's public
 # API and keep the ones with a real following.
+# Production-library acts seen in the list (a fallback for when Deezer can't be reached).
+LIBRARY = {"peaceful reveries", "myuu", "noctura band", "burden ghost", "winterbell", "cleffy", "mrg", "frenk",
+           "jasmine", "bbox", "volo", "alex blue", "prod goona", "ayhan music", "yanki jm"}
 MIN_FANS = 20_000      # well-known acts sit far above this; library producers far below (most under 5k)
 _fans_cache: dict[str, int | None] = {}
 
@@ -54,7 +57,9 @@ def fans(artist: str) -> int | None:
         return _fans_cache[a]
     try:
         url = "https://api.deezer.com/search/artist?limit=5&q=" + urllib.parse.quote(a)
-        with urllib.request.urlopen(url, timeout=6) as r:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (IslandAlmanac music check)",
+                                                   "Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=6) as r:
             data = json.load(r).get("data", [])
         hit = next((x for x in data if x.get("name", "").lower() == a.lower()), None)
         n = int(hit.get("nb_fan", 0)) if hit else 0
@@ -74,8 +79,9 @@ def pick(tracks: list[dict], day: dt.date, recent: dict[str, str]) -> dict | Non
     if not good:
         return None
     looked = [(a, fans(a.get("display_artist", ""))) for a in good]
-    if all(n is None for _, n in looked):      # Deezer unreachable: fall back to the list as is
-        return random.Random(day.toordinal()).choice(good[:10])
+    if all(n is None for _, n in looked):      # Deezer unreachable: skip the library producers we know of
+        known = [a for a in good if _main_artist(a.get("display_artist", "")).lower() not in LIBRARY]
+        return random.Random(day.toordinal()).choice(known[:6]) if known else None
     popular = [a for a, n in looked if n and n >= MIN_FANS]
     if not popular:
         return None
