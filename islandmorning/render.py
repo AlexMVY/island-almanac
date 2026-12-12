@@ -488,11 +488,12 @@ ALMANAC_THEMES = [
     {"name": "frost",     "bg": "#E8ECF0", "fg": "#1E2F45", "label": "#4A6A8A", "accent": "#EF9F27"},
     {"name": "meadow",    "bg": "#E8EED8", "fg": "#22381F", "label": "#4F6B2A", "accent": "#EF9F27"},
     {"name": "storm",     "bg": "#2E3B47", "fg": "#F2EDE4", "label": "#A9C4DA", "accent": "#EF9F27"},
+    {"name": "pine",      "bg": "#CFDCCB", "fg": "#1C3328", "label": "#3E6B55", "accent": "#EF9F27"},
 ]
 _BY_NAME = {t["name"]: t for t in ALMANAC_THEMES}
 # Names repeat to weight the draw toward each season's look.
 SEASON_THEMES = {
-    "winter": ["frost", "frost", "harbor", "storm", "sky", "sand", "seaglass"],
+    "winter": ["frost", "frost", "harbor", "storm", "sky", "sand", "seaglass", "cranberry", "pine"],
     "spring": ["meadow", "meadow", "seaglass", "sky", "sand", "dune", "harbor"],
     "summer": ["sand", "sky", "sky", "seaglass", "dune", "harbor", "meadow"],
     "fall":   ["cranberry", "cranberry", "dune", "harbor", "sand", "storm", "seaglass"],
@@ -505,24 +506,41 @@ def _season(day: dt.date) -> str:
 
 
 _THEME_EPOCH = dt.date(2026, 12, 1)
+_THEME_V2 = dt.date(2026, 12, 12)        # cards before this posted under the first, looser rule
+_OLD_WINTER = ["frost", "frost", "harbor", "storm", "sky", "sand", "seaglass"]
+DARK = {"harbor", "storm"}
+FAMILY = {"frost": "pale-blue", "sky": "pale-blue", "seaglass": "green", "pine": "green"}   # too alike to sit side by side
+
+
+def _pick_theme(d: dt.date, recent: list) -> str:
+    """No color twice in three days (so a 3-wide grid never stacks one in a column), no two dark
+    cards back to back, and no near-twins side by side."""
+    rng = random.Random(d.toordinal() * 31 + 7)
+    if d < _THEME_V2:
+        pool = _OLD_WINTER if _season(d) == "winter" else SEASON_THEMES[_season(d)]
+        return rng.choice([n for n in pool if not recent or n != recent[-1]])
+    pool = SEASON_THEMES[_season(d)]
+    prev = recent[-1] if recent else None
+    for rule in (3, 1):    # relax only if the season's set is too small to satisfy everything
+        ok = [n for n in pool if n not in recent[-rule:]
+              and not (prev in DARK and n in DARK)
+              and not (prev and FAMILY.get(n, n) == FAMILY.get(prev, prev))]
+        if ok:
+            return rng.choice(ok)
+    return rng.choice([n for n in pool if n != prev])
 _theme_cache: dict = {}
 
 
 def almanac_theme(day: dt.date) -> dict:
-    """The card colors for a day: a seasonal pick that never repeats yesterday's."""
+    """The card colors for a day: a seasonal pick that stays clear of the last few days' colors."""
     if day in _theme_cache:
         return _BY_NAME[_theme_cache[day]]
-    prev = None
-    d = min(day, _THEME_EPOCH) if day < _THEME_EPOCH else _THEME_EPOCH
-    if day < _THEME_EPOCH:
-        d = day - dt.timedelta(days=30)
+    d = day - dt.timedelta(days=30) if day < _THEME_EPOCH else _THEME_EPOCH
+    recent: list = []
     while d <= day:
-        if d in _theme_cache:
-            prev = _theme_cache[d]
-        else:
-            pool = [n for n in SEASON_THEMES[_season(d)] if n != prev]
-            prev = random.Random(d.toordinal() * 31 + 7).choice(pool)
-            _theme_cache[d] = prev
+        if d not in _theme_cache:
+            _theme_cache[d] = _pick_theme(d, recent)
+        recent = (recent + [_theme_cache[d]])[-3:]
         d += dt.timedelta(days=1)
     return _BY_NAME[_theme_cache[day]]
 
