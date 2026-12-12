@@ -350,9 +350,17 @@ def cmd_almanac_check(args) -> int:
     print("posting as:", publish.whoami())
     print("publishing quota:", publish.publishing_quota())
     try:   # did recent Reels actually carry the song?
-        rec = publish._api("GET", f"{publish._uid()}/media", fields="timestamp,media_product_type,media_audio_type", limit=4)
+        rec = publish._api("GET", f"{publish._uid()}/media",
+                           fields="id,timestamp,media_product_type,media_audio_type,like_count,comments_count", limit=6)
         for m in rec.get("data", []):
-            print("recent:", m.get("timestamp"), m.get("media_product_type"), m.get("media_audio_type"))
+            stats = ""
+            try:
+                ins = publish._api("GET", f"{m['id']}/insights", metric="views,reach,saved,shares,total_interactions")
+                stats = " ".join(f"{x['name']}={x['values'][0]['value']}" for x in ins.get("data", []))
+            except Exception as e:  # noqa: BLE001
+                stats = f"(insights unavailable: {str(e)[:80]})"
+            print("recent:", m.get("timestamp"), m.get("media_product_type"), m.get("media_audio_type"),
+                  f"likes={m.get('like_count')} comments={m.get('comments_count')}", stats)
     except Exception as e:  # noqa: BLE001
         print("recent media check failed:", e)
     try:
