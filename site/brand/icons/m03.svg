@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="120" height="120"><style>
+  path, rect, circle, ellipse { fill: none; stroke: #1C2E4A; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+  .thin { stroke-width: 4; }
+  .bold { stroke-width: 12; }
+  .a { fill: #EF9F27; stroke: #1C2E4A; stroke-width: 5; }
+  .dot { fill: #1C2E4A; }
+  .island { fill: none; }
+  .accentline { stroke: #EF9F27; stroke-width: 12; }
+</style><path d="M40 352 q20 -12 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0"/>
+      <path d="M80 296 L320 296 L300 326 L100 326 Z"/>
+      <path d="M140 296 L140 112 M200 296 L200 92 M260 296 L260 112 M320 296 L356 268"/>
+      <path d="M110 130 Q140 142 170 130 L166 180 Q140 192 114 180 Z M106 198 Q140 210 174 198 L170 252 Q140 264 110 252 Z M170 130 Q200 142 230 130 L226 180 Q200 192 174 180 Z M166 198 Q200 210 234 198 L230 252 Q200 264 170 252 Z M230 130 Q260 142 290 130 L286 180 Q260 192 234 180 Z M226 198 Q260 210 294 198 L290 252 Q260 264 230 252 Z" class="thin"/>
+      <path d="M200 92 L222 100 L200 108 Z" class="a"/></svg>

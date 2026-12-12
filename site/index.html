@@ -296,7 +296,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 .srcs{columns:2 240px;column-gap:28px;padding:0;margin:0;list-style:none;font-size:14px}
 .srcs li{break-inside:avoid;padding:5px 0;border-bottom:1px solid var(--line)}
 .srcs a{text-decoration:none}.srcs a:hover{text-decoration:underline}
-#browse{padding-top:0}#browse .wrap{border-top:1px solid var(--line);padding-top:clamp(22px,3vw,36px)}#browse h2{font-size:clamp(20px,2.2vw,24px)}#browse .soft,#browse .months{font-size:14px}
+#browse .wrap{border-top:1px solid var(--line);padding-top:clamp(28px,3.5vw,44px)}#browse{padding-top:0}
 footer{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-between;font-size:14px;color:var(--soft);padding-top:22px;margin-top:40px;border-top:2px solid var(--line)}
 @media(max-width:760px){.about .grid{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -316,15 +316,39 @@ footer{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-between;f
     </div>
   </div>
 </section>
+<style>
+#browse .bh{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+#browse h2{font-size:clamp(28px,3.4vw,40px)}
+#browse .lede{color:var(--soft);max-width:62ch;margin:10px 0 0}
+#browse h3{font:600 13px Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--soft);margin:34px 0 12px}
+#browse .grid12{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+#browse .mt{border-radius:14px;padding:12px 8px 10px;display:grid;justify-items:center;gap:4px;text-decoration:none;font:600 14px Inter,sans-serif;transition:transform .15s}
+#browse .tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+#browse .tc{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;padding:14px 16px;border-radius:14px;background:var(--chip);border:1.5px solid var(--line);text-decoration:none;transition:transform .15s,border-color .15s}
+#browse .tc b{display:block;font:500 19px/1.2 Lora,Georgia,serif}
+#browse .tc small{display:block;font-size:13.5px;line-height:1.35;color:var(--soft);margin-top:3px}
+#browse .wgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+#browse .wc{display:grid;justify-items:center;gap:6px;padding:14px 6px 12px;border-radius:14px;background:var(--chip);border:1.5px solid var(--line);text-decoration:none;text-align:center;transition:transform .15s,border-color .15s}
+#browse .wc b{font:500 16px/1.2 Lora,Georgia,serif}
+#browse a.mt:hover,#browse a.tc:hover,#browse a.wc:hover{transform:translateY(-2px)}
+#browse a.tc:hover,#browse a.wc:hover{border-color:#EF9F27}
+#browse a:focus-visible{outline:3px solid #EF9F27;outline-offset:2px}
+#browse .more{margin-top:14px;font-size:15px}
+@media(max-width:1000px){#browse .tgrid{grid-template-columns:repeat(2,1fr)}#browse .wgrid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:620px){#browse .grid12{grid-template-columns:repeat(3,1fr)}#browse .tgrid{grid-template-columns:1fr 1fr;gap:10px}#browse .tc{grid-template-columns:1fr;padding:12px;gap:6px;align-content:start;align-items:start}#browse .tc img{width:48px;height:48px}#browse .tc b{font-size:17px}#browse .wgrid{grid-template-columns:repeat(3,1fr);gap:8px}#browse .wc b{font-size:14px}#browse .wc img{width:52px;height:52px}}
+</style>
 <section class="band" id="browse" aria-labelledby="browseH">
   <div class="wrap">
-    <h2 id="browseH">Browse Martha's Vineyard history</h2>
-    <p class="soft" style="max-width:62ch">Every date has its own page: what happened on the island that day across the centuries, with sources, plus Edgartown's weather records. Or read the island's story <a href="/year/">year by year</a>.</p>
-    <p class="months"><a href="/on-this-day/#january">January</a> <a href="/on-this-day/#february">February</a> <a href="/on-this-day/#march">March</a> <a href="/on-this-day/#april">April</a> <a href="/on-this-day/#may">May</a> <a href="/on-this-day/#june">June</a> <a href="/on-this-day/#july">July</a> <a href="/on-this-day/#august">August</a> <a href="/on-this-day/#september">September</a> <a href="/on-this-day/#october">October</a> <a href="/on-this-day/#november">November</a> <a href="/on-this-day/#december">December</a></p>
-    <p class="soft" style="margin-top:18px">By topic:</p>
-    <p class="months"><a href="/topics/lighthouses/">Lighthouses</a> <a href="/topics/whaling/">Whaling</a> <a href="/topics/shipwrecks/">Shipwrecks</a> <a href="/topics/jaws/">Jaws</a> <a href="/topics/storms/">Storms &amp; weather</a> <a href="/topics/wampanoag/">Wampanoag history</a> <a href="/topics/ferries/">Ferries &amp; steamers</a> <a href="/topics/war/">Wartime</a></p>
-    <p class="soft" style="margin-top:18px">By town:</p>
-    <p class="months"><a href="/topics/edgartown/">Edgartown</a> <a href="/topics/chappaquiddick/">Chappaquiddick</a> <a href="/topics/oak-bluffs/">Oak Bluffs</a> <a href="/topics/tisbury/">Tisbury</a> <a href="/topics/west-tisbury/">West Tisbury</a> <a href="/topics/chilmark/">Chilmark</a> <a href="/topics/aquinnah/">Aquinnah</a></p>
+    <div class="bh"><div><h2 id="browseH">Browse Martha's Vineyard history</h2>
+    <p class="lede">Every date has its own page: what happened on the island that day across the centuries, with sources, plus Edgartown's weather records.</p></div>
+    <a class="btn" href="/year/">Read it year by year</a></div>
+    <h3>By month</h3>
+    <div class="grid12"><a class="mt" href="/on-this-day/#january" style="background:#E8ECF0;color:#1E2F45"><img src="/brand/icons/m01.svg" alt="" width="56" height="56" loading="lazy"><span>January</span></a><a class="mt" href="/on-this-day/#february" style="background:#E7E5F1;color:#2A2850"><img src="/brand/icons/m02.svg" alt="" width="56" height="56" loading="lazy"><span>February</span></a><a class="mt" href="/on-this-day/#march" style="background:#CDD9E7;color:#1C2E4A"><img src="/brand/icons/m03.svg" alt="" width="56" height="56" loading="lazy"><span>March</span></a><a class="mt" href="/on-this-day/#april" style="background:#E8EED8;color:#22381F"><img src="/brand/icons/m04.svg" alt="" width="56" height="56" loading="lazy"><span>April</span></a><a class="mt" href="/on-this-day/#may" style="background:#F6E2E4;color:#4A2030"><img src="/brand/icons/m05.svg" alt="" width="56" height="56" loading="lazy"><span>May</span></a><a class="mt" href="/on-this-day/#june" style="background:#E2EEF9;color:#042C53"><img src="/brand/icons/m06.svg" alt="" width="56" height="56" loading="lazy"><span>June</span></a><a class="mt" href="/on-this-day/#july" style="background:#DDEEE5;color:#0B3A4A"><img src="/brand/icons/m07.svg" alt="" width="56" height="56" loading="lazy"><span>July</span></a><a class="mt" href="/on-this-day/#august" style="background:#FFF8EC;color:#042C53;box-shadow:inset 0 0 0 1.5px #E3D2B6"><img src="/brand/icons/m08.svg" alt="" width="56" height="56" loading="lazy"><span>August</span></a><a class="mt" href="/on-this-day/#september" style="background:#F5DCBB;color:#042C53"><img src="/brand/icons/m09.svg" alt="" width="56" height="56" loading="lazy"><span>September</span></a><a class="mt" href="/on-this-day/#october" style="background:#DEDCC2;color:#33361A"><img src="/brand/icons/m10.svg" alt="" width="56" height="56" loading="lazy"><span>October</span></a><a class="mt" href="/on-this-day/#november" style="background:#F4E1DC;color:#3A1F2B"><img src="/brand/icons/m11.svg" alt="" width="56" height="56" loading="lazy"><span>November</span></a><a class="mt" href="/on-this-day/#december" style="background:#CFDCCB;color:#1C3328"><img src="/brand/icons/m12.svg" alt="" width="56" height="56" loading="lazy"><span>December</span></a></div>
+    <h3>By topic</h3>
+    <div class="tgrid"><a class="tc" href="/topics/lighthouses/"><img src="/brand/icons/lighthouses.svg" alt="" width="64" height="64" loading="lazy"><span><b>Lighthouses</b><small>Five lights, from Gay Head to Cape Poge</small></span></a><a class="tc" href="/topics/whaling/"><img src="/brand/icons/whaling.svg" alt="" width="64" height="64" loading="lazy"><span><b>Whaling</b><small>Edgartown captains and the ships they sailed</small></span></a><a class="tc" href="/topics/shipwrecks/"><img src="/brand/icons/shipwrecks.svg" alt="" width="64" height="64" loading="lazy"><span><b>Shipwrecks</b><small>Wrecks and rescues on the island’s shoals</small></span></a><a class="tc" href="/topics/jaws/"><img src="/brand/icons/jaws.svg" alt="" width="64" height="64" loading="lazy"><span><b>Jaws</b><small>The summer of 1974, when the island was Amity</small></span></a><a class="tc" href="/topics/storms/"><img src="/brand/icons/storms.svg" alt="" width="64" height="64" loading="lazy"><span><b>Storms &amp; weather</b><small>Hurricanes, blizzards and Edgartown’s records</small></span></a><a class="tc" href="/topics/wampanoag/"><img src="/brand/icons/wampanoag.svg" alt="" width="64" height="64" loading="lazy"><span><b>Wampanoag history</b><small>Aquinnah and the island’s first people</small></span></a><a class="tc" href="/topics/ferries/"><img src="/brand/icons/ferries.svg" alt="" width="64" height="64" loading="lazy"><span><b>Ferries &amp; steamers</b><small>Every boat across the Sound</small></span></a><a class="tc" href="/topics/war/"><img src="/brand/icons/war.svg" alt="" width="64" height="64" loading="lazy"><span><b>Wartime</b><small>From the Revolution to the Navy air station</small></span></a></div>
+    <h3>By town</h3>
+    <div class="wgrid"><a class="wc" href="/topics/edgartown/"><img src="/brand/icons/edgartown.svg" alt="" width="64" height="64" loading="lazy"><b>Edgartown</b></a><a class="wc" href="/topics/chappaquiddick/"><img src="/brand/icons/chappaquiddick.svg" alt="" width="64" height="64" loading="lazy"><b>Chappaquiddick</b></a><a class="wc" href="/topics/oak-bluffs/"><img src="/brand/icons/oak-bluffs.svg" alt="" width="64" height="64" loading="lazy"><b>Oak Bluffs</b></a><a class="wc" href="/topics/tisbury/"><img src="/brand/icons/tisbury.svg" alt="" width="64" height="64" loading="lazy"><b>Tisbury</b></a><a class="wc" href="/topics/west-tisbury/"><img src="/brand/icons/west-tisbury.svg" alt="" width="64" height="64" loading="lazy"><b>West Tisbury</b></a><a class="wc" href="/topics/chilmark/"><img src="/brand/icons/chilmark.svg" alt="" width="64" height="64" loading="lazy"><b>Chilmark</b></a><a class="wc" href="/topics/aquinnah/"><img src="/brand/icons/aquinnah.svg" alt="" width="64" height="64" loading="lazy"><b>Aquinnah</b></a></div>
+    <p class="more"><a href="/topics/">All topics</a> · <a href="/on-this-day/">Every day of the year</a></p>
     <footer>
       <span>© <span id="yr">2026</span> Island Almanac · Martha's Vineyard, Massachusetts</span>
       <a href="/on-this-day/">Every day</a> · <a href="/year/">By year</a> · <a href="/topics/">Topics</a> ·
