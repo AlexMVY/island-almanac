@@ -105,9 +105,26 @@ def story(y, m, d, text, town, key=None) -> dict:
     return item
 
 
+def clip(text: str, n: int = 155) -> str:
+    """Trim to search-snippet length at a word boundary."""
+    text = " ".join(text.split())
+    return text if len(text) <= n else text[:n - 1].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+
+
+def topics_for(text: str, town: str) -> list[tuple[str, str]]:
+    """Topic hubs a story belongs to (slug, label)."""
+    out = []
+    for slug_, _title, label, _desc, pat, towns in TOPICS:
+        ex = EXCLUDE.get(slug_)
+        if ((pat and re.search(pat, text, re.I)) or (towns and town in towns)) and not (ex and re.search(ex, text, re.I)):
+            out.append((slug_, label))
+    return out
+
+
 def page(path: str, title: str, desc: str, body: str, crumbs: list[tuple[str, str]],
          stories: list | None = None, collection: bool = False) -> str:
     url = f"{BASE}{path}"
+    desc = clip(desc)
     crumbs_ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": n, "item": f"{BASE}{p}"} for i, (n, p) in enumerate(crumbs)]}
     page_ld = {"@context": "https://schema.org", "@type": "CollectionPage" if collection or stories else "WebPage",
@@ -227,7 +244,8 @@ def build_topics(urls):
         path = f"/topics/{slug_}/"
         out = SITE / "topics" / slug_ / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(page(path, f"{title}: A Timeline · Island Almanac", lede[:155], body,
+        full = f"{title}: A Timeline · Island Almanac"
+        out.write_text(page(path, full if len(full) <= 62 else f"{title} · Island Almanac", lede, body,
                             [("Island Almanac", "/"), ("Topics", "/topics/"), (label, path)],
                             stories=[story(y, m, d, t, town, key) for y, m, d, t, town, key in dated]))
         urls.append((f"{BASE}{path}", "0.7"))
@@ -273,7 +291,7 @@ def build():
                 + '</li>' for y, t, town, k in evs)
             listing = f'<ol class="events">{items}</ol>'
             frame_year = max(y for y, *_ in evs if y >= 1850) if any(y >= 1850 for y, *_ in evs) else 1990
-            desc = f"What happened on Martha's Vineyard on {name}? {evs[-1][1][:110]}"
+            desc = f"What happened on Martha's Vineyard on {name}? {evs[-1][1]}"
         else:
             lede = f"No dated event from Martha's Vineyard history is on record for {name} yet."
             listing = '<p>Know a story for this date? <a href="https://www.instagram.com/island_almanac/">Send it on Instagram</a>.</p>'
@@ -283,11 +301,27 @@ def build():
                     + "".join(f"<li>{esc(r)}</li>" for r in recs) + "</ul></div>") if recs else ""
         pm, pd = days[i - 1]
         nm, nd = days[(i + 1) % len(days)]
+        near = []
+        for k in (-3, -2, -1, 1, 2, 3):
+            qm, qd = days[(i + k) % len(days)]
+            qe = sorted(by_day.get((qm, qd), []))
+            if qe:
+                yy, tt = qe[-1][0], qe[-1][1]
+                near.append(f'<li><a href="/on-this-day/{slug(qm, qd)}/">{MONTHS[qm - 1]} {qd}, {yy}</a>: {esc(clip(tt, 120))}</li>')
+        near_html = (f'<h2>Around {esc(name)} in island history</h2><ul class="facts">{"".join(near)}</ul>') if near else ""
+        tops = {}
+        for y, t, town, k in evs:
+            for sl, lb in topics_for(t, town):
+                tops[sl] = lb
+        top_html = ('<p class="where">More on ' + ", ".join(f'<a href="/topics/{sl}/">{esc(lb)}</a>' for sl, lb in tops.items())
+                    + "</p>") if tops else ""
         body = f"""<p class="kick">On this day on Martha's Vineyard</p>
 <h1>{esc(name)}</h1>
 <p class="lede">{esc(lede)}</p>
 {listing}
+{top_html}
 {rec_html}
+{near_html}
 <a class="cta" href="/#print-{frame_year}-{m:02d}-{d:02d}">Frame a page for {esc(name)}</a>
 <div class="pn"><a href="/on-this-day/{slug(pm, pd)}/">← {MONTHS[pm - 1]} {pd}</a><a href="/on-this-day/#{MONTHS[m - 1].lower()}">All of {MONTHS[m - 1]}</a><a href="/on-this-day/{slug(nm, nd)}/">{MONTHS[nm - 1]} {nd} →</a></div>"""
         path = f"/on-this-day/{slug(m, d)}/"
@@ -326,17 +360,23 @@ def build():
         k = years.index(y)
         prev_y, next_y = (years[k - 1] if k else None), (years[k + 1] if k + 1 < len(years) else None)
         dated = [e for e in evs if e[0] and e[1]]
+        around = []
+        for yy in years[max(0, k - 3):k] + years[k + 1:k + 4]:
+            e0 = sorted(by_year[yy], key=lambda e: (e[0] or 13, e[1] or 0))[0]
+            around.append(f'<li><a href="/year/{yy}/">{yy}</a>: {esc(clip(e0[2], 120))}</li>')
+        around_html = f'<h2>Nearby years</h2><ul class="facts">{"".join(around)}</ul>' if around else ""
         frame = f'<a class="cta" href="/#print-{y}-{dated[0][0]:02d}-{dated[0][1]:02d}">Frame a day from {y}</a>' if dated and y >= 1850 else ""
         body = f"""<p class="kick">Martha's Vineyard history</p><h1>{y}</h1>
 <p class="lede">What happened on the island in {y}.</p>
 <ol class="events">{''.join(items)}</ol>
 {frame}
+{around_html}
 <div class="pn">{f'<a href="/year/{prev_y}/">← {prev_y}</a>' if prev_y else '<span></span>'}<a href="/year/">All years</a>{f'<a href="/year/{next_y}/">{next_y} →</a>' if next_y else '<span></span>'}</div>"""
         path = f"/year/{y}/"
         out = SITE / "year" / str(y) / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(page(path, f"Martha's Vineyard in {y} · Island Almanac",
-                            f"What happened on Martha's Vineyard in {y}: {evs[0][2][:120]}", body,
+                            f"What happened on Martha's Vineyard in {y}: {evs[0][2]}", body,
                             [("Island Almanac", "/"), ("By year", "/year/"), (str(y), path)],
                             stories=[story(y, m, d, t, town) for m, d, t, town in evs]))
         urls.append((f"{BASE}{path}", "0.5"))
@@ -354,9 +394,16 @@ def build():
 
     n_topics = build_topics(urls)
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    sm += [f"<url><loc>{u}</loc><lastmod>{TODAY}</lastmod><priority>{p}</priority></url>" for u, p in urls]
+    sm += [f"<url><loc>{u}</loc></url>" for u, _p in urls]   # no lastmod: every page rebuilds daily, so it'd mislead
     sm.append("</urlset>")
     (SITE / "sitemap.xml").write_text("\n".join(sm) + "\n")
+    (SITE / "404.html").write_text(page("/404.html", "Page not found · Island Almanac",
+        "This page isn't here. Look up any date in Martha's Vineyard history instead.",
+        '<p class="kick">Page not found</p><h1>Lost in the fog</h1><p class="lede">That page isn\'t here. '
+        'Try a date, a year or a topic instead.</p><a class="cta" href="/">Look up a date</a>'
+        '<p><a href="/on-this-day/">Every day of the year</a> · <a href="/year/">By year</a> · '
+        '<a href="/topics/">Topics</a></p>', [("Island Almanac", "/")]).replace(
+        '<link rel="canonical" href="https://islandalmanac.com/404.html">', '<meta name="robots" content="noindex">'))
     (SITE / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /history/\n\nSitemap: {BASE}/sitemap.xml\n")
     print(f"wrote {len(days)} day pages, {len(years)} year pages, {n_topics} topic pages, sitemap with {len(urls)} urls")
 
