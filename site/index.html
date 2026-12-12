@@ -59,7 +59,9 @@ a{color:inherit}
 .disc>div{width:84%;height:84%}
 
 .hero{background:var(--bg,#FAEEDA);color:var(--fg,#042C53);transition:background .4s}
-.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:18px;border-bottom:2px solid var(--rule,#E3D2B6)}
+.topbar{background:#FAEEDA;--fg:#042C53;--bg:#FAEEDA;--label:#2563A6;color:#042C53;padding:16px max(5vw,16px);border-bottom:1px solid #E3D2B6}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hero .wrap>.intro:first-child{margin-top:0}
 .logo{width:46px;height:46px;flex:none}
 .logo svg{width:100%;height:100%}
 .brand{font:600 24px/1 Lora,serif;text-decoration:none}
@@ -105,13 +107,15 @@ a{color:inherit}
   .fact{margin-top:14px}
 }
 </style>
-<header class="hero band" id="hero">
-  <div class="wrap">
+<div class="topbar"><div class="wrap">
     <nav class="top">
       <span class="logo" id="logo" aria-hidden="true"></span>
       <a class="brand" href="#">Island Almanac<small>Martha's Vineyard</small></a>
       <a class="btn solid" href="https://www.instagram.com/island_almanac/">Follow<span class="wide">on Instagram</span></a>
     </nav>
+</div></div>
+<header class="hero band" id="hero">
+  <div class="wrap">
     <div class="intro">
       <h1 class="tagline">Martha's Vineyard history, one day at a time</h1>
       <p class="tagsub">A true island story for every date, from Gosnold's landing in 1602 to today. Free to read, with framed prints for the days that matter to you.</p>
