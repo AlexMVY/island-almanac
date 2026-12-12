@@ -38,18 +38,17 @@ export function sessionForm(body, env, previewUrl = null) {
   if (!D || !size || !frame) return null;
   const note = cleanNote(body.note);
   const title = `${MONTHS[D.m - 1]} ${D.d}, ${D.y}`;
-  const mat = body.mat === true && size.mat ? size.mat : null;
-  const meta = { kind: "print", date: body.date, note, size: body.size, frame: body.frame, mat: mat ? "1" : "0" };
+  const meta = { kind: "print", date: body.date, note, size: body.size, frame: body.frame };
   const f = new URLSearchParams({
     mode: "payment",
     success_url: `${env.SITE}/?order=success#print`,
     cancel_url: `${env.SITE}/#print-${body.date}`,
     "line_items[0][quantity]": "1",
     "line_items[0][price_data][currency]": "usd",
-    "line_items[0][price_data][unit_amount]": String(size.price + (mat ? mat.price : 0)),
+    "line_items[0][price_data][unit_amount]": String(size.price),
     "line_items[0][price_data][product_data][name]": `Framed almanac page: ${title}`,
     "line_items[0][price_data][product_data][description]":
-      `${size.label}, ${frame.toLowerCase()} frame` + (mat ? ", white mat" : "") + (note ? `. Your line: "${note}"` : ""),
+      `${size.label}, ${frame.toLowerCase()} frame` + (note ? `. Your line: "${note}"` : ""),
     "shipping_address_collection[allowed_countries][0]": "US",
     "shipping_options[0][shipping_rate_data][type]": "fixed_amount",
     "shipping_options[0][shipping_rate_data][display_name]": "Free shipping",

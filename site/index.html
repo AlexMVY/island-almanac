@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://islandalmanac.com/brand/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebSite", "name": "Island Almanac", "url": "https://islandalmanac.com/", "description": "Martha's Vineyard history for every day of the year."}, {"@context": "https://schema.org", "@type": "Organization", "name": "Island Almanac", "url": "https://islandalmanac.com/", "logo": "https://islandalmanac.com/brand/icon.png", "email": "hello@islandalmanac.com", "sameAs": ["https://www.instagram.com/island_almanac/"]}, {"@context": "https://schema.org", "@type": "Product", "name": "Island Almanac framed print", "description": "A framed almanac page for any date since 1850: that day's Martha's Vineyard story, Edgartown weather, sunrise, moon phase and a line of your own.", "image": "https://islandalmanac.com/brand/og.png", "brand": {"@type": "Brand", "name": "Island Almanac"}, "offers": {"@type": "AggregateOffer", "priceCurrency": "USD", "lowPrice": "79", "highPrice": "154", "offerCount": "3", "availability": "https://schema.org/InStock", "url": "https://islandalmanac.com/#print"}}]</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebSite", "name": "Island Almanac", "url": "https://islandalmanac.com/", "description": "Martha's Vineyard history for every day of the year."}, {"@context": "https://schema.org", "@type": "Organization", "name": "Island Almanac", "url": "https://islandalmanac.com/", "logo": "https://islandalmanac.com/brand/icon.png", "email": "hello@islandalmanac.com", "sameAs": ["https://www.instagram.com/island_almanac/"]}, {"@context": "https://schema.org", "@type": "Product", "name": "Island Almanac framed print", "description": "A framed almanac page for any date since 1850: that day's Martha's Vineyard story, Edgartown weather, sunrise, moon phase and a line of your own.", "image": "https://islandalmanac.com/brand/og.png", "brand": {"@type": "Brand", "name": "Island Almanac"}, "offers": {"@type": "AggregateOffer", "priceCurrency": "USD", "lowPrice": "79", "highPrice": "139", "offerCount": "3", "availability": "https://schema.org/InStock", "url": "https://islandalmanac.com/#print"}}]</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -219,8 +219,6 @@ select{font:500 16px Inter,sans-serif;min-height:44px;padding:0 36px 0 14px;bord
 .frame.natural{--fc:#B88A5A;background:linear-gradient(135deg,#C99C6A,#A97A4B)}
 .sheet{aspect-ratio:3/4;background:#FBF5EA;display:grid;place-items:center}
 .sheet svg{width:100%;height:100%;display:block}
-.sheet.mat{background:#FDFCF9;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
-.sheet.mat svg{height:auto;box-shadow:0 0 0 1px rgba(0,0,0,.12),inset 0 1px 3px rgba(0,0,0,.08)}
 .sheet .wait{font:500 14px Inter,sans-serif;color:#55657A}
 @media(max-width:860px){.kgrid{grid-template-columns:minmax(0,1fr)}.kpreview{order:-1}}
 </style>
@@ -245,7 +243,6 @@ select{font:500 16px Inter,sans-serif;min-height:44px;padding:0 36px 0 14px;bord
           <label>Size<select id="kSize"></select></label>
           <label>Frame<select id="kFrame"></select></label>
         </div>
-        <label id="kMatRow" hidden>Mat<select id="kMat"><option value="">No mat</option><option value="white">White mat (+$15)</option></select></label>
         <div class="price" id="kPrice"></div>
         <div><button class="btn accent" type="submit" id="kBuy">Order framed print</button></div>
         <p class="kmsg" id="kMsg" role="status"></p>
@@ -523,16 +520,13 @@ async function update(){
   const t=++ticket, date=$("kDate").value, note=$("kNote").value;
   $("kCount").textContent=note.length+" / 60";
   const s=SHOP.sizes[$("kSize").value];
-  $("kMatRow").hidden=!s.mat;if(!s.mat)$("kMat").value="";
-  const mat=s.mat&&$("kMat").value?s.mat:null;
-  $("kPrice").innerHTML=money(s.price+(mat?mat.price:0))+"<small>framed"+(mat?" with a white mat":"")+", shipping included</small>";
-  $("kSheet").className="sheet"+(mat?" mat":"");$("kSheet").style.padding=mat?mat.pad+"%":"";
+  $("kPrice").innerHTML=money(s.price)+"<small>framed, shipping included</small>";
   $("kFrameBox").className="frame "+$("kFrame").value;
   if(!LIB.parseDate(date)){$("kMsg").textContent=$("kYear").value.length<4?"Type a four-digit year, 1850 or later.":"Pick a date between 1850 and today.";$("kMsg").className="kmsg err";$("kMatch").textContent="";return}
   $("kMsg").textContent="";$("kMsg").className="kmsg";
   const hist=await loadHist(date.slice(5));
   if(t!==ticket)return;
-  const {svg,fact}=LIB.keepsake({date,note,fonts:FONTS,data:DATA,history:hist,compact:!!s.compact,canvasH:mat?800*mat.px[1]/mat.px[0]:undefined});
+  const {svg,fact}=LIB.keepsake({date,note,fonts:FONTS,data:DATA,history:hist,compact:!!s.compact});
   const P=LIB.parseDate(date),mn=LIB.matchNote(fact,P.y,P.m,P.d);
   $("kMatch").textContent=mn.text;$("kMatch").className="kmatch "+mn.tone;
   $("kSheet").innerHTML=svg;
@@ -549,11 +543,7 @@ async function previewKey(){
   const F={black:"#1b1b1b",white:"#f4f2ee",natural:"#c9a77c"}[$("kFrame").value]||"#1b1b1b";
   const W=600,H=800,B=36,c=document.createElement("canvas");c.width=W+2*B;c.height=H+2*B;
   const g=c.getContext("2d");g.fillStyle=F;g.fillRect(0,0,c.width,c.height);
-  const sz=SHOP.sizes[$("kSize").value],mat=sz.mat&&$("kMat").value?sz.mat:null;
-  if(mat){const p=W*mat.pad/100,iw=W-2*p,ih=iw*mat.px[1]/mat.px[0];
-    g.fillStyle="#FDFCF9";g.fillRect(B,B,W,H);g.drawImage(img,B+p,B+(H-ih)/2,iw,ih);}
-  else{g.fillStyle="#FBF5EA";g.fillRect(B,B,W,H);g.drawImage(img,B,B,W,H);}
-  URL.revokeObjectURL(url);
+  g.fillStyle="#FBF5EA";g.fillRect(B,B,W,H);g.drawImage(img,B,B,W,H);URL.revokeObjectURL(url);
   const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",0.85));
   const up=await Promise.race([fetch(SHOP.checkout.replace(/checkout$/,"preview"),{method:"POST",headers:{"content-type":"image/jpeg"},body:blob}),
     new Promise((_,no)=>setTimeout(()=>no(new Error("slow")),5000))]);
@@ -568,7 +558,7 @@ $("kForm").addEventListener("submit",async ev=>{
   const b=$("kBuy");b.disabled=true;$("kMsg").className="kmsg";$("kMsg").textContent="Opening secure checkout…";
   try{
     const preview=await previewKey().catch(()=>null);   // their own page, shown on the Stripe checkout
-    const r=await fetch(SHOP.checkout,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({date:$("kDate").value,note:LIB.cleanNote($("kNote").value),size:$("kSize").value,frame:$("kFrame").value,mat:!!(SHOP.sizes[$("kSize").value].mat&&$("kMat").value),preview})});
+    const r=await fetch(SHOP.checkout,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({date:$("kDate").value,note:LIB.cleanNote($("kNote").value),size:$("kSize").value,frame:$("kFrame").value,preview})});
     const j=await r.json();
     if(!r.ok||!j.url)throw new Error(j.error||"checkout");
     location.href=j.url;

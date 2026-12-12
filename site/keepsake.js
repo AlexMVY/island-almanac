@@ -175,7 +175,7 @@ function recordsFor(hist, y) {
 }
 
 // ------------------------------------------------------------------ the page
-export function keepsake({ date, note, fonts, data, history, drawingCss = true, compact = false, canvasH = H }) {
+export function keepsake({ date, note, fonts, data, history, drawingCss = true, compact = false }) {
   const D = parseDate(date);
   if (!D) throw new Error("bad date");
   const { y, m, d } = D;
@@ -288,10 +288,7 @@ export function keepsake({ date, note, fonts, data, history, drawingCss = true, 
   rule(1014, 1); rule(1021, 3);
 
   const css = drawingCss ? `<style>.art path,.art circle,.art rect,.art ellipse,.art polyline,.art line{fill:none;stroke:${C.ink};stroke-width:7;stroke-linecap:round;stroke-linejoin:round}.art .thin{stroke-width:4}.art .bold{stroke-width:12}.art .a{fill:${C.accent};stroke-width:5}.art .dot{fill:${C.ink}}.art .island{fill:${C.disc}}.art .accentline{stroke:${C.accent};stroke-width:12}</style>` : "";
-  // Behind a mat the window is taller than the page, so the paper runs on above and below it.
-  const off = Math.max(0, (canvasH - H) / 2), ch = Math.max(H, canvasH);
-  const pad = off ? `<rect x="0" y="${-off}" width="${W}" height="${ch}" fill="${C.paper}"/>` : "";
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${-off} ${W} ${ch}" width="${W}" height="${ch}">${css}${pad}${out.join("")}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${css}${out.join("")}</svg>`;
   return { svg, title: `${MONTHS[m - 1]} ${d}, ${y}`, fact };
 }
 

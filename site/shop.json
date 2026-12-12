@@ -12,31 +12,13 @@
       "label": "12 × 16 in",
       "price": 9900,
       "sku": "GLOBAL-CFP-12X16",
-      "px": 3600,
-      "mat": {
-        "sku": "GLOBAL-CFPM-12X16",
-        "px": [
-          2400,
-          3600
-        ],
-        "price": 1500,
-        "pad": 16.67
-      }
+      "px": 3600
     },
     "18x24": {
       "label": "18 × 24 in",
       "price": 13900,
       "sku": "GLOBAL-CFP-18X24",
-      "px": 5400,
-      "mat": {
-        "sku": "GLOBAL-CFPM-18X24",
-        "px": [
-          4200,
-          6000
-        ],
-        "price": 1500,
-        "pad": 11.11
-      }
+      "px": 5400
     }
   },
   "frames": {
