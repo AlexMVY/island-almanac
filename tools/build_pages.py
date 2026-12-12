@@ -151,7 +151,7 @@ TOPICS = [
     ("edgartown", "Edgartown History", "Edgartown", "Stories from Edgartown.", None, {"Edgartown"}),
     ("chappaquiddick", "Chappaquiddick History", "Chappaquiddick",
      "Stories from Chappaquiddick, Edgartown's island across the harbor: Cape Poge, Wasque, Norton Point and the Chappy ferry.",
-     r"chappaquiddick|\\bchappy\\b|cape poge|wasque|norton point|mytoi|dike bridge", {"Chappaquiddick"}),
+     r"chappaquiddick|\bchappy\b|cape poge|wasque|norton point|mytoi|dike bridge", {"Chappaquiddick"}),
     ("oak-bluffs", "Oak Bluffs History", "Oak Bluffs", "Stories from Oak Bluffs, once Cottage City.", None, {"Oak Bluffs"}),
     ("tisbury", "Tisbury and Vineyard Haven History", "Tisbury", "Stories from Tisbury and Vineyard Haven.", None, {"Tisbury", "Vineyard Haven"}),
     ("west-tisbury", "West Tisbury History", "West Tisbury", "Stories from West Tisbury.", None, {"West Tisbury"}),
@@ -166,7 +166,7 @@ EXCLUDE = {
     "shipwrecks": r"drug store|went ashore and named|waterfront|hellcat|lifesaving station went into",
     "ferries": r"telegraph cable|snow closed the airport",
     "chappaquiddick": r"film festival",
-    "edgartown": r"^(?!.*film festival).*(?:chappaquiddick|\\bchappy\\b|cape poge|wasque|norton point|mytoi|dike bridge)",   # Chappaquiddick has its own page
+    "edgartown": r"^(?!.*film festival).*(?:chappaquiddick|\bchappy\b|cape poge|wasque|norton point|mytoi|dike bridge)",   # Chappaquiddick has its own page
 }
 
 
