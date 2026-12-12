@@ -28,10 +28,10 @@ export function historyFor(date) {
   return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, "utf8")) : null;
 }
 
-export function renderPrint({ date, note, widthPx = 2400, data = null, history, compact = false }) {
+export function renderPrint({ date, note, widthPx = 2400, data = null, history, compact = false, canvasH }) {
   const { fonts, data: local } = load();
   const { svg, title } = keepsake({ date, note, fonts, data: data || local,
-                                    history: history === undefined ? historyFor(date) : history, compact });
+                                    history: history === undefined ? historyFor(date) : history, compact, canvasH });
   const img = new Resvg(svg, { fitTo: { mode: "width", value: widthPx }, background: "#FBF5EA" }).render();
   const jpg = jpeg.encode({ data: img.pixels, width: img.width, height: img.height }, 92).data;
   return { svg, jpg, title, width: img.width, height: img.height };

@@ -72,9 +72,11 @@ async function getJSON(url) {
 
 async function fulfil(s, liveData) {
   const m = s.metadata, size = SHOP.sizes[m.size], frame = m.frame;
+  const mat = m.mat === "1" && size && size.mat ? size.mat : null;
   if (!size || !SHOP.frames[frame]) throw new Error("unknown size or frame on the session");
   const history = await getJSON(`${SITE}/history/${m.date.slice(5)}.json`).catch(() => null);
-  const { jpg } = renderPrint({ date: m.date, note: m.note || "", widthPx: size.px, data: liveData, history, compact: !!size.compact });
+  const { jpg } = renderPrint({ date: m.date, note: m.note || "", widthPx: mat ? mat.px[0] : size.px, data: liveData, history,
+    compact: !!size.compact, canvasH: mat ? 800 * mat.px[1] / mat.px[0] : undefined });
   const key = crypto.createHash("sha256").update(s.id + ":" + ASSET_TOKEN).digest("hex").slice(0, 40) + ".jpg";
   const url = `${SHOP_API}/asset/${key}`;
   if (DRY) { fs.writeFileSync(path.join(ROOT, "out", `order-${s.id.slice(-8)}.jpg`), jpg); return "dry-run"; }
@@ -94,7 +96,7 @@ async function fulfil(s, liveData) {
 
   const order = {
     merchantReference: s.id, idempotencyKey: s.id, shippingMethod: "Standard", recipient: recipient(s),
-    items: [{ merchantReference: `${m.date}-${m.size}`, sku: size.sku, copies: 1, sizing: "fillPrintArea",
+    items: [{ merchantReference: `${m.date}-${m.size}${mat ? "-mat" : ""}`, sku: mat ? mat.sku : size.sku, copies: 1, sizing: "fillPrintArea",
       attributes: { color: frame }, assets: [{ printArea: "default", url }] }],
     metadata: { date: m.date },
   };
