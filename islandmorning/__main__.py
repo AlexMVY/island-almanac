@@ -353,11 +353,9 @@ def cmd_almanac_check(args) -> int:
         from . import trending
         tracks = publish.trending_audio()
         print(f"trending music available: {len(tracks)} tracks")
-        import json as _json
-        for a in tracks[:3]:
-            print("    raw:", _json.dumps({k: v for k, v in a.items() if "url" not in k})[:600])
         for a in tracks[:25]:
-            print("   ", "ok " if trending._ok(a) else "skip", a.get("display_artist"), "-", a.get("title"))
+            f = trending.fans(a.get("display_artist", "")) if trending._ok(a) else None
+            print("   ", "ok " if trending._ok(a) else "skip", f"{f if f is not None else '?':>9}", a.get("display_artist"), "-", a.get("title"))
         song = trending.pick(tracks, dt.date.today(), {})
         print("today's pick:", f"{song.get('display_artist')} - {song.get('title')}" if song else "none (composed music)")
     except Exception as e:  # noqa: BLE001
