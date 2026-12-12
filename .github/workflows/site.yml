@@ -5,7 +5,7 @@ on:
     - cron: "20 11,12 * * *"      # just after the 7:00 ET post (both DST offsets)
   push:
     branches: [main]
-    paths: [".github/workflows/site.yml", "site/**", "tools/build_site.py", "tools/build_pages.py", "islandmorning/almanac_data/**", "islandmorning/art.py", "islandmorning/almanac.py"]
+    paths: [".github/workflows/site.yml", "site/**", "tools/build_site.py", "tools/build_pages.py", "tools/indexnow.py", "islandmorning/almanac_data/**", "islandmorning/art.py", "islandmorning/almanac.py"]
   workflow_dispatch:
 
 permissions:
@@ -44,3 +44,5 @@ jobs:
       - id: deployment
         if: steps.first_try.outcome == 'failure'
         uses: actions/deploy-pages@v4
+      - name: Tell Bing and other IndexNow engines what changed
+        run: python tools/indexnow.py

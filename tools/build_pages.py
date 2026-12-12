@@ -16,7 +16,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from islandmorning.almanac_data.events import DATED, SOURCES, SOMBER  # noqa: E402
+import re  # noqa: E402
+from islandmorning.almanac_data.events import DATED, FACTS, SOURCES, SOMBER  # noqa: E402
 from tools.build_site import year_events  # noqa: E402
 
 SITE = ROOT / "site"
@@ -110,7 +111,7 @@ def page(path: str, title: str, desc: str, body: str, crumbs: list[tuple[str, st
 </head>
 <body>
 <header><a class="brand" href="/"><img src="/favicon.svg" alt="">Island Almanac</a>
-<nav><a href="/on-this-day/">Every day</a><a href="/year/">By year</a><a href="/#print">Frame a day</a></nav></header>
+<nav><a href="/on-this-day/">Every day</a><a href="/year/">By year</a><a href="/topics/">Topics</a><a href="/#print">Frame a day</a></nav></header>
 <main>
 {body}
 </main>
@@ -118,6 +119,92 @@ def page(path: str, title: str, desc: str, body: str, crumbs: list[tuple[str, st
 </body>
 </html>
 """
+
+
+# Topic hubs: every dated story (and undated fact) on one subject, oldest first.
+# (slug, page title, short label, one-line description, pattern on the text, towns or None)
+TOPICS = [
+    ("lighthouses", "Martha's Vineyard Lighthouses", "Lighthouses",
+     "Gay Head, Edgartown, East Chop, West Chop and Cape Poge lights: when they were built, moved and kept.",
+     r"lighthouse|\b(?:gay head|edgartown|east chop|west chop|cape poge|aquinnah) light\b|light ?keeper|\bkeeper\b", None),
+    ("whaling", "Martha's Vineyard Whaling History", "Whaling",
+     "Vineyard captains, crews and whaleships, from Edgartown's whaling heyday to the last voyages.",
+     r"whal(?:e ?ship|ing|eman|emen)|sperm oil|whaling|harpoon|charles w\. morgan", None),
+    ("shipwrecks", "Martha's Vineyard Shipwrecks and Rescues", "Shipwrecks",
+     "Wrecks, groundings and rescues in Vineyard Sound and off the island's shores.",
+     r"wreck|aground|ran ashore|went ashore|foundered|surfmen|lifesav|onto the rocks|rammed|sank\b", None),
+    ("jaws", "Jaws on Martha's Vineyard", "Jaws",
+     "Filming Jaws on the Vineyard in 1974, and the island's long life as Amity.",
+     r"\bjaws\b|spielberg|amity|bigger boat|scheider|mechanical shark", None),
+    ("storms", "Martha's Vineyard Storms and Weather Records", "Storms & weather",
+     "Hurricanes, nor'easters, blizzards and the island's record highs, lows and snowfalls.",
+     r"hurricane|nor'?easter|\bgale\b|blizzard|\bstorm\b|snow|record (?:high|low)|degrees|°F|warmest|coldest|hottest", None),
+    ("wampanoag", "Wampanoag History on Martha's Vineyard", "Wampanoag history",
+     "The Wampanoag of Noepe: sachems, land, the Aquinnah tribe and its recognition.",
+     r"wampanoag|sachem|aquinnah tribe|tribal|powwow|cranberry day|noepe|mittark|cheeshahteaumauk|native american", None),
+    ("ferries", "Martha's Vineyard Ferries and Steamers", "Ferries & steamers",
+     "Steamers and ferries to the island, from the first steamers to the Steamship Authority's fleet.",
+     r"ferry|ferries|steamer|steamboat|steamship authority|\bthe islander\b|island home|iyanough", None),
+    ("war", "Martha's Vineyard in Wartime", "Wartime",
+     "The Revolution, the Civil War and the world wars as the island lived them.",
+     r"revolution|british|grey'?s raid|civil war|union soldier|confederate|world war|d-day|v-e day|armistice|navy|air station|liberty pole", None),
+    ("edgartown", "Edgartown History", "Edgartown", "Stories from Edgartown and Chappaquiddick.", None, {"Edgartown"}),
+    ("oak-bluffs", "Oak Bluffs History", "Oak Bluffs", "Stories from Oak Bluffs, once Cottage City.", None, {"Oak Bluffs"}),
+    ("tisbury", "Tisbury and Vineyard Haven History", "Tisbury", "Stories from Tisbury and Vineyard Haven.", None, {"Tisbury", "Vineyard Haven"}),
+    ("west-tisbury", "West Tisbury History", "West Tisbury", "Stories from West Tisbury.", None, {"West Tisbury"}),
+    ("chilmark", "Chilmark History", "Chilmark", "Stories from Chilmark and Menemsha.", None, {"Chilmark", "Menemsha"}),
+    ("aquinnah", "Aquinnah History", "Aquinnah", "Stories from Aquinnah, once Gay Head.", None, {"Aquinnah", "Gay Head"}),
+]
+
+
+# Stories a topic's pattern catches that aren't really about it.
+EXCLUDE = {
+    "whaling": r"whaling church|sankaty",
+    "shipwrecks": r"drug store|went ashore and named|waterfront|hellcat|lifesaving station went into",
+    "ferries": r"telegraph cable|snow closed the airport",
+}
+
+
+def build_topics(urls):
+    shutil.rmtree(SITE / "topics", ignore_errors=True)
+    cards = []
+    for slug_, title, label, desc, pat, towns in TOPICS:
+        rx = re.compile(pat, re.I) if pat else None
+        ex = re.compile(EXCLUDE[slug_], re.I) if slug_ in EXCLUDE else None
+        hit = (lambda t, town: (rx.search(t) if rx else town in towns) and not (ex and ex.search(t)))
+        dated = sorted([(y, m, d, t, town, key) for m, d, y, t, town, art, key, *_ in DATED
+                        if (m, d, y) not in SOMBER and hit(t, town)])
+        facts = [(t, town, key) for t, town, art, key, *_ in FACTS if hit(t, town)]
+        if len(dated) < 3:
+            continue
+        items = "".join(
+            f'<li><span class="yr"><a href="/year/{y}/">{y}</a></span>'
+            f'<div class="where"><a href="/on-this-day/{slug(m, d)}/">{MONTHS[m - 1]} {d}</a>'
+            f'{" · " + esc(town) if town != "Island-wide" else ""}</div>{esc(t)}'
+            f'<div class="src">Source: {src_link(key)}</div></li>' for y, m, d, t, town, key in dated)
+        more = ""
+        if facts:
+            more = "<h2>More about it</h2><ul class=\"facts\">" + "".join(
+                f'<li>{esc(t)}<div class="src">Source: {src_link(k)}</div></li>' for t, town, k in facts[:12]) + "</ul>"
+        lede = f"{desc} {len(dated)} dated moments, from {dated[0][0]} to {dated[-1][0]}."
+        body = (f'<p class="kick">Martha\'s Vineyard history</p><h1>{esc(title)}</h1><p class="lede">{esc(lede)}</p>'
+                f'<ol class="events">{items}</ol>{more}'
+                f'<a class="cta" href="/topics/">More island topics</a>')
+        path = f"/topics/{slug_}/"
+        out = SITE / "topics" / slug_ / "index.html"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(page(path, f"{title}: A Timeline · Island Almanac", lede[:155], body,
+                            [("Island Almanac", "/"), ("Topics", "/topics/"), (label, path)]))
+        urls.append((f"{BASE}{path}", "0.7"))
+        cards.append(f'<li><a href="{path}">{esc(label)}</a><div class="where">{esc(desc)} {len(dated)} moments.</div></li>')
+    body = ('<p class="kick">Martha\'s Vineyard history</p><h1>Topics</h1>'
+            '<p class="lede">Island history gathered by subject and by town, each as a timeline with sources.</p>'
+            f'<ul class="events">{"".join(cards)}</ul>')
+    (SITE / "topics" / "index.html").write_text(page("/topics/", "Martha's Vineyard History by Topic · Island Almanac",
+        "Martha's Vineyard history by subject: lighthouses, whaling, shipwrecks, Jaws, storms, Wampanoag history, ferries, wartime and each town.",
+        body, [("Island Almanac", "/"), ("Topics", "/topics/")]))
+    urls.append((f"{BASE}/topics/", "0.8"))
+    return len(cards)
 
 
 def build():
@@ -228,12 +315,13 @@ def build():
         [("Island Almanac", "/"), ("By year", "/year/")]))
     urls.append((f"{BASE}/year/", "0.8"))
 
+    n_topics = build_topics(urls)
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     sm += [f"<url><loc>{u}</loc><lastmod>{TODAY}</lastmod><priority>{p}</priority></url>" for u, p in urls]
     sm.append("</urlset>")
     (SITE / "sitemap.xml").write_text("\n".join(sm) + "\n")
     (SITE / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /history/\n\nSitemap: {BASE}/sitemap.xml\n")
-    print(f"wrote {len(days)} day pages, {len(years)} year pages, sitemap with {len(urls)} urls")
+    print(f"wrote {len(days)} day pages, {len(years)} year pages, {n_topics} topic pages, sitemap with {len(urls)} urls")
 
 
 def check_weather_claims():
