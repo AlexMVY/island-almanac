@@ -495,7 +495,7 @@ async function boot(){
   const entries=await Promise.all(Object.entries(lib.FONT_FILES).map(async([k,f])=>[k,ot.parse(await (await fetch("fonts/"+f)).arrayBuffer())]));
   FONTS=Object.fromEntries(entries);
   $("kSize").innerHTML=Object.entries(SHOP.sizes).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join("");
-  if(SHOP.sizes["12x16"])$("kSize").value="12x16";
+  if(SHOP.sizes["6x8"])$("kSize").value="6x8";      // open on the smallest size (the lowest price)
   $("kFrame").innerHTML=Object.entries(SHOP.frames).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
   $("kShip").textContent=SHOP.note||"";
   const saved=/^#print-(\d{4}-\d{2}-\d{2})$/.exec(location.hash);
