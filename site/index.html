@@ -153,6 +153,7 @@ select{font:500 16px Inter,sans-serif;min-height:44px;padding:0 36px 0 14px;bord
         <p id="cText"></p>
         <div class="src" id="cSrc"></div>
         <div class="row">
+          <button class="btn solid" type="button" id="cShare" data-share>Share this day</button>
           <button class="btn" type="button" id="copy">Copy link to this day</button>
           <span class="copied" id="copied"></span>
         </div>
@@ -443,6 +444,9 @@ function showCard(m,d,push){
   $("cText").textContent=e.text;
   srcLink($("cSrc"),e);
   $("copied").textContent="";
+  const sh=$("cShare"),md=pad(m)+"-"+pad(d);
+  sh.dataset.img=`/share/${md}-story.jpg`;sh.dataset.url=`/on-this-day/${slug(m,d)}/`;
+  sh.dataset.text=`${MONTHS[m-1]} ${d} on Martha's Vineyard, from @island_almanac`;
   draw($("cArt"),e.art);
   if(push)history.replaceState(null,"","#"+slug(m,d));
 }
@@ -487,5 +491,6 @@ fetch("data.json").then(r=>r.json()).then(j=>{DATA=j;init()})
 }
 </script>
 
+<script src="/brand/share.js" defer></script>
 </body>
 </html>

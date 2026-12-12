@@ -81,6 +81,8 @@ ol.events{list-style:none;padding:0;margin:0 0 30px}ol.events li{padding:16px 0;
 .box ul{margin:6px 0 0;padding-left:18px}.cta{display:inline-block;background:var(--accent);color:var(--ink);font-weight:600;text-decoration:none;padding:12px 22px;border-radius:999px;margin:6px 0 30px}
 .pn{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:18px;font-size:15px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px}.grid h2{font-size:22px}.grid ul{list-style:none;padding:0;margin:0;columns:2;font-size:15px}
+.share{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 10px}.share button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 20px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--page);cursor:pointer}.share a{font-size:14px;color:var(--soft)}
+.follow{font-size:15px;color:var(--soft);margin:0 0 26px}.follow a{color:var(--ink);font-weight:600}
 .years{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:15px}footer{font-size:13px;color:var(--soft);padding-bottom:40px;border-top:1px solid var(--line);padding-top:18px}
 """
 
@@ -122,7 +124,7 @@ def topics_for(text: str, town: str) -> list[tuple[str, str]]:
 
 
 def page(path: str, title: str, desc: str, body: str, crumbs: list[tuple[str, str]],
-         stories: list | None = None, collection: bool = False) -> str:
+         stories: list | None = None, collection: bool = False, og_image: str | None = None) -> str:
     url = f"{BASE}{path}"
     desc = clip(desc)
     crumbs_ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -147,7 +149,8 @@ def page(path: str, title: str, desc: str, body: str, crumbs: list[tuple[str, st
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:type" content="article">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{BASE}/brand/og.png">
+<meta property="og:image" content="{BASE}{og_image or '/brand/og.png'}">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -261,8 +264,10 @@ def build_topics(urls):
 
 
 def build():
-    for sub in ("on-this-day", "year"):
+    for sub in ("on-this-day", "year", "share"):
         shutil.rmtree(SITE / sub, ignore_errors=True)
+    from tools.build_share import build as build_share
+    build_share(SITE)
     by_day = defaultdict(list)
     for m, d, y, t, town, art, key, *_ in DATED:
         if (m, d, y) not in SOMBER:
@@ -315,10 +320,19 @@ def build():
                 tops[sl] = lb
         top_html = ('<p class="where">More on ' + ", ".join(f'<a href="/topics/{sl}/">{esc(lb)}</a>' for sl, lb in tops.items())
                     + "</p>") if tops else ""
+        md = f"{m:02d}-{d:02d}"
+        share_text = f"{name} on Martha's Vineyard, from @island_almanac"
+        share_html = (f'<div class="share"><button type="button" data-share data-img="/share/{md}-story.jpg" '
+                      f'data-text="{esc(share_text)}">Share this day</button>'
+                      f'<a href="/share/{md}-story.jpg" download="island-almanac-{slug(m, d)}.jpg">Save the picture for Instagram Stories</a></div>'
+                      '<p class="follow">A new island story every morning on Instagram: '
+                      '<a href="https://www.instagram.com/island_almanac/">follow @island_almanac</a></p>'
+                      '<script src="/brand/share.js" defer></script>')
         body = f"""<p class="kick">On this day on Martha's Vineyard</p>
 <h1>{esc(name)}</h1>
 <p class="lede">{esc(lede)}</p>
 {listing}
+{share_html}
 {top_html}
 {rec_html}
 {near_html}
@@ -329,7 +343,8 @@ def build():
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(page(path, f"{name} in Martha's Vineyard History · Island Almanac", desc, body,
                             [("Island Almanac", "/"), ("On this day", "/on-this-day/"), (name, path)],
-                            stories=[story(y, m, d, t, town, k) for y, t, town, k in evs]))
+                            stories=[story(y, m, d, t, town, k) for y, t, town, k in evs],
+                            og_image=f"/share/{m:02d}-{d:02d}.jpg"))
         urls.append((f"{BASE}{path}", "0.7" if evs else "0.4"))
 
     # Index of every day
