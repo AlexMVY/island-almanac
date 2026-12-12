@@ -35,7 +35,7 @@ def _ok(a: dict) -> bool:
 # Instagram's "trending" list mixes real hits with production-library tracks that sound like
 # stock music. It gives no popularity figure, so we look each artist up on Deezer's public
 # API and keep the ones with a real following.
-MIN_FANS = 100_000
+MIN_FANS = 20_000      # well-known acts sit far above this; library producers far below (most under 5k)
 _fans_cache: dict[str, int | None] = {}
 
 
