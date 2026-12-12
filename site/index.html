@@ -225,16 +225,18 @@ select{font:500 16px Inter,sans-serif;min-height:44px;padding:0 36px 0 14px;bord
 <style>
 .cal .kform textarea{font:500 16px/1.45 Inter,sans-serif;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--chip);color:var(--ink);width:100%;min-height:96px;resize:vertical}
 .cal .kform textarea:focus-visible{outline:3px solid #EF9F27;outline-offset:2px}
-.cal .pics{display:grid;gap:14px;max-width:560px;justify-self:center;width:100%}
+.cal .cleft{display:grid;gap:0}.cal .cleft .intro{margin-bottom:22px}
+.cal .pics{display:grid;gap:10px;max-width:520px;justify-self:center;width:100%}
+.cal .pics #cImg{transition:opacity .2s}.cal .pics .knote{text-align:center;margin-bottom:12px}
 .cal .pics img{width:100%;height:auto;display:block;border-radius:6px}
 .cal ul{margin:0;padding-left:20px;color:var(--soft);font-size:15px;line-height:1.55}
 </style>
 <section class="band keep cal" id="calendar">
   <div class="wrap">
     <p class="thanks" id="cThanks" hidden>Thank you! Your calendar order is in. You'll get a receipt by email now and tracking when it ships.</p>
-    <h2>The Island Almanac wall calendar</h2>
-    <p class="intro">Twelve months on Martha's Vineyard, with a true island story for every day of the year. Each month opens on one of the island's big subjects (storms, lighthouses, Jaws, whaling, the Campground) above a grid where every square carries its day in island history.</p>
     <div class="kgrid">
+      <div class="cleft"><h2>The Island Almanac wall calendar</h2>
+      <p class="intro">Twelve months on Martha's Vineyard, with a true island story for every day of the year. Each month opens on one of the island's big subjects (storms, lighthouses, Jaws, whaling, the Campground) above a grid where every square carries its day in island history.</p>
       <form class="kform" id="cForm" novalidate>
         <label>First month<select id="cStart"></select></label>
         <ul>
@@ -247,8 +249,10 @@ select{font:500 16px Inter,sans-serif;min-height:44px;padding:0 36px 0 14px;bord
         <p class="kmsg" id="cMsg" role="status"></p>
         <p class="knote">Rather have a single day? <a href="/frame/">Frame a page from your day on the island</a>, any date since 1850.</p>
       </form>
+      </div>
       <div class="pics">
-        <img src="/brand/calendar-hung.jpg" width="728" height="1000" loading="lazy" alt="The calendar open on the wall: January's storms page above a grid with a short island story in every day square">
+        <img id="cImg" src="/brand/calendar/2027-01.jpg" width="728" height="1000" alt="The calendar open on the wall: the month's story page above a grid with a short island story in every day square">
+        <p class="knote" id="cCap">January opens on storms and gales.</p>
         <img src="/brand/calendar-cover.jpg" width="1000" height="731" loading="lazy" alt="The calendar cover: A Year on Martha's Vineyard, with a drawing for each month">
       </div>
     </div>
@@ -261,6 +265,11 @@ const now=new Date(),starts=[];
 for(let i=0;i<14;i++){const y=now.getUTCFullYear()+Math.floor((now.getUTCMonth()+i)/12),m=(now.getUTCMonth()+i)%12+1;starts.push([y,m])}
 $("cStart").innerHTML=starts.map(([y,m])=>`<option value="${y}-${String(m).padStart(2,"0")}">${MON[m-1]} ${y}${m===1?"":" to "+MON[(m+10)%12]+" "+(y+1)}</option>`).join("");
 const jan=starts.find(([y,m])=>m===1);if(jan)$("cStart").value=`${jan[0]}-01`;
+const SUBJ=["storms and gales","Wampanoag history","shipwrecks and rescues","farms and the Fair","Jaws","lighthouses","ferries and steamers","the Campground","whaling","the war years","Chappaquiddick","winter on the island"];
+function cPic(){const v=$("cStart").value,m=+v.slice(5),img=$("cImg");
+  img.style.opacity=.35;const n=new Image();n.onload=()=>{img.src=n.src;img.style.opacity=1};n.onerror=()=>{img.style.opacity=1};n.src=`/brand/calendar/${v}.jpg`;
+  $("cCap").textContent=`${MON[m-1]} opens on ${SUBJ[m-1]}.`}
+$("cStart").addEventListener("change",cPic);
 let SHOP=null;
 fetch("shop.json").then(r=>r.json()).then(s=>{SHOP=s;const c=s.calendar;
   if(!c){$("calendar").hidden=true;return}
