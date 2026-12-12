@@ -189,7 +189,13 @@ export function keepsake({ date, note, fonts, data, history, drawingCss = true, 
 
   // masthead
   rule(64, 3); rule(71, 1);
-  out.push(T.text("lora600", "The Island Almanac", W / 2, 146, 66, { anchor: "middle" }));
+  const seal = (data.seal || "").replace(/^[\s\S]*?<svg[^>]*>|<\/svg>\s*$/g, "");
+  if (seal) {   // the Island Almanac mark beside the title, the pair centered on the page
+    const ts = 58, r = 36, gap = 20, tw = T.width("lora600", "The Island Almanac", ts);
+    const x0 = (W - (2 * r + gap + tw)) / 2;
+    out.push(`<g transform="translate(${(x0 + r).toFixed(2)} 122) scale(${(r / 198).toFixed(4)}) translate(-200 -200)">${seal}</g>`);
+    out.push(T.text("lora600", "The Island Almanac", x0 + 2 * r + gap, 146, ts));
+  } else out.push(T.text("lora600", "The Island Almanac", W / 2, 146, 66, { anchor: "middle" }));
   out.push(T.text("inter600", "MARTHA'S VINEYARD · MASSACHUSETTS", W / 2, 176, 12, { anchor: "middle", tracking: 0.24, fill: C.label }));
   rule(198, 1);
   const weekday = WEEKDAYS[D.t.getUTCDay()];
