@@ -2509,3 +2509,12 @@ DATED += [
     (3, 18, 1932, 'Robert S. Douglas was born. He moved to the Vineyard in 1960, designed the schooner Shenandoah with no formal training, and founded the Black Dog.', 'Tisbury', 'ship', 'm19_19320318'),
     (1, 17, 1889, 'Explorer C. Suydam Cutting was born. He reached forbidden Lhasa, brought the Lhasa Apso to America, and died at his summer home on Chappaquiddick.', 'Chappaquiddick', 'compass', 'm19_18890117'),
 ]
+SOURCES.update({
+    'm19_20160224': ('Family obituary, The Enterprise via Legacy.com (published Feb. 27, 2016; AP obituary confirms Feb. 24, 2016 death date)', 'https://www.legacy.com/us/obituaries/southofboston-enterprise/name/leonard-baker-obituary?id=16819848'),
+    'm19_18920116': ("Cullum's Register, U.S. Military Academy (via University of Chicago)", 'https://penelope.uchicago.edu/Thayer/E/Gazetteer/Places/America/United_States/Army/USMA/Cullums_Register/5351*.html'),
+})
+DATED += [
+    (2, 24, 2016, "Lennie Baker of Sha Na Na died at 69. He sang lead on 'Blue Moon' in Grease and retired to West Tisbury and Oak Bluffs.", 'West Tisbury', 'sailboat', 'm19_20160224'),
+    (1, 16, 1892, 'Gen. Charles W. Ryder was born. He led the 34th Infantry Division in North Africa and Italy, and later lived and died in Vineyard Haven.', 'Tisbury', 'flag', 'm19_18920116'),
+]
+SOMBER |= {(2, 24, 2016)}
