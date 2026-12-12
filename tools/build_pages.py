@@ -148,7 +148,10 @@ TOPICS = [
     ("war", "Martha's Vineyard in Wartime", "Wartime",
      "The Revolution, the Civil War and the world wars as the island lived them.",
      r"revolution|british|grey'?s raid|civil war|union soldier|confederate|world war|d-day|v-e day|armistice|navy|air station|liberty pole", None),
-    ("edgartown", "Edgartown History", "Edgartown", "Stories from Edgartown and Chappaquiddick.", None, {"Edgartown"}),
+    ("edgartown", "Edgartown History", "Edgartown", "Stories from Edgartown.", None, {"Edgartown"}),
+    ("chappaquiddick", "Chappaquiddick History", "Chappaquiddick",
+     "Stories from Chappaquiddick, Edgartown's island across the harbor: Cape Poge, Wasque, Norton Point and the Chappy ferry.",
+     r"chappaquiddick|\\bchappy\\b|cape poge|wasque|norton point|mytoi|dike bridge", {"Chappaquiddick"}),
     ("oak-bluffs", "Oak Bluffs History", "Oak Bluffs", "Stories from Oak Bluffs, once Cottage City.", None, {"Oak Bluffs"}),
     ("tisbury", "Tisbury and Vineyard Haven History", "Tisbury", "Stories from Tisbury and Vineyard Haven.", None, {"Tisbury", "Vineyard Haven"}),
     ("west-tisbury", "West Tisbury History", "West Tisbury", "Stories from West Tisbury.", None, {"West Tisbury"}),
@@ -162,6 +165,8 @@ EXCLUDE = {
     "whaling": r"whaling church|sankaty",
     "shipwrecks": r"drug store|went ashore and named|waterfront|hellcat|lifesaving station went into",
     "ferries": r"telegraph cable|snow closed the airport",
+    "chappaquiddick": r"film festival",
+    "edgartown": r"^(?!.*film festival).*(?:chappaquiddick|\\bchappy\\b|cape poge|wasque|norton point|mytoi|dike bridge)",   # Chappaquiddick has its own page
 }
 
 
@@ -171,7 +176,7 @@ def build_topics(urls):
     for slug_, title, label, desc, pat, towns in TOPICS:
         rx = re.compile(pat, re.I) if pat else None
         ex = re.compile(EXCLUDE[slug_], re.I) if slug_ in EXCLUDE else None
-        hit = (lambda t, town: (rx.search(t) if rx else town in towns) and not (ex and ex.search(t)))
+        hit = (lambda t, town: (bool(rx and rx.search(t)) or bool(towns and town in towns)) and not (ex and ex.search(t)))
         dated = sorted([(y, m, d, t, town, key) for m, d, y, t, town, art, key, *_ in DATED
                         if (m, d, y) not in SOMBER and hit(t, town)])
         facts = [(t, town, key) for t, town, art, key, *_ in FACTS if hit(t, town)]
