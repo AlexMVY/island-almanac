@@ -132,7 +132,7 @@ TOPICS = [
      r"whal(?:e ?ship|ing|eman|emen)|sperm oil|whaling|harpoon|charles w\. morgan", None),
     ("shipwrecks", "Martha's Vineyard Shipwrecks and Rescues", "Shipwrecks",
      "Wrecks, groundings and rescues in Vineyard Sound and off the island's shores.",
-     r"wreck|aground|ran ashore|went ashore|foundered|surfmen|lifesav|onto the rocks|rammed|sank\b", None),
+     r"wreck|aground|ran ashore|went ashore|driven ashore|drove .{0,40}ashore|run ashore|foundered|capsiz|surfmen|lifesav|onto the rocks|onto uncharted rocks|struck a reef|rammed|\bsunk\b|sank\b", None),
     ("jaws", "Jaws on Martha's Vineyard", "Jaws",
      "Filming Jaws on the Vineyard in 1974, and the island's long life as Amity.",
      r"\bjaws\b|spielberg|amity|bigger boat|scheider|mechanical shark", None),
