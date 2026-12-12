@@ -46,6 +46,7 @@ def src_link(key: str) -> str:
     return f'<a href="{esc(url)}" rel="nofollow noopener">{esc(name)}</a>' if url else esc(name)
 
 
+SHARE_V = hashlib.md5((ROOT / "site" / "brand" / "share.js").read_bytes()).hexdigest()[:8]   # new file, new address
 SHARE_STORIES: dict = {}   # share-picture id -> (entry, month, day), drawn at the end of the build
 ARTS: set = set()
 
@@ -196,7 +197,7 @@ def page(path: str, title: str, desc: str, body: str, crumbs: list[tuple[str, st
 <main>
 {body}
 </main>
-<script src="/brand/share.js" defer></script>
+<script src="/brand/share.js?v={SHARE_V}" defer></script>
 <footer>Island Almanac · Martha's Vineyard, Massachusetts · <a href="/">islandalmanac.com</a> · <a href="https://www.instagram.com/island_almanac/">@island_almanac</a></footer>
 </body>
 </html>

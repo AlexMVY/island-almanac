@@ -170,7 +170,9 @@ select{font:500 16px Inter,sans-serif;min-height:44px;padding:0 36px 0 14px;bord
 #browse .wkhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 #browse .wkhead a{font:600 14px Inter,sans-serif;margin:34px 0 12px}
 #browse .wkrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
-#browse .wk{--fg:#042C53;--accent:#EF9F27;--disc:transparent;background:var(--chip);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px 14px;text-decoration:none;display:flex;flex-direction:column;transition:transform .15s,border-color .15s}
+#browse .wk{--fg:#042C53;--accent:#EF9F27;--disc:transparent;background:var(--chip);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px 14px;display:flex;flex-direction:column;transition:transform .15s,border-color .15s}
+#browse .wkl{text-decoration:none;display:flex;flex-direction:column;flex:1}
+#browse .wks{align-self:flex-start;margin-top:10px;font:600 13px Inter,sans-serif;border:1.5px solid var(--ink);background:none;color:var(--ink);border-radius:999px;padding:5px 14px;cursor:pointer}
 #browse .wk:hover{transform:translateY(-2px);border-color:#EF9F27}
 #browse .wkd{font:600 12px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}#browse .wkd span{color:#2563A6}
 #browse .wk .art{width:60px;margin:8px 0 4px}
@@ -443,8 +445,10 @@ function showWeek(){
     const t=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i),m=t.getMonth()+1,d=t.getDate(),e=DATA.days[pad(m)+"-"+pad(d)];
     if(!e)continue;
     const L=lines(e),body=DATA.drawings[e.art]||DATA.drawings.island;
-    out.push(`<a class="wk" href="/on-this-day/${slug(m,d)}/"><div class="wkd"><span>${DOW[t.getDay()]}</span> ${MONTHS[m-1].slice(0,3)} ${d}</div>`
-      +`<svg class="art" viewBox="0 0 400 400" aria-hidden="true">${body}</svg><div class="wky${L.word?" word":""}">${L.big}</div><p></p></a>`);
+    const md=pad(m)+"-"+pad(d);
+    out.push(`<div class="wk"><a class="wkl" href="/on-this-day/${slug(m,d)}/"><div class="wkd"><span>${DOW[t.getDay()]}</span> ${MONTHS[m-1].slice(0,3)} ${d}</div>`
+      +`<svg class="art" viewBox="0 0 400 400" aria-hidden="true">${body}</svg><div class="wky${L.word?" word":""}">${L.big}</div><p></p></a>`
+      +`<button class="wks" type="button" data-preview data-img="/share/${md}-story.jpg" data-url="/on-this-day/${slug(m,d)}/" data-text="${MONTHS[m-1]} ${d} on Martha's Vineyard, from @island_almanac">Share</button></div>`);
   }
   row.innerHTML=out.join("");
   [...row.querySelectorAll("p")].forEach((p,i)=>{const t=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i+1);p.textContent=DATA.days[pad(t.getMonth()+1)+"-"+pad(t.getDate())].text});
@@ -519,6 +523,6 @@ fetch("data.json").then(r=>r.json()).then(j=>{DATA=j;init()})
 }
 </script>
 
-<script src="/brand/share.js" defer></script>
+<script src="/brand/share.js?v=3" defer></script>
 </body>
 </html>
