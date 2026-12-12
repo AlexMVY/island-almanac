@@ -437,7 +437,6 @@ function surprise(){
 
 function init(){
   $("yr").textContent=new Date().getFullYear();
-  $("logo").innerHTML=DATA.seal;
   $("mSel").innerHTML=MONTHS.map((n,i)=>`<option value="${i+1}">${n}</option>`).join("");
   $("srcs").innerHTML="";
   for(const s of DATA.sources){
@@ -446,6 +445,10 @@ function init(){
   }
   $("srcSum").textContent="See all "+DATA.sources.length+" sources";
   showHero();
+  // On the navy day the logo flips (sand circle, navy island, same orange sun) so it stands out.
+  const heroBg=getComputedStyle($("hero")).getPropertyValue("--bg").trim().toUpperCase();
+  $("logo").innerHTML=heroBg==="#042C53"
+    ?DATA.seal.replace(/#042C53/gi,"#TMPNAV").replace(/#FAEEDA/gi,"#042C53").replace(/#TMPNAV/g,"#FAEEDA"):DATA.seal;
   const start=fromSlug(location.hash.slice(1))||surprise();
   showCard(start[0],start[1],false);
   if(fromSlug(location.hash.slice(1)))$("lookup").scrollIntoView();
