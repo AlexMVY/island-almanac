@@ -2025,3 +2025,23 @@ DATED += [
     (12, 20, 1834, "Matthew Mayhew, Cape Poge's first keeper, died. Ice kept his successor from reaching the light for weeks.", 'Chappaquiddick', 'lighthouse', 'm16_18341220'),
 ]
 SOMBER |= {(10, 2, 1769), (12, 26, 1857), (6, 19, 1747), (12, 20, 1834)}
+
+# --- MUSE batch (Dec 11, 2026, late): 1880s-90s island papers ---
+SOURCES.update({
+    'm17_18920426': ("Martha's Vineyard Herald, 1892-04-28, p. 2 (Edgartown Free Library History Archives)", 'https://edgartown.historyarchives.online/search?t=51495&i=t&d=01/01/1887-12/31/1897&bcn=1'),
+    'm17_18911221': ("Martha's Vineyard Herald, 1891-12-24, p. 2 (Edgartown Free Library History Archives)", 'https://edgartown.historyarchives.online/search?t=51495&i=t&d=01/01/1887-12/31/1897&bcn=1'),
+    'm17_18850221': ('Cottage City Star, 1885-02-25, p. 2 (Edgartown Free Library History Archives)', 'https://edgartown.historyarchives.online/search?t=50680&i=t&d=01/01/1879-12/31/1885&bcn=1'),
+    'm17_18880209': ("Martha's Vineyard Herald, 1888-02-09, p. 2 (Edgartown Free Library History Archives)", 'https://edgartown.historyarchives.online/search?t=51495&i=t&d=01/01/1887-12/31/1897&bcn=1'),
+    'm17_18820420': ('Cottage City Star, 1882-04-20, p. 2 (Edgartown Free Library History Archives)', 'https://edgartown.historyarchives.online/search?t=50680&i=t&d=01/01/1879-12/31/1885&bcn=1'),
+    'm17_18810203': ('Cottage City Star, 1881-02-03, p. 3 (Edgartown Free Library History Archives)', 'https://edgartown.historyarchives.online/search?t=50680&i=t&d=01/01/1879-12/31/1885&bcn=1'),
+    'm17_18911224': ("Martha's Vineyard Herald, 1891-12-24, p. 2 (Edgartown Free Library History Archives)", 'https://edgartown.historyarchives.online/search?t=51495&i=t&d=01/01/1887-12/31/1897&bcn=1'),
+})
+DATED += [
+    (4, 26, 1892, 'After years of argument, the state Senate voted to split the old town of Tisbury in two, creating West Tisbury.', 'West Tisbury', 'stonewall', 'm17_18920426'),
+    (12, 21, 1891, "Vineyard Haven residents met at Charles Strahan's house and agreed to build a free public library and historical society of Vineyard granite.", 'Tisbury', 'book', 'm17_18911221'),
+    (2, 21, 1885, 'Ice filled Edgartown harbor and drift ice choked the water from Oak Bluffs to Cape Poge. Revenue cutters broke paths in and out.', 'Edgartown', 'snow', 'm17_18850221'),
+    (2, 9, 1888, 'Ice dragged the three-masted schooner J. M. Eaton ashore on the Edgartown flats. Her crew dumped coal overboard so she could be hauled off.', 'Edgartown', 'ship', 'm17_18880209'),
+    (4, 20, 1882, 'A state report warned that Gay Head might have to give up its town charter because so few people lived there. It never did.', 'Aquinnah', 'gayhead', 'm17_18820420'),
+    (2, 3, 1881, "Islanders were sailing ice boats across frozen Menemsha Pond, the Cottage City Star's Chilmark column reported.", 'Chilmark', 'snow', 'm17_18810203'),
+    (12, 24, 1891, 'In a mild December, George Burgess picked a dandelion in Ocean Park on Christmas Eve.', 'Oak Bluffs', 'tree', 'm17_18911224'),
+]
