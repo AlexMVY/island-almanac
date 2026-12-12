@@ -1,6 +1,6 @@
 name: Print orders
 
-# Hourly: send paid framed-print orders from Stripe to the print lab (Prodigi).
+# Hourly: send paid framed-print and calendar orders from Stripe to the print lab (Prodigi).
 # Does nothing until the shop secrets are added. See print/SETUP.md.
 on:
   schedule:
@@ -23,6 +23,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - uses: actions/setup-python@v5   # calendar PDFs are drawn by tools/calendar_pdf.py
+        with:
+          python-version: "3.12"
       - run: npm install --no-audit --no-fund --prefix print
       - name: Send new orders
         env:

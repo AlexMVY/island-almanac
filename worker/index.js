@@ -41,8 +41,8 @@ export function sessionForm(body, env, previewUrl = null) {
   const meta = { kind: "print", date: body.date, note, size: body.size, frame: body.frame };
   const f = new URLSearchParams({
     mode: "payment",
-    success_url: `${env.SITE}/?order=success#print`,
-    cancel_url: `${env.SITE}/#print-${body.date}`,
+    success_url: `${env.SITE}/frame/?order=success#print`,
+    cancel_url: `${env.SITE}/frame/#print-${body.date}`,
     "line_items[0][quantity]": "1",
     "line_items[0][price_data][currency]": "usd",
     "line_items[0][price_data][unit_amount]": String(size.price),
@@ -78,6 +78,59 @@ export function sessionForm(body, env, previewUrl = null) {
   return f;
 }
 
+// Wall calendar: 12 months from the chosen start month.
+export const DELIVERY_CAL = { min: 8, max: 14 };
+export function calendarStarts(now = new Date()) {
+  const out = [], y0 = now.getUTCFullYear(), m0 = now.getUTCMonth();   // this month through the next 13
+  for (let i = 0; i < 14; i++) {
+    const y = y0 + Math.floor((m0 + i) / 12), m = (m0 + i) % 12 + 1;
+    out.push(`${y}-${String(m).padStart(2, "0")}`);
+  }
+  return out;
+}
+export function calendarForm(body, env, now = new Date()) {
+  const C = SHOP.calendar, start = String(body.start || "");
+  if (!C || !calendarStarts(now).includes(start)) return null;
+  const [y, m] = start.split("-").map(Number);
+  const span = m === 1 ? String(y) : `${MONTHS[m - 1]} ${y} to ${MONTHS[(m + 10) % 12]} ${y + 1}`;
+  const f = new URLSearchParams({
+    mode: "payment",
+    success_url: `${env.SITE}/?order=success#calendar`,
+    cancel_url: `${env.SITE}/#calendar`,
+    "line_items[0][quantity]": "1",
+    "line_items[0][price_data][currency]": "usd",
+    "line_items[0][price_data][unit_amount]": String(C.price),
+    "line_items[0][price_data][product_data][name]": `Island Almanac wall calendar: ${span}`,
+    "line_items[0][price_data][product_data][description]":
+      "A true Martha's Vineyard story for every day of the year",
+    "line_items[0][price_data][product_data][images][0]": C.image,
+    "shipping_address_collection[allowed_countries][0]": "US",
+    "shipping_options[0][shipping_rate_data][type]": "fixed_amount",
+    "shipping_options[0][shipping_rate_data][display_name]": "Free shipping",
+    "shipping_options[0][shipping_rate_data][fixed_amount][amount]": "0",
+    "shipping_options[0][shipping_rate_data][fixed_amount][currency]": "usd",
+    "shipping_options[0][shipping_rate_data][delivery_estimate][minimum][unit]": "business_day",
+    "shipping_options[0][shipping_rate_data][delivery_estimate][minimum][value]": String(DELIVERY_CAL.min),
+    "shipping_options[0][shipping_rate_data][delivery_estimate][maximum][unit]": "business_day",
+    "shipping_options[0][shipping_rate_data][delivery_estimate][maximum][value]": String(DELIVERY_CAL.max),
+    "custom_text[submit][message]": "Printed to order on heavy silk-matte paper, wire-bound and shipped from the US "
+      + "by our print studio. A card with your gift note (if you add one) goes in the box. Questions: hello@islandalmanac.com",
+    "custom_fields[0][key]": "giftnote",
+    "custom_fields[0][label][type]": "custom",
+    "custom_fields[0][label][custom]": "Gift note for the enclosed card (optional)",
+    "custom_fields[0][type]": "text",
+    "custom_fields[0][optional]": "true",
+    "custom_fields[0][text][maximum_length]": "200",
+    "phone_number_collection[enabled]": "true",
+    "automatic_tax[enabled]": env.STRIPE_TAX === "on" ? "true" : "false",
+  });
+  for (const [k, v] of Object.entries({ kind: "calendar", start })) {
+    f.set(`metadata[${k}]`, v);
+    f.set(`payment_intent_data[metadata][${k}]`, v);
+  }
+  return f;
+}
+
 async function checkout(req, env) {
   if (!env.STRIPE_SECRET_KEY) return json(req, { error: "not open yet" }, 503);
   let body;
@@ -85,7 +138,7 @@ async function checkout(req, env) {
   let preview = null;   // the customer's own page, uploaded by the site a moment before
   if (/^[a-f0-9]{40}$/.test(String(body.preview || "")) && await env.ASSETS.get("p-" + body.preview, "stream"))
     preview = `${new URL(req.url).origin}/preview/${body.preview}.jpg`;
-  const form = sessionForm(body, env, preview);
+  const form = body.kind === "calendar" ? calendarForm(body, env) : sessionForm(body, env, preview);
   if (!form) return json(req, { error: "bad request" }, 400);
   const r = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST", body: form,
@@ -121,18 +174,19 @@ async function assetToken(env) {
 }
 
 async function asset(req, env, key) {
-  if (!/^[a-f0-9]{40}\.jpg$/.test(key)) return new Response("not found", { status: 404 });
+  if (!/^[a-f0-9]{40}\.(jpg|pdf)$/.test(key)) return new Response("not found", { status: 404 });
+  const type = key.endsWith(".pdf") ? "application/pdf" : "image/jpeg";
   if (req.method === "PUT") {
     const tok = await assetToken(env);
     if (!tok || req.headers.get("authorization") !== `Bearer ${tok}`)
       return new Response("forbidden", { status: 403 });
-    await env.ASSETS.put(key, req.body, { expirationTtl: 60 * 60 * 24 * 60, metadata: { type: "image/jpeg" } });
+    await env.ASSETS.put(key, req.body, { expirationTtl: 60 * 60 * 24 * 60, metadata: { type } });
     return new Response("ok");
   }
   if (req.method === "GET" || req.method === "HEAD") {
     const v = await env.ASSETS.get(key, "stream");
     if (!v) return new Response("not found", { status: 404 });
-    return new Response(req.method === "HEAD" ? null : v, { headers: { "content-type": "image/jpeg", "cache-control": "private, max-age=3600" } });
+    return new Response(req.method === "HEAD" ? null : v, { headers: { "content-type": type, "cache-control": "private, max-age=3600" } });
   }
   return new Response("method not allowed", { status: 405 });
 }

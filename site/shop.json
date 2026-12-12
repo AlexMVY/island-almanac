@@ -26,5 +26,12 @@
     "white": "White",
     "natural": "Natural wood"
   },
-  "note": "A museum-quality giclée print in a solid wood frame, made to order by our print partner and shipped ready to hang. US addresses only; shipping is included."
+  "note": "A museum-quality giclée print in a solid wood frame, made to order by our print partner and shipped ready to hang. US addresses only; shipping is included.",
+  "calendar": {
+    "label": "2027 wall calendar",
+    "price": 2900,
+    "sku": "CALENDAR-A4-L-UNDATED",
+    "image": "https://islandalmanac.com/brand/calendar-hung.jpg",
+    "note": "A4 wall calendar that opens to A3 (11.7 × 16.5 in) on the wall. Heavy 300gsm silk-matte paper, wire-bound. Printed to order in the US; shipping is included."
+  }
 }

@@ -9,6 +9,8 @@
 // Problems open a GitHub issue. This repo is public, so nothing about the customer (name,
 // address, email, their line of text) is ever logged or put in an issue.
 import crypto from "node:crypto";
+import { execFileSync } from "node:child_process";
+import os from "node:os";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -42,7 +44,7 @@ async function paidSessions() {
   for (;;) {
     const q = `checkout/sessions?limit=100&status=complete&created[gte]=${since}&expand[]=data.payment_intent` + (after ? `&starting_after=${after}` : "");
     const j = await stripe("GET", q);
-    for (const s of j.data) if (s.metadata && s.metadata.kind === "print" && s.payment_status === "paid") out.push(s);
+    for (const s of j.data) if (s.metadata && (s.metadata.kind === "print" || s.metadata.kind === "calendar") && s.payment_status === "paid") out.push(s);
     if (!j.has_more) break;
     after = j.data[j.data.length - 1].id;
   }
@@ -116,6 +118,76 @@ async function fulfil(s, liveData) {
   return id;
 }
 
+// The calendar PDF is drawn by tools/calendar_pdf.py in headless Chromium. Its tools are only
+// installed when there is a calendar to send, so print-only runs stay quick.
+let pyReady = false;
+function pySetup() {
+  if (pyReady) return;
+  execFileSync("bash", ["-c", "python3 -m pip install -q Pillow playwright pypdf && python3 -m playwright install --with-deps chromium >/dev/null"],
+    { stdio: ["ignore", "ignore", "inherit"], cwd: ROOT });
+  pyReady = true;
+}
+
+async function putAsset(key, body, type) {
+  const r = await fetch(`${SHOP_API}/asset/${key}`, { method: "PUT", body,
+    headers: { authorization: `Bearer ${ASSET_TOKEN}`, "content-type": type } });
+  if (!r.ok) throw new Error(`storing the file failed (${r.status})`);
+  return `${SHOP_API}/asset/${key}`;
+}
+
+async function fulfilCalendar(s) {
+  const m = s.metadata, C = SHOP.calendar;
+  if (!C || !/^\d{4}-\d{2}$/.test(m.start || "")) throw new Error("calendar session is missing its start month");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cal-"));
+  const out = path.join(dir, "calendar.pdf");
+  try {
+    pySetup();
+    execFileSync("python3", ["tools/calendar_pdf.py", "--start", m.start, "--out", out],
+      { cwd: ROOT, stdio: ["ignore", "ignore", "inherit"] });
+    const pdf = fs.readFileSync(out);
+    if (DRY) { fs.mkdirSync(path.join(ROOT, "out"), { recursive: true }); fs.writeFileSync(path.join(ROOT, "out", `calendar-${s.id.slice(-8)}.pdf`), pdf); return "dry-run"; }
+    const key = crypto.createHash("sha256").update(s.id + ":" + ASSET_TOKEN).digest("hex").slice(0, 40) + ".pdf";
+    const url = await putAsset(key, pdf, "application/pdf");
+
+    let cardUrl = null;
+    try {
+      const gift = ((s.custom_fields || []).find(c => c.key === "giftnote") || {}).text;
+      const [y, mo] = m.start.split("-").map(Number);
+      const card = renderCard({ title: mo === 1 ? `A year on the island, ${y}` : `A year on the island from ${MONTHS[mo - 1]} ${y}`,
+        giftNote: (gift && gift.value) || "" });
+      const ckey = crypto.createHash("sha256").update(s.id + ":card:" + ASSET_TOKEN).digest("hex").slice(0, 40) + ".jpg";
+      cardUrl = await putAsset(ckey, card, "image/jpeg");
+    } catch (e) { console.log(`card for ${tail(s.id)} skipped: ${e.message}`); }
+
+    const order = {
+      merchantReference: s.id, idempotencyKey: s.id, shippingMethod: "Standard", recipient: recipient(s),
+      items: [{ merchantReference: `calendar-${m.start}`, sku: C.sku, copies: 1, sizing: "fillPrintArea",
+        attributes: {}, assets: [{ printArea: "default", url }] }],
+      metadata: { calendar: m.start },
+    };
+    return await placeOrder(s, order, cardUrl);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+
+async function placeOrder(s, order, cardUrl) {
+  if (cardUrl) order.branding = { postcard: { url: cardUrl } };
+  const send = o => fetch(`${PRODIGI_URL}/Orders`, { method: "POST", body: JSON.stringify(o),
+    headers: { "X-API-Key": PRODIGI, "content-type": "application/json" } });
+  let r = await send(order), j = await r.json().catch(() => ({}));
+  if ((!r.ok || !(j.order && j.order.id)) && order.branding) {   // a lab that can't add inserts: send the item alone
+    console.log(`order ${tail(s.id)}: card not accepted (${j.outcome || r.status}); sending without it`);
+    delete order.branding;
+    r = await send(order); j = await r.json().catch(() => ({}));
+  }
+  const id = j.order && j.order.id;
+  if (!r.ok || !id) {
+    const why = (j.failures && JSON.stringify(Object.keys(j.failures))) || j.outcome || r.status;
+    throw new Error(`Prodigi did not accept the order (${why})`);
+  }
+  await stripe("POST", `payment_intents/${s.payment_intent.id}`, { "metadata[prodigi_order]": id });
+  return id;
+}
+
 async function openIssue(s, err) {
   if (!env.GITHUB_TOKEN || !env.GITHUB_REPOSITORY) return;
   const title = `Print order needs attention: ${tail(s.id)}`;
@@ -131,12 +203,12 @@ async function main() {
   if (!STRIPE || !PRODIGI || !ASSET_TOKEN || !SHOP_API) { console.log("Shop not set up yet; nothing to do."); return; }
   const sessions = await paidSessions();
   const todo = sessions.filter(s => !(s.payment_intent && s.payment_intent.metadata && s.payment_intent.metadata.prodigi_order));
-  console.log(`${sessions.length} paid print orders in the last 10 days, ${todo.length} to send.`);
+  console.log(`${sessions.length} paid orders in the last 10 days, ${todo.length} to send.`);
   if (!todo.length) return;
-  const liveData = await getJSON(`${SITE}/data.json`);
+  const liveData = todo.some(s => s.metadata.kind === "print") ? await getJSON(`${SITE}/data.json`) : null;
   let failed = 0;
   for (const s of todo) {
-    try { console.log(`sent ${tail(s.id)} -> ${await fulfil(s, liveData)}`); }
+    try { console.log(`sent ${s.metadata.kind} ${tail(s.id)} -> ${s.metadata.kind === "calendar" ? await fulfilCalendar(s) : await fulfil(s, liveData)}`); }
     catch (e) { failed++; console.log(`FAILED ${tail(s.id)}: ${e.message}`); await openIssue(s, e).catch(() => {}); }
   }
   if (failed) process.exitCode = 1;

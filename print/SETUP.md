@@ -28,3 +28,13 @@ Prices, sizes, Prodigi SKUs and frame colours live in `site/shop.json`.
    the order appears in the Prodigi sandbox dashboard.
 7. Go live: swap both secrets for live keys, set the repo variable `PRODIGI_ENV=live`,
    and re-run **Shop worker**.
+
+## Wall calendar
+
+The home page's calendar section sends `kind: "calendar"` to the worker, which opens a Stripe
+Checkout page (price and SKU in `site/shop.json` under `calendar`). The hourly job draws the
+buyer's 26-page PDF with `tools/calendar_pdf.py` (headless Chromium, installed only when a
+calendar order is waiting), stores it on the worker and orders `CALENDAR-A4-L-UNDATED` from
+Prodigi. The month pages come from `islandmorning/almanac_data/calendar_plan.json` and the
+day squares from `calendar_hooks.py`. Preview a calendar locally with
+`python tools/calendar_pdf.py --start 2027-01 --out calendar.pdf --png pages/`.

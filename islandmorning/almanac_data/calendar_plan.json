@@ -1,0 +1,336 @@
+{
+ "months": [
+  {
+   "subject": "Storms & gales",
+   "bg": "#E8ECF0",
+   "fg": "#1E2F45",
+   "soft": "#4A6A8A",
+   "date": "January 1",
+   "year": "2026",
+   "story": "A New Year's Day squall cut through Norton Point and made Chappaquiddick an island again.",
+   "more": [
+    [
+     "September 23, 1815",
+     "The Great September Gale cut today's opening to Lagoon Pond."
+    ],
+    [
+     "September 21, 1938",
+     "The Great New England Hurricane came ashore. Across the Sound, Falmouth was left under eight feet of water."
+    ],
+    [
+     "August 19, 1991",
+     "Hurricane Bob hit, and Vineyard stores sold out of D batteries."
+    ]
+   ],
+   "art": "storm"
+  },
+  {
+   "subject": "Wampanoag history",
+   "bg": "#E7E5F1",
+   "fg": "#2A2850",
+   "soft": "#5B579A",
+   "date": "February 11",
+   "year": "1987",
+   "story": "The federal government recognized the Wampanoag Tribe of Gay Head.",
+   "more": [
+    [
+     "September 11, 1681",
+     "Gay Head sachem Metaark and his chief men declared that no Gay Head land should ever be sold away; anyone who did would lose his share."
+    ],
+    [
+     "December 12, 1848",
+     "Edwin DeVries Vanderhoop was born in Gay Head: Civil War veteran and the first Wampanoag in the state legislature."
+    ],
+    [
+     "November 22, 1983",
+     "The state, the town of Gay Head and the Wampanoag Tribal Council signed the agreement settling the tribe's land claim."
+    ]
+   ],
+   "art": "gayhead"
+  },
+  {
+   "subject": "Shipwrecks & rescues",
+   "bg": "#CDD9E7",
+   "fg": "#1C2E4A",
+   "soft": "#3D5F8F",
+   "date": "March 7",
+   "year": "1944",
+   "story": "The steamer Herman Winter ran aground on Devil's Bridge below the Gay Head cliffs. The wartime loss was kept quiet.",
+   "more": [
+    [
+     "December 2, 1898",
+     "The Gay Head lifesavers made 10 surfboat trips in 48 hours and rescued 19 men from wrecked schooners."
+    ],
+    [
+     "January 23, 1910",
+     "The six-masted schooner Mertie B. Crowley grounded on Wasque Shoal. Edgartown fishermen took all 14 aboard off her rigging."
+    ],
+    [
+     "January 20, 1893",
+     "The steamer City of Macon ran aground on Squash Meadow Shoal, flying her colors for help."
+    ]
+   ],
+   "art": "ship"
+  },
+  {
+   "subject": "Farms & the Fair",
+   "bg": "#E8EED8",
+   "fg": "#22381F",
+   "soft": "#4F6B2A",
+   "date": "April 14",
+   "year": "1858",
+   "story": "The Martha's Vineyard Agricultural Society was founded, with Leavitt Thaxter of Edgartown as its first president.",
+   "more": [
+    [
+     "October 27, 1858",
+     "The first Agricultural Fair was a one-day event that drew nearly 2,000 people."
+    ],
+    [
+     "March 22, 1717",
+     "Rev. William Homes found sheep buried since the Great Snow a month before. One ewe was still alive."
+    ],
+    [
+     "July 7, 1933",
+     "Historian David McCullough was born. He bought an old West Tisbury farmhouse in 1965 and wrote his books in a backyard shed."
+    ]
+   ],
+   "art": "fair"
+  },
+  {
+   "subject": "Jaws",
+   "bg": "#F6E2E4",
+   "fg": "#4A2030",
+   "soft": "#A84B66",
+   "date": "May 2",
+   "year": "1974",
+   "story": "Cameras started rolling on Jaws. Most of the small parts went to islanders.",
+   "more": [
+    [
+     "August 3, 1974",
+     "Off Menemsha, Roy Scheider filmed the line 'You're gonna need a bigger boat.'"
+    ],
+    [
+     "October 6, 1974",
+     "Jaws wrapped filming after 159 days on the island. The plan had been 55."
+    ],
+    [
+     "June 20, 1975",
+     "Jaws opened in theaters, with Edgartown playing Amity."
+    ]
+   ],
+   "art": "fin"
+  },
+  {
+   "subject": "Lighthouses",
+   "bg": "#E2EEF9",
+   "fg": "#042C53",
+   "soft": "#2563A6",
+   "date": "June 5",
+   "year": "1869",
+   "story": "Capt. Silas Daggett's private East Chop light first shone over the harbor.",
+   "more": [
+    [
+     "October 15, 1828",
+     "Keeper Jeremiah Pease lit the first Edgartown Harbor Light."
+    ],
+    [
+     "December 1, 1856",
+     "Gay Head's new brick lighthouse and its Paris-shown Fresnel lens went into service."
+    ],
+    [
+     "January 12, 1987",
+     "An Army sky crane lifted Cape Poge Light 500 feet back from the eroding bluff on Chappaquiddick, the first lighthouse ever moved by helicopter."
+    ]
+   ],
+   "art": "lighthouse"
+  },
+  {
+   "subject": "Ferries & steamers",
+   "bg": "#DDEEE5",
+   "fg": "#0B3A4A",
+   "soft": "#25705F",
+   "date": "July 23",
+   "year": "1937",
+   "story": "A seaplane landing in Edgartown harbor collided with the Chappy ferry. The pilot and four passengers were pulled from the water.",
+   "more": [
+    [
+     "August 27, 1874",
+     "President Ulysses S. Grant arrived aboard the steamer River Queen, the first sitting president to visit, and stayed three nights in the Camp Ground."
+    ],
+    [
+     "May 31, 1862",
+     "The new steamer Monohansett made her first trip from New Bedford to the Vineyard."
+    ],
+    [
+     "February 10, 1881",
+     "Below zero: the harbors froze and all freight moved over the Oak Bluffs wharf, while the Monohansett broke ice to free a stuck steamer."
+    ]
+   ],
+   "art": "ferry"
+  },
+  {
+   "subject": "The Campground",
+   "bg": "#FAEEDA",
+   "fg": "#042C53",
+   "soft": "#2563A6",
+   "date": "August 14",
+   "year": "1869",
+   "story": "The first Illumination Night lit up the Campground.",
+   "more": [
+    [
+     "August 24, 1835",
+     "The first camp meeting was held at Wesleyan Grove: nine tents and a pulpit, the start of the Campground."
+    ],
+    [
+     "August 6, 1879",
+     "The Campground's new iron Tabernacle was dedicated."
+    ],
+    [
+     "January 25, 1907",
+     "Cottage City officially took a new name: Oak Bluffs."
+    ]
+   ],
+   "art": "gingerbread"
+  },
+  {
+   "subject": "Whaling",
+   "bg": "#F5DCBB",
+   "fg": "#042C53",
+   "soft": "#9A4E12",
+   "date": "September 14",
+   "year": "1871",
+   "story": "Trapped in Arctic ice, the whaling fleet's crews struck their flags and escaped in whaleboats, 1,219 people in all, Edgartown families among them.",
+   "more": [
+    [
+     "July 5, 1816",
+     "The Apollo sailed for the Pacific, the first ship from Edgartown to go whaling."
+    ],
+    [
+     "July 9, 1842",
+     "Herman Melville deserted the whaleship Acushnet in the Marquesas, fleeing Edgartown captain Valentine Pease."
+    ],
+    [
+     "February 16, 1871",
+     "Eight-year-old Laura Jernegan, at sea with her Edgartown father aboard the whaleship Roman, wrote in the diary now kept by the Vineyard Museum."
+    ]
+   ],
+   "art": "whale"
+  },
+  {
+   "subject": "War years",
+   "bg": "#DEDCC2",
+   "fg": "#33361A",
+   "soft": "#6A6E2F",
+   "date": "October 8",
+   "year": "1720",
+   "story": "Jonathan Mayhew was born in Chilmark. As minister of Boston's West Church, his preaching helped stir the revolution.",
+   "more": [
+    [
+     "September 10, 1778",
+     "A British fleet under Gen. Charles Grey arrived at Holmes Hole. Islanders had to give up 10,000 sheep and 300 oxen."
+    ],
+    [
+     "March 7, 1776",
+     "Capt. Benjamin Smith and about 40 Vineyard men in the small sloop Liberty attacked the British transport Harriot."
+    ],
+    [
+     "August 13, 1891",
+     "Oak Bluffs dedicated its statue of a Union soldier, given by editor Charles Strahan, who had fought for the Confederacy."
+    ]
+   ],
+   "art": "flag"
+  },
+  {
+   "subject": "Chappaquiddick",
+   "bg": "#F4E1DC",
+   "fg": "#3A1F2B",
+   "soft": "#9B2C35",
+   "date": "November 28",
+   "year": "1958",
+   "story": "Architect Hugh Jones took over three acres on Chappaquiddick and began shaping them into the garden he called Mytoi.",
+   "more": [
+    [
+     "January 9, 1886",
+     "Overnight the sea cut through Norton Point, and Chappaquiddick became a true island again, cut off from Katama."
+    ],
+    [
+     "March 4, 1727",
+     "Micajah Mayhew leased 'the island of Natick alias Capoag,' a reminder that Cape Poge was once its own island."
+    ],
+    [
+     "January 17, 1889",
+     "Explorer C. Suydam Cutting was born. He reached forbidden Lhasa, brought the Lhasa Apso to America, and died at his summer home on Chappaquiddick."
+    ]
+   ],
+   "art": "chappyferry"
+  },
+  {
+   "subject": "Winter on the island",
+   "bg": "#CFDCCB",
+   "fg": "#1C3328",
+   "soft": "#3E6B55",
+   "date": "December 13",
+   "year": "1982",
+   "story": "Edgartown got 11 inches of snow, its snowiest December day on record.",
+   "more": [
+    [
+     "February 3, 1881",
+     "Islanders were sailing ice boats across frozen Menemsha Pond, the Cottage City Star's Chilmark column reported."
+    ],
+    [
+     "February 21, 1885",
+     "Ice filled Edgartown harbor and drift ice choked the water from Oak Bluffs to Cape Poge. Revenue cutters broke paths in and out."
+    ],
+    [
+     "January 29, 1888",
+     "The thermometer fell to 7 below zero, the coldest reading in Banks' 1911 history of the Island."
+    ]
+   ],
+   "art": "snow"
+  }
+ ],
+ "towns": [
+  [
+   "Edgartown",
+   "edgartownlight",
+   "May 2, 1974",
+   "Cameras started rolling on Jaws in Edgartown. Most of the small parts went to islanders, and the town played Amity all summer."
+  ],
+  [
+   "Oak Bluffs",
+   "gingerbread",
+   "February 17, 1880",
+   "Cottage City, the camp-meeting resort of gingerbread cottages, broke away from Edgartown and became its own town. It took the name Oak Bluffs in 1907."
+  ],
+  [
+   "Tisbury",
+   "vhharbor",
+   "August 11, 1883",
+   "The Great Fire swept Vineyard Haven's Main Street, burning 62 buildings and all but one store on the street."
+  ],
+  [
+   "West Tisbury",
+   "fair",
+   "April 14, 1858",
+   "The Martha's Vineyard Agricultural Society was founded. Its fair still fills the West Tisbury fairgrounds every August."
+  ],
+  [
+   "Chilmark",
+   "menemsha",
+   "August 3, 1974",
+   "Off Menemsha, Roy Scheider filmed the line 'You're gonna need a bigger boat.'"
+  ],
+  [
+   "Aquinnah",
+   "gayhead",
+   "July 30, 1966",
+   "Interior Secretary Stewart Udall dedicated the Gay Head Cliffs as a National Landmark."
+  ],
+  [
+   "Chappaquiddick",
+   "chappyferry",
+   "January 12, 1987",
+   "An Army sky crane lifted Cape Poge Light 500 feet back from the eroding bluff, the first lighthouse ever moved by helicopter. It was flashing again that night."
+  ]
+ ]
+}
