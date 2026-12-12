@@ -85,10 +85,39 @@ ol.events{list-style:none;padding:0;margin:0 0 30px}ol.events li{padding:16px 0;
 """
 
 
-def page(path: str, title: str, desc: str, body: str, crumbs: list[tuple[str, str]]) -> str:
+ISLAND = {"@type": "Place", "name": "Martha's Vineyard",
+          "sameAs": "https://en.wikipedia.org/wiki/Martha%27s_Vineyard",
+          "geo": {"@type": "GeoCoordinates", "latitude": 41.39, "longitude": -70.62},
+          "containedInPlace": {"@type": "State", "name": "Massachusetts"}}
+PUBLISHER = {"@type": "Organization", "name": "Island Almanac", "url": f"{BASE}/",
+             "logo": f"{BASE}/brand/icon.png", "sameAs": ["https://www.instagram.com/island_almanac/"]}
+
+
+def story(y, m, d, text, town, key=None) -> dict:
+    """One island story as schema.org data: what, when, where, and the source it came from."""
+    item = {"@type": "CreativeWork", "name": text if len(text) <= 110 else text[:107].rsplit(" ", 1)[0] + "...",
+            "text": text, "temporalCoverage": f"{y:04d}-{m:02d}-{d:02d}" if m and d else str(y),
+            "spatialCoverage": ISLAND if town in ("", "Island-wide", None) else
+            {"@type": "Place", "name": f"{town}, Martha's Vineyard", "containedInPlace": ISLAND}}
+    name, url = SOURCES.get(key, ("", "")) if key else ("", "")
+    if name:
+        item["citation"] = {"@type": "CreativeWork", "name": name, **({"url": url} if url else {})}
+    return item
+
+
+def page(path: str, title: str, desc: str, body: str, crumbs: list[tuple[str, str]],
+         stories: list | None = None, collection: bool = False) -> str:
     url = f"{BASE}{path}"
-    ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+    crumbs_ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": n, "item": f"{BASE}{p}"} for i, (n, p) in enumerate(crumbs)]}
+    page_ld = {"@context": "https://schema.org", "@type": "CollectionPage" if collection or stories else "WebPage",
+               "@id": url, "url": url, "name": title, "description": desc, "inLanguage": "en",
+               "isPartOf": {"@type": "WebSite", "name": "Island Almanac", "url": f"{BASE}/"},
+               "publisher": PUBLISHER, "about": ISLAND}
+    if stories:
+        page_ld["mainEntity"] = {"@type": "ItemList", "numberOfItems": len(stories), "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "item": it} for i, it in enumerate(stories)]}
+    ld = [crumbs_ld, page_ld]
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -199,7 +228,8 @@ def build_topics(urls):
         out = SITE / "topics" / slug_ / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(page(path, f"{title}: A Timeline · Island Almanac", lede[:155], body,
-                            [("Island Almanac", "/"), ("Topics", "/topics/"), (label, path)]))
+                            [("Island Almanac", "/"), ("Topics", "/topics/"), (label, path)],
+                            stories=[story(y, m, d, t, town, key) for y, m, d, t, town, key in dated]))
         urls.append((f"{BASE}{path}", "0.7"))
         cards.append(f'<li><a href="{path}">{esc(label)}</a><div class="where">{esc(desc)} {len(dated)} moments.</div></li>')
     body = ('<p class="kick">Martha\'s Vineyard history</p><h1>Topics</h1>'
@@ -207,7 +237,7 @@ def build_topics(urls):
             f'<ul class="events">{"".join(cards)}</ul>')
     (SITE / "topics" / "index.html").write_text(page("/topics/", "Martha's Vineyard History by Topic · Island Almanac",
         "Martha's Vineyard history by subject: lighthouses, whaling, shipwrecks, Jaws, storms, Wampanoag history, ferries, wartime and each town.",
-        body, [("Island Almanac", "/"), ("Topics", "/topics/")]))
+        body, [("Island Almanac", "/"), ("Topics", "/topics/")], collection=True))
     urls.append((f"{BASE}/topics/", "0.8"))
     return len(cards)
 
@@ -264,7 +294,8 @@ def build():
         out = SITE / path.strip("/") / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(page(path, f"{name} in Martha's Vineyard History · Island Almanac", desc, body,
-                            [("Island Almanac", "/"), ("On this day", "/on-this-day/"), (name, path)]))
+                            [("Island Almanac", "/"), ("On this day", "/on-this-day/"), (name, path)],
+                            stories=[story(y, m, d, t, town, k) for y, t, town, k in evs]))
         urls.append((f"{BASE}{path}", "0.7" if evs else "0.4"))
 
     # Index of every day
@@ -280,7 +311,7 @@ def build():
     (SITE / "on-this-day" / "index.html").write_text(page(
         "/on-this-day/", "On This Day in Martha's Vineyard History · Island Almanac",
         "Every day of the year in Martha's Vineyard history: dated island events, sources and Edgartown weather records.",
-        body, [("Island Almanac", "/"), ("On this day", "/on-this-day/")]))
+        body, [("Island Almanac", "/"), ("On this day", "/on-this-day/")], collection=True))
     urls.append((f"{BASE}/on-this-day/", "0.9"))
 
     # One page per year
@@ -306,7 +337,8 @@ def build():
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(page(path, f"Martha's Vineyard in {y} · Island Almanac",
                             f"What happened on Martha's Vineyard in {y}: {evs[0][2][:120]}", body,
-                            [("Island Almanac", "/"), ("By year", "/year/"), (str(y), path)]))
+                            [("Island Almanac", "/"), ("By year", "/year/"), (str(y), path)],
+                            stories=[story(y, m, d, t, town) for m, d, t, town in evs]))
         urls.append((f"{BASE}{path}", "0.5"))
     by_c = defaultdict(list)
     for y in years:
@@ -317,7 +349,7 @@ def build():
     (SITE / "year").mkdir(exist_ok=True)
     (SITE / "year" / "index.html").write_text(page("/year/", "Martha's Vineyard History by Year · Island Almanac",
         "Martha's Vineyard history year by year, from the 1600s to today.", body,
-        [("Island Almanac", "/"), ("By year", "/year/")]))
+        [("Island Almanac", "/"), ("By year", "/year/")], collection=True))
     urls.append((f"{BASE}/year/", "0.8"))
 
     n_topics = build_topics(urls)
