@@ -27,8 +27,9 @@ def frame(card_path: Path, out: Path, bg: str = C.SAND) -> Path:
     return out
 
 
-ART_SIZE = 420 * CARD_SCALE                 # the drawing's size on the Reel
-ART_CENTER = (W / 2, CARD_TOP + 640 * CARD_SCALE)
+from .render import ART_SIZE as _CARD_ART, ART_CY as _CARD_CY  # noqa: E402
+ART_SIZE = _CARD_ART * CARD_SCALE           # the drawing's size on the Reel
+ART_CENTER = (W / 2, CARD_TOP + _CARD_CY * CARD_SCALE)
 DRAW_START, DRAW_SECONDS = 0.3, 2.6         # the drawing sketches itself over these seconds
 FLOAT_PX, FLOAT_PERIOD = 6.0, 4.0           # then bobs gently, like a boat at a mooring
 
@@ -44,7 +45,7 @@ def _art_frames(entry: dict, day: dt.date, fps: int, n: int):
     for i in range(n):
         sec = i / fps
         p = (sec - DRAW_START) / DRAW_SECONDS
-        im = art.image_progress(entry["art"], max(0.0, p), size, **kw)
+        im = art.image_progress(entry["art"], max(0.0, p), size, sketch=entry.get("sketch"), **kw)
         settle = min(1.0, max(0.0, (sec - DRAW_START - DRAW_SECONDS) / 1.0))   # ease into the float
         dy = -FLOAT_PX * settle * math.sin(2 * math.pi * max(0.0, sec - DRAW_START - DRAW_SECONDS) / FLOAT_PERIOD)
         yield im, ART_CENTER[0] - size / 2, ART_CENTER[1] - size / 2 + dy

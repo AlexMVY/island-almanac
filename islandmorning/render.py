@@ -531,6 +531,9 @@ def _hex(rgb) -> str:
     return "#%02X%02X%02X" % tuple(rgb)
 
 
+ART_SIZE, ART_CY = 540, 630   # the drawing on an almanac card (the Reels animate it in the same spot)
+
+
 def render_almanac(e: dict, path: Path, brand: str = "Island Almanac", handle: str = "@island_almanac",
                    theme: dict | None = None, draw_art: bool = True) -> Path:
     """The 1080×1350 card. draw_art=False leaves the disc empty so a Reel can animate the drawing on it."""
@@ -562,34 +565,38 @@ def render_almanac(e: dict, path: Path, brand: str = "Island Almanac", handle: s
         big = e["day"].strftime("%B %-d") if e["kind"] == "weather" else e["town"].replace("Island-wide", "The Vineyard")
         cv.text((M - 2, 330), big, fit_font(cv, big, "serif-md", 110, cv.w - 2 * M, 60), fg, anchor="ls")
 
-    # illustration on a soft disc
-    cx, cy = cv.w / 2, 640
-    cv.circle((cx, cy), 250, fill=disc)
-    size = 420
-    im = None if not draw_art else art.image(e["art"], size * SS, navy=t["fg"], accent=t["accent"], fill=_hex(disc))
+    # the drawing sits right on the card (no backing disc)
+    size, cx, cy = ART_SIZE, cv.w / 2, ART_CY
+    im = None if not draw_art else art.image(e["art"], size * SS, navy=t["fg"], accent=t["accent"],
+                                               fill=_hex(disc), sketch=e.get("sketch"))
     if im is not None:
         cv.img.paste(im, (int((cx - size / 2) * SS), int((cy - size / 2) * SS)), im)
 
-    # fact text
-    tf = font("serif", 40)
-    lines = wrap(cv, e["text"], tf, cv.w - 2 * M, 5)
-    if len(lines) > 4:
-        tf = font("serif", 36)
+    # the story, then its source as a readable line beneath it
+    from .almanac import _source_name
+    src = "\u2014 " + _source_name(e["source"]) if e.get("source") else ""
+    for tsize, ssize, top in ((40, 27, 950), (36, 25, 935), (34, 23, 925)):
+        tf, sf = font("serif", tsize), font("serif-it", ssize)
         lines = wrap(cv, e["text"], tf, cv.w - 2 * M, 5)
-    y = 960
-    lh = tf.size / SS * 1.34
+        slines = wrap(cv, src, sf, cv.w - 2 * M, 2) if src else []
+        lh, slh = tsize * 1.34, ssize * 1.3
+        bottom = top + lh * (len(lines) - 1) + (18 + slh * len(slines) if slines else 0)
+        if bottom <= 1190:
+            break
+    y = top
     for ln in lines:
         cv.text((M, y), ln, tf, fg, anchor="ls")
         y += lh
+    y += 18 - lh + slh
+    for ln in slines:
+        cv.text((M, y), ln, sf, muted, anchor="ls")
+        y += slh
 
-    # footer: town chip, source, handle
+    # footer: town chip and handle
     chip = e["town"].upper()
     cf = font("sans-sb", 18)
     cw = cv.width(chip, cf, 2) + 40
     cv.rrect((M, 1222, M + cw, 1262), 20, fill=fg)
     cv.text((M + 20, 1249), chip, cf, bg, anchor="ls", tracking=2)
-    from .almanac import _source_name
-    src = "Source: " + _source_name(e["source"])
-    cv.text((M + cw + 18, 1249), src, fit_font(cv, src, "sans", 19, cv.w - 2 * M - cw - 220, 14), muted, anchor="ls")
     cv.text((cv.w - M, 1249), handle, font("sans-md", 19), lab, anchor="rs")
     return cv.save(path)

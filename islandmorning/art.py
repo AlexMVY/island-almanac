@@ -382,6 +382,130 @@ DRAWINGS.update({
 })
 
 
+# ---- third set: island places, so a story shows where it happened ---------
+DRAWINGS.update({
+    "greatplain": """
+      <path d="M30 318 L370 318"/>
+      <path d="M40 318 q14 -26 30 -14 q10 -22 30 -8 q14 -20 32 -4 q12 -18 30 0 q16 -20 34 -2" class="thin"/>
+      <path d="M232 318 q10 -20 26 -10 q14 -16 28 -2 q12 -14 30 2 q10 -10 22 4" class="thin"/>
+      <path d="M96 318 L96 236 M96 250 L76 238 M96 262 L118 246 M96 240 q-18 -22 0 -40 q18 18 0 40"/>
+      <path d="M318 318 L318 226 M318 244 L300 232 M318 258 L338 244 M318 230 q-20 -24 0 -44 q20 20 0 44"/>
+      <path d="M190 300 q-14 -30 4 -52 q4 22 14 26 q4 -26 20 -40 q-2 30 12 40 q8 -10 6 -24 q18 22 4 50 Z" class="a"/>
+      <path d="M214 226 q-28 -26 -4 -52 q22 -24 -6 -52 M236 214 q20 -30 46 -34 q30 -6 34 -36" class="thin"/>""",
+    "campground": """
+      <path d="M30 326 L370 326"/>
+      <path d="M54 326 L54 226 L104 168 L154 226 L154 326 M54 226 q12 12 25 0 t25 0 t25 0 t25 0"/>
+      <path d="M90 326 L90 278 q14 -20 28 0 L118 326 M92 200 q12 -18 24 0 L116 214 L92 214 Z" class="thin"/>
+      <path d="M154 326 L154 206 L210 140 L266 206 L266 326 M154 206 q14 14 28 0 t28 0 t28 0 t28 0"/>
+      <path d="M194 326 L194 268 q16 -24 32 0 L226 326 M166 236 L254 236 L254 254 L166 254 Z" class="thin"/>
+      <path d="M198 186 L198 168 q12 -20 24 0 L222 186 Z" class="a"/>
+      <path d="M266 326 L266 230 L312 178 L358 230 L358 326 M266 230 q11 11 23 0 t23 0 t23 0 t23 0"/>
+      <path d="M298 326 L298 282 q14 -18 28 0 L326 326" class="thin"/>""",
+    "millpond": """
+      <path d="M40 250 L360 250"/>
+      <path d="M60 280 q30 -8 60 0 t60 0 M180 300 q30 -8 60 0 t60 0 M90 326 q30 -8 60 0 t60 0 t60 0" class="thin"/>
+      <path d="M206 250 L206 150 L262 108 L318 150 L318 250 Z"/>
+      <path d="M196 158 L262 100 L328 158"/>
+      <path d="M232 250 L232 206 L256 206 L256 250 M282 178 L302 178 L302 200 L282 200 Z" class="thin"/>
+      <path d="M206 214 L160 214 L150 250" class="thin"/>
+      <path d="M100 250 L100 176 M100 186 q-36 -10 -36 -42 q0 -40 38 -44 q38 4 38 44 q0 32 -38 42"/>
+      <circle cx="300" cy="66" r="18" class="a"/>""",
+    "menemsha": """
+      <path d="M30 262 L370 262"/>
+      <path d="M60 262 L60 326 M110 262 L110 326 M160 262 L160 326 M210 262 L210 326" class="thin"/>
+      <path d="M44 262 L44 196 L86 164 L128 196 L128 262 M150 262 L150 206 L188 178 L226 206 L226 262"/>
+      <path d="M66 262 L66 222 L90 222 L90 262 M170 230 L200 230 L200 252 L170 252 Z" class="thin"/>
+      <rect x="98" y="208" width="18" height="18" class="a"/>
+      <path d="M248 300 L360 300 L346 326 L262 326 Z"/>
+      <path d="M290 300 L290 248 L322 248 L322 300 M296 248 L296 190 M296 204 L340 240" class="thin"/>
+      <path d="M236 342 q18 -10 36 0 t36 0 t36 0 t36 0" class="thin"/>
+      <path d="M270 140 q12 -12 24 0 q12 -12 24 0" class="thin"/>""",
+    "iceharbor": """
+      <path d="M176 280 L184 146 L216 146 L224 280"/>
+      <rect x="180" y="114" width="40" height="32" rx="4"/>
+      <path d="M172 114 L228 114 M176 114 L200 88 L224 114"/>
+      <circle cx="200" cy="130" r="8" class="a"/>
+      <path d="M130 280 L270 280 L280 300 L120 300 Z"/>
+      <path d="M40 318 L104 314 L124 332 L60 336 Z M150 324 L230 320 L246 338 L142 342 Z M262 316 L350 318 L340 336 L270 334 Z" class="thin"/>
+      <path d="M84 120 L84 168 M64 132 L104 156 M64 156 L104 132 M316 80 L316 116 M300 89 L332 107 M300 107 L332 89" class="thin"/>""",
+    "edgartownlight": WAVES + """
+      <path d="M178 300 L186 152 L214 152 L222 300 Z"/>
+      <path d="M172 152 L228 152"/>
+      <rect x="183" y="120" width="34" height="32" rx="3"/>
+      <path d="M178 120 L200 98 L222 120"/>
+      <circle cx="200" cy="136" r="7" class="a"/>
+      <path d="M226 132 L290 116 M226 140 L290 156" class="thin"/>
+      <path d="M120 300 L280 300"/>
+      <path d="M40 326 q60 -26 110 -26 M250 300 q60 0 110 26" class="thin"/>""",
+    "dikebridge": """
+      <path d="M44 250 L356 250"/>
+      <path d="M44 222 L356 222"/>
+      <path d="M70 222 L70 250 M120 222 L120 250 M170 222 L170 250 M220 222 L220 250 M270 222 L270 250 M320 222 L320 250" class="thin"/>
+      <path d="M90 250 L90 300 M150 250 L150 300 M210 250 L210 300 M270 250 L270 300 M330 250 L330 300"/>
+      <path d="M50 312 q25 -10 50 0 t50 0 t50 0 t50 0 t50 0 t50 0" class="thin"/>
+      <path d="M40 350 l8 -30 M54 350 l-2 -36 M66 350 l-10 -26 M336 350 l8 -30 M350 350 l-2 -36 M362 350 l-10 -26" class="thin"/>
+      <circle cx="300" cy="120" r="20" class="a"/>""",
+    "whalingchurch": """
+      <path d="M80 330 L320 330 M92 320 L308 320"/>
+      <path d="M100 210 L200 162 L300 210 Z"/>
+      <path d="M100 210 L300 210 M100 222 L300 222"/>
+      <path d="M116 222 L116 320 M150 222 L150 320 M184 222 L184 320 M216 222 L216 320 M250 222 L250 320 M284 222 L284 320"/>
+      <path d="M172 162 L172 100 L228 100 L228 162"/>
+      <path d="M182 100 L182 62 L218 62 L218 100 M176 62 L224 62 M200 62 L200 40"/>
+      <circle cx="200" cy="128" r="12" class="a"/>""",
+    "vhharbor": WAVES + """
+      <path d="M110 290 L300 290 L280 318 L130 318 Z"/>
+      <path d="M170 290 L170 120 M240 290 L240 104"/>
+      <path d="M164 132 L164 280 L118 280 Z M246 116 L246 280 L300 280 Z M176 130 L176 280 L232 280 Z" class="thin"/>
+      <path d="M240 104 L264 112 L240 120 Z" class="a"/>
+      <path d="M24 280 q8 -14 18 -6 q8 -12 18 -4 q8 -10 18 0 q8 -8 16 4" class="thin"/>""",
+})
+
+# Stories whose generic icon (a flag, a scroll, a book...) gives way to the place itself.
+GENERIC = {"scroll", "book", "cottage", "flag", "compass", "flame", "island", "anchor", "newspaper",
+           "ship", "thermometer", "storm", "snow", "lighthouse"}
+PLACES = [  # (pattern, drawing, icons it may replace — None means any generic one)
+    (r"menemsha", "menemsha", None),
+    (r"dy?ke bridge|poucha", "dikebridge", None),
+    (r"great plains?|katama plain|state forest", "greatplain", {"flame", "scroll", "book", "flag", "compass", "island"}),
+    (r"campground|camp.?meeting|wesleyan grove|cottage city", "campground",
+     {"scroll", "book", "cottage", "flag", "compass", "island", "newspaper"}),
+    (r"mill pond|grist ?mill", "millpond", None),
+    (r"gay head|aquinnah", "gayhead", None),
+    (r"edgartown (harbor )?light|lighthouse beach", "edgartownlight", None),
+    (r"whaling church", "whalingchurch", None),
+    (r"froze|frozen|\bice\b|iced in|ice-?bound", "iceharbor", {"thermometer", "snow", "ship", "anchor", "scroll", "book", "flag", "compass", "island"}),
+    (r"holmes.? hole|vineyard haven harbor|schooner", "vhharbor", {"ship", "anchor", "scroll", "book", "flag", "compass", "island", "newspaper"}),
+]
+
+
+def place_for(text: str, art: str, town: str = "") -> str:
+    """Swap a generic icon for a drawing of the place the story happened, when the text names one."""
+    import re as _re
+    if art not in GENERIC:
+        return art
+    for pat, name, allowed in PLACES:
+        if _re.search(pat, text, _re.I) and (allowed is None or art in allowed):
+            # a lighthouse story stays a lighthouse unless it is one we draw
+            if art == "lighthouse" and name not in ("gayhead", "edgartownlight"):
+                continue
+            return name
+    # otherwise an abstract icon becomes the town's landmark
+    if art in TOWN_ICONS_REPLACE and town in TOWN_SCENES:
+        pick = TOWN_SCENES[town]
+        if isinstance(pick, tuple):   # towns with two landmarks alternate, steadily per story
+            import zlib
+            pick = pick[zlib.crc32(text.encode()) % len(pick)]
+        return pick
+    return art
+
+
+TOWN_ICONS_REPLACE = {"scroll", "book", "compass", "newspaper", "flag"}
+TOWN_SCENES = {"Edgartown": ("edgartownlight", "whalingchurch"), "Oak Bluffs": "campground", "Tisbury": "vhharbor",
+               "West Tisbury": "millpond", "Chilmark": "menemsha", "Aquinnah": "gayhead",
+               "Chappaquiddick": "chappyferry"}
+
+
 _STYLE = """<style>
   path, rect, circle, ellipse {{ fill: none; stroke: {navy}; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }}
   .thin {{ stroke-width: 4; }}
@@ -402,10 +526,64 @@ def svg(name: str, navy: str = C.NAVY, accent: str = C.ACCENT, fill: str = "none
 
 
 @lru_cache(maxsize=64)
-def image(name: str, size: int, navy: str = C.NAVY, accent: str = C.ACCENT, fill: str = "none") -> Image.Image:
+def image(name: str, size: int, navy: str = C.NAVY, accent: str = C.ACCENT, fill: str = "none",
+          sketch: int | None = None) -> Image.Image:
+    """The finished drawing. With a sketch seed it comes out in a looser, pen-on-paper hand."""
+    if sketch is not None:
+        im = _sketch_png(svg(name, navy, accent, fill), size, sketch)
+        if im is not None:
+            return im
     import cairosvg
     png = cairosvg.svg2png(bytestring=svg(name, navy, accent, fill).encode(), output_width=size, output_height=size)
     return Image.open(io.BytesIO(png)).convert("RGBA")
+
+
+# ---- the hand-drawn look: a wobbly line, a faint second pass, ink grain ----
+
+def _sketchify(svg_text: str, seed: int) -> str:
+    """Wrap a drawing's body so the line wavers like a pen, with a lighter second stroke beside it."""
+    head, rest = svg_text.split("</style>", 1)
+    body = rest.rsplit("</svg>", 1)[0]
+
+    def filt(i: int, s: int, scale: float) -> str:
+        return (f'<filter id="w{i}" x="-10%" y="-10%" width="120%" height="120%">'
+                f'<feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="{s}" result="n"/>'
+                f'<feDisplacementMap in="SourceGraphic" in2="n" scale="{scale}" xChannelSelector="R" '
+                f'yChannelSelector="G" result="d"/>'
+                f'<feTurbulence type="fractalNoise" baseFrequency="0.35" numOctaves="1" seed="{s + 7}" result="m"/>'
+                f'<feDisplacementMap in="d" in2="m" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>')
+    ghost = ".ghost path, .ghost rect, .ghost circle, .ghost ellipse { stroke-width:2.2; fill:none; opacity:.5; }"
+    head = head.replace("stroke-width: 7;", "stroke-width: 6.5;").replace(".thin { stroke-width: 4; }", "")
+    return (f'{head} .thin {{ stroke-width: 3.6; }} {ghost}</style>'
+            f'<defs>{filt(1, seed, 7)}{filt(2, seed + 31, 9)}</defs>'
+            f'<g filter="url(#w1)">{body}</g>'
+            f'<g class="ghost" filter="url(#w2)" transform="translate(1.6,1.2)">{body}</g></svg>')
+
+
+def _sketch_png(svg_text: str, size: int, seed: int) -> Image.Image | None:
+    """Render with librsvg (cairosvg skips SVG filters) and add ink grain; None if rsvg isn't installed."""
+    import shutil
+    import subprocess
+    if not shutil.which("rsvg-convert"):
+        return None
+    png = subprocess.run(["rsvg-convert", "-w", str(size), "-h", str(size)],
+                         input=_sketchify(svg_text, seed).encode(), capture_output=True, check=True).stdout
+    im = Image.open(io.BytesIO(png)).convert("RGBA")
+    import numpy as np
+    a = np.asarray(im).copy()
+    a[..., 3] = (a[..., 3] * _grain(size, seed)).astype("uint8")
+    return Image.fromarray(a)
+
+
+@lru_cache(maxsize=4)
+def _grain(size: int, seed: int):
+    """Fixed per drawing, so an animated sketch doesn't shimmer frame to frame."""
+    import numpy as np
+    rng = np.random.default_rng(seed)
+    fine = rng.uniform(0.72, 1.0, (size, size))
+    k = size // 24 + 1
+    blot = np.asarray(Image.fromarray(rng.uniform(0, 255, (k, k)).astype("uint8")).resize((size, size), Image.BICUBIC))
+    return fine * (0.82 + 0.18 * blot / 255.0)
 
 
 NAMES = sorted(DRAWINGS)
@@ -510,10 +688,14 @@ def svg_progress(name: str, p: float, navy: str = C.NAVY, accent: str = C.ACCENT
 
 
 def image_progress(name: str, p: float, size: int, navy: str = C.NAVY, accent: str = C.ACCENT,
-                   fill: str = "none") -> Image.Image:
+                   fill: str = "none", sketch: int | None = None) -> Image.Image:
     import cairosvg
     if p >= 1:
-        return image(name, size, navy, accent, fill)
+        return image(name, size, navy, accent, fill, sketch)
+    if sketch is not None:
+        im = _sketch_png(svg_progress(name, p, navy, accent, fill), size, sketch)
+        if im is not None:
+            return im
     png = cairosvg.svg2png(bytestring=svg_progress(name, p, navy, accent, fill).encode(),
                            output_width=size, output_height=size)
     return Image.open(io.BytesIO(png)).convert("RGBA")

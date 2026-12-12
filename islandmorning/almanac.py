@@ -54,6 +54,19 @@ def fallback_fact(day: dt.date) -> dict:
     return r
 
 
+SKETCH_SHARE = 0.2
+
+
+def _somber(e: dict) -> bool:
+    """Sad stories keep their plain icon rather than a pretty picture of the place."""
+    from .almanac_data.events import SOMBER
+    try:
+        m, d = (int(x) for x in e["date"].split("-"))
+        return (m, d, int(e.get("year") or 0)) in SOMBER
+    except (KeyError, ValueError):
+        return False
+
+
 # ---------------------------------------------------------------- NOAA records
 def _num(v: str):
     if v in ("M", "S", "", None):
@@ -161,6 +174,12 @@ def build(day: dt.date) -> dict:
             e = fallback_fact(day)
     e["bonus"] = records_text(day, rec, short=True) if rec and e["kind"] != "weather" else ""
     e["day"] = day
+    if e["kind"] != "weather" and not _somber(e):
+        from . import art
+        e["art"] = art.place_for(e["text"], e["art"], e.get("town", ""))
+    # about one day in five the drawing comes out in a looser, hand-drawn line
+    r = random.Random(day.toordinal() * 53 + 11)   # its own seed, apart from the color pick
+    e["sketch"] = r.randrange(1, 997) if r.random() < SKETCH_SHARE else None
     e["kicker"] = {"dated": f"On this day in {e.get('year')}", "fact": "Island fact",
                    "weather": "Weather almanac"}[e["kind"]]
     return e
