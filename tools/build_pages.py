@@ -139,7 +139,7 @@ def page(path: str, title: str, desc: str, body: str, crumbs: list[tuple[str, st
 <script type="application/ld+json">{json.dumps(ld)}</script>
 </head>
 <body>
-<header><a class="brand" href="/"><img src="/favicon.svg" alt="">Island Almanac</a>
+<header><a class="brand" href="/"><img src="/favicon.svg" alt="Island Almanac" width="30" height="30"><span aria-hidden="true">Island Almanac</span></a>
 <nav><a href="/on-this-day/">Every day</a><a href="/year/">By year</a><a href="/topics/">Topics</a><a href="/#print">Frame a day</a></nav></header>
 <main>
 {body}
