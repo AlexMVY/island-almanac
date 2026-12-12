@@ -336,7 +336,6 @@ def build():
 {top_html}
 {rec_html}
 {near_html}
-<a class="cta" href="/frame/#print-{frame_year}-{m:02d}-{d:02d}">Frame a page for {esc(name)}</a>
 <div class="pn"><a href="/on-this-day/{slug(pm, pd)}/">← {MONTHS[pm - 1]} {pd}</a><a href="/on-this-day/#{MONTHS[m - 1].lower()}">All of {MONTHS[m - 1]}</a><a href="/on-this-day/{slug(nm, nd)}/">{MONTHS[nm - 1]} {nd} →</a></div>"""
         path = f"/on-this-day/{slug(m, d)}/"
         out = SITE / path.strip("/") / "index.html"
