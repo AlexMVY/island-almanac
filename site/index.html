@@ -340,7 +340,9 @@ function draw(holder,name){
     el.style.setProperty("--f",(total*.78).toFixed(2)+"s");
   });
   requestAnimationFrame(()=>svg.classList.add("go"));
-  setTimeout(()=>{svg.classList.add("float")},(total+.6)*1000);
+  // Once drawn, drop the drawing-in animation and its dash trick: Safari can lose the dash scale
+  // when it repaints on scroll, which made finished lines vanish.
+  setTimeout(()=>{els.forEach(el=>el.removeAttribute("pathLength"));svg.classList.remove("go");svg.classList.add("float")},(total+.6)*1000);
   const label=(DATA.art_names[name]||("a "+name)).replace(/^\w/,c=>c.toUpperCase());
   holder.parentElement.setAttribute("aria-label","Line drawing: "+label);
 }
