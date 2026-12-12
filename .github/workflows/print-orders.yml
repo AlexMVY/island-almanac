@@ -35,4 +35,6 @@ jobs:
           SHOP_API: ${{ vars.SHOP_API || 'https://island-almanac-shop.islandalmanac.workers.dev' }}
           SITE_URL: ${{ vars.SITE_URL || 'https://islandalmanac.com' }}
           GITHUB_TOKEN: ${{ github.token }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
         run: node print/order.mjs

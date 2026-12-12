@@ -188,6 +188,48 @@ async function placeOrder(s, order, cardUrl) {
   return id;
 }
 
+// ---- "Your order is on its way": once Prodigi reports a shipment with tracking, email the buyer once.
+// Sent from the shop's Google Workspace mailbox (SMTP_USER / SMTP_PASS app password). Without them this does nothing.
+const MAIL_FROM = env.MAIL_FROM || "Island Almanac <hello@islandalmanac.com>";
+async function shippedEmails() {
+  if (!env.SMTP_USER || !env.SMTP_PASS) { console.log("Shipping emails not set up yet; skipping."); return; }
+  const nodemailer = (await import("nodemailer")).default;
+  const mail = nodemailer.createTransport({ host: env.SMTP_HOST || "smtp.gmail.com", port: 465, secure: true,
+    auth: { user: env.SMTP_USER, pass: env.SMTP_PASS } });
+  const since = Math.floor(Date.now() / 1000) - 30 * 86400;
+  let after = "", sent = 0;
+  for (;;) {
+    const j = await stripe("GET", `checkout/sessions?limit=100&status=complete&created[gte]=${since}&expand[]=data.payment_intent` + (after ? `&starting_after=${after}` : ""));
+    for (const s of j.data) {
+      const pi = s.payment_intent, md = (pi && pi.metadata) || {};
+      if (!md.prodigi_order || md.shipped_email || !s.metadata || !["print", "calendar"].includes(s.metadata.kind)) continue;
+      const to = s.customer_details && s.customer_details.email;
+      if (!to) continue;
+      try {
+        const r = await fetch(`${PRODIGI_URL}/Orders/${md.prodigi_order}`, { headers: { "X-API-Key": PRODIGI } });
+        const o = (await r.json()).order;
+        const sh = o && (o.shipments || []).find(x => x.tracking && (x.tracking.url || x.tracking.number));
+        if (!sh) continue;
+        const what = s.metadata.kind === "calendar" ? "Island Almanac calendar" : "framed almanac page";
+        const track = sh.tracking.url || "";
+        const carrier = (sh.carrier && sh.carrier.name) || "the carrier";
+        const text = `Good news: your ${what} has shipped with ${carrier}.\n\n`
+          + (track ? `Track it here: ${track}\n` : `Tracking number: ${sh.tracking.number}\n`)
+          + `\nIt usually arrives within a week of shipping. Thank you for your order, and for following along with the island's stories.\n\n`
+          + `Island Almanac\nislandalmanac.com · @island_almanac on Instagram\nQuestions? Just reply to this email.`;
+        if (!DRY) await mail.sendMail({ from: MAIL_FROM, replyTo: "hello@islandalmanac.com", to,
+          subject: `Your ${what} is on its way`, text });
+        if (!DRY) await stripe("POST", `payment_intents/${pi.id}`, { "metadata[shipped_email]": new Date().toISOString().slice(0, 10) });
+        sent++;
+        console.log(`shipping email for ${tail(s.id)}${DRY ? " (dry run)" : ""}`);
+      } catch (e) { console.log(`shipping email for ${tail(s.id)} failed: ${e.message}`); }
+    }
+    if (!j.has_more) break;
+    after = j.data[j.data.length - 1].id;
+  }
+  console.log(`${sent} shipping emails sent.`);
+}
+
 async function openIssue(s, err) {
   if (!env.GITHUB_TOKEN || !env.GITHUB_REPOSITORY) return;
   const title = `Print order needs attention: ${tail(s.id)}`;
@@ -202,6 +244,7 @@ async function openIssue(s, err) {
 async function main() {
   if (!STRIPE || !PRODIGI || !ASSET_TOKEN || !SHOP_API) { console.log("Shop not set up yet; nothing to do."); return; }
   const sessions = await paidSessions();
+  await shippedEmails().catch(e => console.log("shipping emails:", e.message));
   const todo = sessions.filter(s => !(s.payment_intent && s.payment_intent.metadata && s.payment_intent.metadata.prodigi_order));
   console.log(`${sessions.length} paid orders in the last 10 days, ${todo.length} to send.`);
   if (!todo.length) return;
