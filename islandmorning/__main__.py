@@ -348,6 +348,21 @@ def cmd_almanac_weekly(args) -> int:
     return 0
 
 
+def cmd_almanac_highlights(args) -> int:
+    """Post the Highlight slides (Start here, Towns, Topics, Jaws, Lighthouses) as Stories with music."""
+    from . import almanac, highlights
+    out = C.OUT_DIR / "highlights"
+    only = set(filter(None, (os.environ.get("ALMANAC_HIGHLIGHTS") or "").split(","))) or None
+    if args.dry_run:
+        for g, mp4 in highlights.videos(out, only):
+            print(g, mp4)
+        return 0
+    uid, tok = os.environ.get("ALMANAC_IG_USER_ID") or almanac.IG_USER_ID, os.environ.get("ALMANAC_IG_ACCESS_TOKEN", "")
+    publish.use_account(uid, tok, os.environ.get("ALMANAC_IG_GRAPH_HOST") or "https://graph.facebook.com")
+    log.info("posted %d Highlight Stories", highlights.post(out, only))
+    return 0
+
+
 def cmd_almanac_report(args) -> int:
     """The last seven days of Almanac posts: views, reach, likes, saves, shares, and whether a song took."""
     from . import almanac
@@ -501,7 +516,7 @@ def cmd_avatar(args) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="islandmorning")
-    ap.add_argument("command", choices=["daily", "alerts", "weekend", "traffic", "almanac", "almanac-weekly", "almanac-weekly-story", "almanac-check", "almanac-report", "refresh-token", "check", "avatar"])
+    ap.add_argument("command", choices=["daily", "alerts", "weekend", "traffic", "almanac", "almanac-weekly", "almanac-weekly-story", "almanac-highlights", "almanac-check", "almanac-report", "refresh-token", "check", "avatar"])
     ap.add_argument("--dry-run", action="store_true", help="render only; don't upload or publish")
     ap.add_argument("--sample", action="store_true", help="use bundled fixtures (no network)")
     ap.add_argument("--force", action="store_true", help="post even if already posted today")
@@ -519,7 +534,7 @@ def main(argv=None) -> int:
         args.dry_run = True
     try:
         return {"daily": cmd_daily, "alerts": cmd_alerts, "weekend": cmd_weekend,
-                "traffic": cmd_traffic, "almanac": cmd_almanac, "almanac-weekly": cmd_almanac_weekly, "almanac-weekly-story": cmd_almanac_weekly, "almanac-check": cmd_almanac_check, "almanac-report": cmd_almanac_report, "refresh-token": cmd_refresh_token, "check": cmd_check, "avatar": cmd_avatar}[args.command](args)
+                "traffic": cmd_traffic, "almanac": cmd_almanac, "almanac-weekly": cmd_almanac_weekly, "almanac-weekly-story": cmd_almanac_weekly, "almanac-highlights": cmd_almanac_highlights, "almanac-check": cmd_almanac_check, "almanac-report": cmd_almanac_report, "refresh-token": cmd_refresh_token, "check": cmd_check, "avatar": cmd_avatar}[args.command](args)
     except (fetch.FetchError, publish.PublishError) as e:
         log.error("%s", e)
         return 2
