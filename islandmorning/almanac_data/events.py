@@ -1253,7 +1253,7 @@ DATED += [
     (3, 15, 2018, "The Martha's Vineyard Film Festival opened in Edgartown with the film Chappaquiddick.", "Edgartown", "lantern", "mu_fest"),
     (4, 5, 2005, "The Oak Bluffs Campground was named a National Historic Landmark.", "Oak Bluffs", "gingerbread", "mu_mvcma"),
     (4, 11, 2010, "Martha's Vineyard Hospital cut the ribbon on its new building in Oak Bluffs.", "Oak Bluffs", "cottage", "mu_hosp"),
-    (5, 7, 1998, "The state approved the act renaming the town of Gay Head as Aquinnah, Wampanoag for 'end of the island.'", "Aquinnah", "gayhead", "mu_aq"),
+    (5, 7, 1998, "The state approved the act renaming the town of Gay Head as Aquinnah, Wampanoag for 'land under the hill.'", "Aquinnah", "gayhead", "mu_aq"),
     (5, 16, 2025, "The ferry Aquinnah was commissioned at the Oak Bluffs terminal.", "Oak Bluffs", "ferry", "mu_ssa"),
     (5, 21, 1602, "Bartholomew Gosnold went ashore and named an island 'Martha's Vineyard.' The name later passed to the larger island.", "Island-wide", "ship", "mu_gos"),
     (5, 29, 2015, "The Capawock Theatre in Vineyard Haven reopened after a restoration, with Carly Simon singing at the ceremony.", "Tisbury", "lantern", "mu_cap"),
