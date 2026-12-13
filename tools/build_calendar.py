@@ -72,6 +72,12 @@ WEATHERY = re.compile(r"\b(snow|blizzard|hurricane|storm|gale|nor.?easter|coldes
 # Hand-picked Instagram stories: where a day has a stronger story than the first one listed,
 # (year, opening words) names it. Reviewed Dec 2026; the others stay with the first.
 PICK = {
+    '12-30': (1895, 'The new U.S. Marine Hospital'),
+    '11-24': (2015, 'The new Lagoon Pond drawbridge'),
+    '06-14': (2012, 'Island Grown Initiative'),
+    '05-08': (1822, 'Congress made the road'),
+    '04-07': (1961, 'Fire destroyed the Edgartown Playhouse on Main'),
+    '01-17': (1889, 'Explorer C. Suydam Cutting'),
     '01-01': (1971, 'The Black Dog Tavern opened in Vineyard Haven, C'),
     '01-03': (1841, 'The whaleship Acushnet sailed under Capt. Valent'),
     '01-07': (1839, 'Mary Hillman of Tisbury, nearly 80, petitioned C'),
