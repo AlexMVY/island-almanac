@@ -87,6 +87,10 @@ def write_history() -> None:
     print(f"wrote {len(by_md)} weather history files")
 
 
+# Days where the website leads with a different story than the Instagram post (year of the story).
+SITE_LEAD = {"09-02": 2002}
+
+
 def main() -> None:
     days = {}
     for i in range(366):
@@ -100,6 +104,14 @@ def main() -> None:
             f = almanac.fallback_fact(day)
             days[day.strftime("%m-%d")]["alt"] = {"text": f["text"], "town": f["town"], "art": f["art"],
                                                   "source": f["source"], "url": f.get("url", "")}
+    for md, year in SITE_LEAD.items():
+        m, d = map(int, md.split("-"))
+        hit = next(((t, town, a, k) for mm, dd, y, t, town, a, k, *_ in DATED if (mm, dd, y) == (m, d, year)), None)
+        if hit:
+            t, town, a, k = hit
+            name, url = SOURCES.get(k, ("", ""))
+            days[md] = {"kind": "dated", "kicker": f"On this day in {year}", "big": str(year), "text": t,
+                        "town": town, "art": a, "source": name, "url": url}
     drawings = {}
     for name in art.DRAWINGS:
         body = art.DRAWINGS[name]
