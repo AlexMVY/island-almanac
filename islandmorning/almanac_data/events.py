@@ -117,7 +117,7 @@ FACTS = [
     # island-wide
     ("Martha's Vineyard covers about 96 square miles. It's the third-largest island on the East Coast, after Long Island and Mount Desert Island.", "Island-wide", "island", "w_mv"),
     ("The highest point on the Vineyard is Peaked Hill in Chilmark, 311 feet above the sea.", "Chilmark", "island", "w_chil"),
-    ("The Wampanoag name for the island is Noepe, usually translated as 'land amid the streams.'", "Island-wide", "island", "w_mv"),
+    ("The Wampanoag name for the island is Noepe, which the Aquinnah Wampanoag Tribe translates as 'dry land.'", "Island-wide", "island", "tribe_names"),
     ("About 20,500 people live here year-round. In summer the population tops 200,000.", "Island-wide", "umbrella", "w_mv"),
     ("More than half the homes on the island are seasonal.", "Island-wide", "cottage", "w_mv"),
     ("'Martha's Vineyard' is the eighth-oldest English place name still in use in the U.S.", "Island-wide", "grapes", "w_mv"),
@@ -192,7 +192,7 @@ FACTS = [
     ("Wasque on Chappaquiddick is a favorite spot for striped bass and bluefish.", "Edgartown", "fish", "w_chap"),
     ("Norton Point, a thin barrier beach, comes and goes. Storms open it and the sea closes it again.", "Edgartown", "island", "w_chap"),
     # Aquinnah
-    ("Aquinnah means 'land under the hill' in Wampanoag.", "Aquinnah", "cliffs", "w_aq"),
+    ("The Aquinnah Wampanoag Tribe translates Aquinnah as 'the shore or end of the island.'", "Aquinnah", "cliffs", "tribe_names"),
     ("From 1870 to 1997 Aquinnah was called Gay Head, after its brilliantly colored clay cliffs.", "Aquinnah", "gayhead", "w_aq"),
     ("Aquinnah is the smallest town on the island by land area.", "Aquinnah", "cliffs", "w_aq"),
     ("Aquinnah's shore faces west, a rarity on the East Coast.", "Aquinnah", "cliffs", "w_aq"),
@@ -1253,7 +1253,7 @@ DATED += [
     (3, 15, 2018, "The Martha's Vineyard Film Festival opened in Edgartown with the film Chappaquiddick.", "Edgartown", "lantern", "mu_fest"),
     (4, 5, 2005, "The Oak Bluffs Campground was named a National Historic Landmark.", "Oak Bluffs", "gingerbread", "mu_mvcma"),
     (4, 11, 2010, "Martha's Vineyard Hospital cut the ribbon on its new building in Oak Bluffs.", "Oak Bluffs", "cottage", "mu_hosp"),
-    (5, 7, 1998, "The state approved the act renaming the town of Gay Head as Aquinnah, Wampanoag for 'land under the hill.'", "Aquinnah", "gayhead", "mu_aq"),
+    (5, 7, 1998, "The state approved the act renaming the town of Gay Head as Aquinnah, which the Wampanoag Tribe translates as 'the shore or end of the island.'", "Aquinnah", "gayhead", "mu_aq"),
     (5, 16, 2025, "The ferry Aquinnah was commissioned at the Oak Bluffs terminal.", "Oak Bluffs", "ferry", "mu_ssa"),
     (5, 21, 1602, "Bartholomew Gosnold went ashore and named an island 'Martha's Vineyard.' The name later passed to the larger island.", "Island-wide", "ship", "mu_gos"),
     (5, 29, 2015, "The Capawock Theatre in Vineyard Haven reopened after a restoration, with Carly Simon singing at the ceremony.", "Tisbury", "lantern", "mu_cap"),
@@ -2911,7 +2911,7 @@ DATED += [
     (5, 13, 1906, 'A brush fire reached Lagoon Pond and destroyed Innisfail, an 1876 hotel turned colony for musicians and artists.', 'Tisbury', 'flame', 'm20_19060513_198'),
     (5, 13, 2008, 'Aquinnah voted 126 to 63 to allow beer and wine in restaurants, ending its dry days.', 'Aquinnah', 'grapes', 'm20_20080513_199'),
     (5, 14, 1909, "The Martha's Vineyard Co-operative Bank opened in Tisbury, the island's first cooperative bank.", 'Tisbury', 'captainhouse', 'm20_19090514_201'),
-    (5, 15, 1997, "Gay Head voted 79 to 76 to rename itself Aquinnah, 'land under the hill.'", 'Aquinnah', 'gayhead', 'm20_19970515_202'),
+    (5, 15, 1997, "Gay Head voted 79 to 76 to rename itself Aquinnah, 'the shore or end of the island' in the Tribe's translation.", 'Aquinnah', 'gayhead', 'm20_19970515_202'),
     (5, 17, 1884, 'The whaling schooner Emma Jane left Edgartown on her last voyage. Her captain sailed off-orders to the Indian Ocean and sold her there.', 'Edgartown', 'whale', 'm20_18840517_206'),
     (5, 18, 1950, "The ferry Islander made her first trip, the Steamship Authority's first drive-through boat. She served 57 years.", 'Island-wide', 'ferry', 'm20_19500518_207'),
     (5, 22, 1879, "The first Cottage City Star was printed, founded to push Cottage City's split from Edgartown.", 'Oak Bluffs', 'newspaper', 'm20_18790522_215'),
@@ -3473,3 +3473,7 @@ DATED += [
     (11, 1, 1683, "New York created Dukes County for Martha's Vineyard, Nantucket, the Elizabeth Islands and Nomans Land, named for the Duke of York.", 'Island-wide', 'scroll', 'm22_16831101_28'),
     (12, 4, 1646, "Mayhew's grant named 'the Eastermost Chop of Homses Hole.' The name likely meant 'old man's hole'; the Holmes spelling came later.", 'Tisbury', 'vhharbor', 'm22_16461204_31'),
 ]
+
+SOURCES.update({
+    'tribe_names': ("Wampanoag Tribe of Gay Head (Aquinnah), Wampanoag Place Names on Noepe", 'https://wampanoagtribe-nsn.gov/wampanoagways'),
+})
