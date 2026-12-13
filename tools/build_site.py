@@ -4,6 +4,7 @@ Run daily by the posting workflow (so weather days carry Edgartown's real NOAA
 records), or by hand:  python tools/build_site.py
 """
 import datetime as dt
+import random
 import json
 import logging
 import sys
@@ -89,6 +90,18 @@ def write_history() -> None:
 
 # Days where the website leads with a different story than the Instagram post (year of the story).
 SITE_LEAD = {"09-02": 2002}
+# Somber stories post on Instagram only. On those days the website (home card, birthday lookup,
+# share pictures) leads with the best gentle story of the same date: (year, opening words).
+SITE_GENTLE = {
+    "01-14": (2015, "The Appeals Court ruled in Kitras"), "01-17": (1889, "Explorer C. Suydam Cutting"),
+    "01-18": (1859, "Nancy Luce's hen"), "01-26": (1789, "Massachusetts passed a law fixing"),
+    "02-10": (1881, "Below zero"), "02-19": (1901, "The state chartered the Cottage City"),
+    "03-09": (1855, "A state resolve named commissioners"), "04-07": (1961, "Fire destroyed the Edgartown Playhouse on Main"),
+    "05-08": (1822, "Congress made the road"), "06-14": (2012, "Island Grown Initiative"),
+    "10-21": (2013, "Researcher William Waterway"), "11-19": (1669, "Tisbury's oldest town record"),
+    "11-24": (2015, "The new Lagoon Pond drawbridge"), "11-27": (1991, "The state let Edgartown"),
+    "12-03": (1884, "A plan was floated"), "12-30": (1895, "The new U.S. Marine Hospital"),
+}
 
 
 def main() -> None:
@@ -112,6 +125,29 @@ def main() -> None:
             name, url = SOURCES.get(k, ("", ""))
             days[md] = {"kind": "dated", "kicker": f"On this day in {year}", "big": str(year), "text": t,
                         "town": town, "art": a, "source": name, "url": url}
+    # Gentle lead for the website on Instagram's somber days; an island fact where the date has no other story.
+    spare = [f for f in FACTS]
+    used = {v["text"] for v in days.values()}
+    spare = [f for f in spare if f[0] not in used]
+    for md, v in list(days.items()):
+        if v["kind"] != "dated" or md in SITE_LEAD:
+            continue
+        m, d = map(int, md.split("-"))
+        if (m, d, int(v["big"])) not in SOMBER:
+            continue
+        want = SITE_GENTLE.get(md)
+        hit = next(((y, t, town, a, k) for mm, dd, y, t, town, a, k, *_ in DATED
+                    if (mm, dd) == (m, d) and want and y == want[0] and t.startswith(want[1])), None)
+        if hit:
+            y, t, town, a, k = hit
+            name, url = SOURCES.get(k, ("", ""))
+            days[md] = {"kind": "dated", "kicker": f"On this day in {y}", "big": str(y), "text": t,
+                        "town": town, "art": a, "source": name, "url": url}
+        else:
+            t, town, a, k = spare.pop(random.Random(m * 100 + d).randrange(len(spare)))
+            name, url = SOURCES.get(k, ("", ""))
+            days[md] = {"kind": "fact", "kicker": "Island fact", "big": town.replace("Island-wide", "The Vineyard"),
+                        "text": t, "town": town, "art": a, "source": name, "url": url}
     drawings = {}
     for name in art.DRAWINGS:
         body = art.DRAWINGS[name]
