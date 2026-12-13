@@ -157,7 +157,7 @@ def start_slides() -> list[Image.Image]:
         centered(dr, y, ln, font("serif", 50), rgb(SAND))
         y += 68
     y += 50
-    centered(dr, y, "A new card every morning at 7", font("sans-md", 32), mix(SAND, NAVY, .35))
+    centered(dr, y, "A new story every day", font("sans-md", 32), mix(SAND, NAVY, .35))
     out.append(img)
     # 2: what's inside
     img, dr = canvas(SAND)
