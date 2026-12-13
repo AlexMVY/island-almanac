@@ -3390,3 +3390,10 @@ DATED += [
     (12, 31, 1770, 'Lydia Claghorn died in childbirth at 23. Her stone notes her husband John had been killed by a whale.', 'Tisbury', 'whale', 'm20_17701231_576'),
 ]
 SOMBER |= {(11, 13, 1972), (11, 18, 2018), (11, 19, 1669), (11, 25, 1885), (11, 28, 2021), (12, 7, 1975), (12, 12, 1938), (12, 12, 2014), (12, 13, 2005), (12, 31, 1770)}
+
+SOURCES.update({
+    'm20_18941113_500': ('Commonwealth v. Wesley, 166 Mass. 248 (1896)', 'https://static.case.law/mass/166/case-pdfs/0248-01.pdf'),
+})
+DATED += [
+    (11, 13, 1894, 'Hotelier Augustus Wesley left a prayer meeting and tried to burn his own Wesley House in Cottage City for the insurance, using a candle in a cigar box. The hotel survived; he was convicted.', 'Oak Bluffs', 'flame', 'm20_18941113_500'),
+]
