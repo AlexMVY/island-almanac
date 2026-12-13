@@ -3396,3 +3396,45 @@ SOURCES.update({
 DATED += [
     (11, 13, 1894, 'Hotelier Augustus Wesley left a prayer meeting and tried to burn his own Wesley House in Cottage City for the insurance, using a candle in a cigar box. The hotel survived; he was convicted.', 'Oak Bluffs', 'flame', 'm20_18941113_500'),
 ]
+
+SOURCES.update({
+    'm21_20200405_4': ("Martha's Vineyard Times obituary via SYFY Wire", 'https://www.syfy.com/syfy-wire/lee-fierro-mrs-kintner-in-jaws-dies-at-91'),
+    'm21_19740503_6': ('The Daily Jaws, JAWS principal photography schedule', 'https://thedailyjaws.com/blog/jaws-principal-photography-schedule-2nd-may-18th-september-1974'),
+    'm21_19740511_9': ("The Daily Jaws, JAWS principal photography schedule; Martha's Vineyard Magazine, Summer of Jaws", 'https://thedailyjaws.com/blog/jaws-principal-photography-schedule-2nd-may-18th-september-1974'),
+    'm21_19740514_11': ('The Daily Jaws, JAWS principal photography schedule', 'https://thedailyjaws.com/blog/jaws-principal-photography-schedule-2nd-may-18th-september-1974'),
+    'm21_19740515_12': ("The Daily Jaws, JAWS principal photography schedule; Martha's Vineyard Magazine, Summer of Jaws", 'https://thedailyjaws.com/blog/jaws-principal-photography-schedule-2nd-may-18th-september-1974'),
+    'm21_19740529_14': ('The Daily Jaws, JAWS principal photography schedule', 'https://thedailyjaws.com/blog/jaws-principal-photography-schedule-2nd-may-18th-september-1974'),
+    'm21_20250619_19': ('New England Collegiate Baseball League game report', 'http://www.necbl.com/view/necbl/news-1185/news_548572'),
+    'm21_19740621_23': ("Matt Taylor, Jaws: Memories from Martha's Vineyard, excerpted in Martha's Vineyard Magazine", 'https://mvmagazine.com/category-island-life/history/07/01/location-jaws/'),
+    'm21_20250621_24': ('Cape Symphony summer 2025 listings; JoBlo 50th-anniversary report', 'https://capesymphony.org/orchestra/2024-25-season/summer-2025'),
+    'm21_20250622_26': ('Atlantic White Shark Conservancy announcement; InsideHook 50th-anniversary guide', 'https://www.insidehook.com/travel/celebrate-50th-anniversary-jaws-marthas-vineyard'),
+    'm21_19740627_27': ('The Daily Jaws, JAWS principal photography schedule', 'https://thedailyjaws.com/blog/jaws-principal-photography-schedule-2nd-may-18th-september-1974'),
+    'm21_19750704_28': ('Los Angeles Times, July 1975, summarized in Gannett Jaws 50th-anniversary history', 'https://9c0f85f0-6691-40fa-8176-eae1d0e3c5ac.p.creative-connect.gannettdigital.com/story/entertainment/movies/2025/06/01/jaws-50th-anniversary-1975-2025-great-movie-shark-scare/83353420007/'),
+    'm21_20250705_29': ('BroadwayWorld, Jun. 26, 2025', 'https://www.broadwayworld.com/boston/article/THE-SHARK-IS-BROKEN-Opens-In-Marthas-Vineyard-In-July-20250626'),
+    'm21_20220715_33': ('Law Officer, reporting Massachusetts State Police', 'https://www.lawofficer.com/child-actor-jonathan-searle-jaws-police-chief-marthas-vineyard/'),
+    'm21_20120809_37': ('On The Water, JAWSFEST preview (Jul. 24, 2012)', 'https://onthewater.com/news/2012/07/24/win-passes-to-jawsfest-coming-to-marthas-vineyard-aug-9-12'),
+    'm21_20020830_40': ("Associated Press obituary via Legacy.com; Martha's Vineyard Magazine", 'https://www.legacy.com/us/obituaries/auburnpub/name/craig-kingsbury-obituary?id=11379229'),
+    'm21_19740902_42': ("The Daily Jaws, JAWS principal photography schedule; Martha's Vineyard Magazine, Summer of Jaws", 'https://thedailyjaws.com/blog/jaws-principal-photography-schedule-2nd-may-18th-september-1974'),
+    'm21_20001130_48': ('IMDb, Chris Rebello biography', 'https://www.imdb.com/name/nm0714268/'),
+})
+DATED += [
+    (4, 5, 2020, 'Lee Fierro died at 91. Mrs. Kintner in Jaws, she led the Island Theatre Workshop for 43 years and mentored over 1,000 Island children.', 'Tisbury', 'book', 'm21_20200405_4'),
+    (5, 3, 1974, "On the second day of filming, Jaws shot the harbor-master chaos scene as bounty hunters crowded Amity's waterfront.", 'Edgartown', 'fin', 'm21_19740503_6'),
+    (5, 11, 1974, "The Jaws crew filmed the 'Amity Island Welcomes You' billboard scene.", 'Island-wide', 'fin', 'm21_19740511_9'),
+    (5, 14, 1974, "Island drama teacher Lee Fierro filmed Mrs. Kintner's slap of Chief Brody for Jaws.", 'Edgartown', 'fin', 'm21_19740514_11'),
+    (5, 15, 1974, "Jaws filming took over downtown Edgartown for four days of Amity's Main Street and hardware-store scenes.", 'Edgartown', 'fin', 'm21_19740515_12'),
+    (5, 29, 1974, "Jaws filmed Amity's town-meeting scene, where Quint drags his nails down a chalkboard and offers to catch the shark for $10,000.", 'Edgartown', 'fin', 'm21_19740529_14'),
+    (6, 19, 2025, "The Martha's Vineyard Sharks played as the 'Amity' Sharks for Jaws Night, a nod to the cast and crew's 1974 softball games.", 'Oak Bluffs', 'fin', 'm21_20250619_19'),
+    (6, 21, 1974, 'Jaws shot its Fourth of July beach scene at State Beach, with about 400 extras directed by megaphone.', 'Oak Bluffs', 'fin', 'm21_19740621_23'),
+    (6, 21, 2025, 'Jaws in Concert played outdoors in Edgartown with Richard Dreyfuss. Islanders who were in the film stood when they came on screen.', 'Edgartown', 'fin', 'm21_20250621_24'),
+    (6, 22, 2025, 'Shark scientist Greg Skomal spoke at the Old Whaling Church on what 50 years have taught us about great whites since Jaws.', 'Edgartown', 'whalingchurch', 'm21_20250622_26'),
+    (6, 27, 1974, 'Jaws filmed the cardboard-fin prank at State Beach, two Island boys panicking the crowd, and the opening beach bonfire.', 'Oak Bluffs', 'fin', 'm21_19740627_27'),
+    (7, 4, 1975, 'By the Fourth of July, a month after Jaws opened, Menemsha had logged 20 shark reports, against six the whole summer before.', 'Chilmark', 'menemsha', 'm21_19750704_28'),
+    (7, 5, 2025, "The Shark Is Broken, a play about the troubled Jaws shoot co-written by Robert Shaw's son, opened in Oak Bluffs.", 'Oak Bluffs', 'fin', 'm21_20250705_29'),
+    (7, 15, 2022, 'Jonathan Searle, one of the two boys with the cardboard fin in Jaws, was sworn in as Oak Bluffs police chief.', 'Oak Bluffs', 'fin', 'm21_20220715_33'),
+    (8, 9, 2012, 'JAWSFEST: The Tribute opened, the first since 2005, with screenwriter Carl Gottlieb in Owen Park, Vineyard Haven.', 'Tisbury', 'vhharbor', 'm21_20120809_37'),
+    (8, 30, 2002, 'Craig Kingsbury died at 89. He taught Robert Shaw to talk like Quint and played Ben Gardner in Jaws.', 'Oak Bluffs', 'fin', 'm21_20020830_40'),
+    (9, 2, 1974, 'Jaws filmed the sinking of the Orca in Katama Bay, on a replica refloated again and again with air-filled drums.', 'Edgartown', 'sailboat', 'm21_19740902_42'),
+    (11, 30, 2000, 'Chris Rebello, who played Michael Brody in Jaws and coached Vineyard high school football, died at 37.', 'Oak Bluffs', 'fin', 'm21_20001130_48'),
+]
+SOMBER |= {(4, 5, 2020), (8, 30, 2002), (11, 30, 2000)}
