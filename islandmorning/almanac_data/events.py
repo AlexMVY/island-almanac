@@ -83,7 +83,7 @@ DATED = [
     (6, 8, 1671, "Edgar, the three-year-old whose name Edgartown carries, died. The town was incorporated a month later.", "Edgartown", "anchor", "w_edg"),
     (6, 15, 1987, "Gay Head, Edgartown, East Chop and West Chop lights were all added to the National Register on the same day.", "Island-wide", "lighthouse", "w_ghl"),
     (6, 20, 1975, "Jaws opened in theaters, with Edgartown playing Amity.", "Edgartown", "fin", "w_jaws"),
-    (7, 8, 1671, "Edgartown and Tisbury were incorporated, the Vineyard's two original towns.", "Edgartown", "scroll", "w_edg"),
+    (7, 8, 1671, "Great Harbor was incorporated as Edgartown, named by New York's governor for the Duke of York's young son Edgar. Tisbury was chartered the same day.", "Edgartown", "scroll", "bk2_edg1671"),
     (7, 18, 1855, "Caleb King won the contract to build Gay Head's new brick tower and keeper's house.", "Aquinnah", "lighthouse", "w_ghl"),
     (8, 1, 1948, "Foster B. Silva of Chappaquiddick took over the Chappy ferry service.", "Edgartown", "ferry", "w_edg"),
     (8, 5, 1874, "The island railroad's first steam car set out from Oak Bluffs but couldn't get around the first tight bend.", "Oak Bluffs", "train", "w_rr"),
@@ -3438,3 +3438,7 @@ DATED += [
     (11, 30, 2000, 'Chris Rebello, who played Michael Brody in Jaws and coached Vineyard high school football, died at 37.', 'Oak Bluffs', 'fin', 'm21_20001130_48'),
 ]
 SOMBER |= {(4, 5, 2020), (8, 30, 2002), (11, 30, 2000)}
+
+SOURCES.update({
+    'bk2_edg1671': ("Charles E. Banks, The History of Martha's Vineyard, Vol. II: Annals of Edgartown (1911), quoting the 1671 charter", 'https://ldsgenealogy.com/MA/books/The-history-of-Marthas-Vineyard-Dukes-County-Massachusetts-Volume-II-part-14.htm'),
+})
