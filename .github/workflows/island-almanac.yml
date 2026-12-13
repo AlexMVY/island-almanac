@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       command:
-        description: "almanac-check (test the connection, no post) | almanac-report (last 7 days of numbers) | almanac (post today's card) | almanac-weekly (post the week's carousel)"
+        description: "almanac-check (test the connection, no post) | almanac-report (last 7 days of numbers) | almanac (post today's card) | almanac-weekly (post the week's recap) | almanac-weekly-story (share this week's recap as a Story only)"
         default: almanac-check
 concurrency: island-almanac
 permissions:

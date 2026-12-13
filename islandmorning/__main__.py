@@ -257,7 +257,8 @@ def cmd_almanac_weekly(args) -> int:
     if not _in_window(now, args):
         return 0
     st = state.load()
-    if st["posted"].get("almanac_weekly") == now.date().isoformat() and not args.force:
+    story_only = args.command == "almanac-weekly-story"    # re-share the recap as a Story; no new Reel
+    if st["posted"].get("almanac_weekly") == now.date().isoformat() and not args.force and not story_only:
         log.info("weekly carousel already posted today")
         return 0
     if not args.dry_run:
@@ -292,7 +293,12 @@ def cmd_almanac_weekly(args) -> int:
         print(out)
         return 0
     posted, mp4 = False, None
-    if (os.environ.get("ALMANAC_WEEKLY_FORMAT") or "reel").lower() == "reel":
+    if story_only:
+        from . import weekly_reel
+        mp4 = weekly_reel.render(slides, now.date(), out / "recap.mp4",
+                                 entries=[{**e, "brand": almanac.BRAND, "handle": handle} for e in entries])
+        posted = True
+    elif (os.environ.get("ALMANAC_WEEKLY_FORMAT") or "reel").lower() == "reel":
         try:   # the recap as a Reel (cards swipe by, trending song); the carousel is the fallback
             from . import trending, weekly_reel
             mp4 = weekly_reel.render(slides, now.date(), out / "recap.mp4",
@@ -495,7 +501,7 @@ def cmd_avatar(args) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="islandmorning")
-    ap.add_argument("command", choices=["daily", "alerts", "weekend", "traffic", "almanac", "almanac-weekly", "almanac-check", "almanac-report", "refresh-token", "check", "avatar"])
+    ap.add_argument("command", choices=["daily", "alerts", "weekend", "traffic", "almanac", "almanac-weekly", "almanac-weekly-story", "almanac-check", "almanac-report", "refresh-token", "check", "avatar"])
     ap.add_argument("--dry-run", action="store_true", help="render only; don't upload or publish")
     ap.add_argument("--sample", action="store_true", help="use bundled fixtures (no network)")
     ap.add_argument("--force", action="store_true", help="post even if already posted today")
@@ -513,7 +519,7 @@ def main(argv=None) -> int:
         args.dry_run = True
     try:
         return {"daily": cmd_daily, "alerts": cmd_alerts, "weekend": cmd_weekend,
-                "traffic": cmd_traffic, "almanac": cmd_almanac, "almanac-weekly": cmd_almanac_weekly, "almanac-check": cmd_almanac_check, "almanac-report": cmd_almanac_report, "refresh-token": cmd_refresh_token, "check": cmd_check, "avatar": cmd_avatar}[args.command](args)
+                "traffic": cmd_traffic, "almanac": cmd_almanac, "almanac-weekly": cmd_almanac_weekly, "almanac-weekly-story": cmd_almanac_weekly, "almanac-check": cmd_almanac_check, "almanac-report": cmd_almanac_report, "refresh-token": cmd_refresh_token, "check": cmd_check, "avatar": cmd_avatar}[args.command](args)
     except (fetch.FetchError, publish.PublishError) as e:
         log.error("%s", e)
         return 2
