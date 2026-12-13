@@ -124,14 +124,15 @@ def og(e, m, d):
     return img
 
 
-def story(e, m, d):
-    p = PLAN[m - 1]
+def story(e, m, d, pal=None):
+    p = pal or PLAN[m - 1]
     bg, fg, soft = p["bg"], p["fg"], p["soft"]
     W, H = 1080, 1920
     TOP, BOT = 250, 1670          # Instagram's own buttons cover the top and bottom 250px
     img = Image.new("RGB", (W, H), rgb(bg))
     dr = ImageDraw.Draw(img)
     kick, big, text = texts(e, m, d)
+    kick = e.get("kick", kick)
     tf, kf, hf, sf = font("sans-sb", 26), font("sans-sb", 30), font("sans-sb", 38), font("sans-md", 28)
     bf = font("serif-md", 150 if len(big) <= 6 else 92)
     big_h = 175 if len(big) <= 6 else 120

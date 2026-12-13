@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 from islandmorning import art  # noqa: E402
 from islandmorning.almanac_data.events import DATED, SOMBER  # noqa: E402
-from build_share import font, rgb, mix, wrap, tracked, tracked_len  # noqa: E402
+from build_share import font, rgb, mix, wrap, tracked, tracked_len, story, MONTHS  # noqa: E402
 from build_pages import TOPICS, EXCLUDE  # noqa: E402
 
 NAVY, SAND, ACCENT = "#042C53", "#FAEEDA", "#EF9F27"
@@ -28,8 +28,16 @@ W, H, TOP, BOT, M = 1080, 1920, 250, 1670, 96
 TOWNS = [("edgartown", "edgartownlight"), ("oak-bluffs", "gingerbread"), ("tisbury", "vhharbor"),
          ("west-tisbury", "fair"), ("chilmark", "menemsha"), ("aquinnah", "gayhead"),
          ("chappaquiddick", "chappyferry")]
-SUBJECTS = [("whaling", "whale"), ("lighthouses", "lighthouse"), ("shipwrecks", "ship"),
-            ("wampanoag", "cliffs"), ("ferries", "ferry"), ("jaws", "fin")]
+SUBJECTS = [("whaling", "whale"), ("shipwrecks", "ship"), ("wampanoag", "cliffs"), ("ferries", "ferry")]
+# Their own Highlights: an overview slide, then one story per slide.
+SERIES = {
+    "jaws": ("fin", [(1974, "Cameras started", "edgartownlight"), (1974, "Bruce, the mechanical shark", "fin"),
+                     (1974, "bigger boat", "menemsha"), (1974, "Jaws wrapped", "sailboat"),
+                     (1975, "Jaws opened", "newspaper"), (2025, "Jaws at 50 with", "ship")]),
+    "lighthouses": ("lighthouse", [(1799, "lit the lamp", "gayhead"), (1817, "West Chop Light was lit", "lighthouse"),
+                                   (1828, "Keeper Jeremiah Pease", "edgartownlight"), (1856, "Paris-shown", "lens"),
+                                   (1938, "301 to 0", "edgartownlight"), (2015, "finished its move", "gayhead")]),
+}
 SKIP = re.compile(r"\b(died|dies|death|killed|drown|funeral|obituar|buried|murder)", re.I)
 INFO = {t[0]: t for t in TOPICS}
 
@@ -110,8 +118,8 @@ def drawing(img, name, cx, cy, r, bg, fg):
     img.paste(a, (cx - a.width // 2, cy - a.height // 2), a)
 
 
-def digest(group: str, idx: int, total: int, slug: str, name: str, bg: str, fg: str) -> Image.Image:
-    _s, _title, label, _desc, _p, _t = INFO[slug]
+def digest(group: str, idx: int, total: int, slug: str, name: str, bg: str, fg: str, listing: bool = True) -> Image.Image:
+    _s, _title, label, desc, _p, _t = INFO[slug]
     rows = stories(slug)
     img, dr = canvas(bg)
     soft, rule = mix(fg, bg, .38), mix(fg, bg, .8)
@@ -126,6 +134,16 @@ def digest(group: str, idx: int, total: int, slug: str, name: str, bg: str, fg: 
     sub = f"{len(rows)} stories, {yrs[0]} to {yrs[-1]}"
     centered(dr, y, sub, font("sans-md", 30), soft)
     y += 74
+    if not listing:                   # a title slide for its own Highlight
+        y += 40
+        for ln in wrap(dr, desc, font("serif", 44), W - 2 * M - 40)[:4]:
+            centered(dr, y, ln, font("serif", 44), rgb(fg))
+            y += 62
+        y += 50
+        centered(dr, y, "Tap through for the highlights  →", font("sans-md", 30), soft)
+        pill(dr, BOT - 150, f"islandalmanac.com/topics/{slug}", bg, fg, 30)
+        centered(dr, BOT - 50, "Every story, with sources", font("sans-md", 26), soft)
+        return img
     chosen = [next(r for r in rows if r[0] == yr and w in r[3]) for yr, w in PICKS[slug]] if slug in PICKS else pick(rows)
     for yr, m, d, text in chosen:
         dr.line([(M, y), (W - M, y)], fill=rule, width=2)
@@ -140,6 +158,43 @@ def digest(group: str, idx: int, total: int, slug: str, name: str, bg: str, fg: 
     pill(dr, y, f"islandalmanac.com/topics/{slug}", bg, fg, 30)
     centered(dr, y + 100, "Every story, with sources", font("sans-md", 26), soft)
     return img
+
+
+def title_slide(slug: str, name: str, total: int) -> Image.Image:
+    _s, _title, label, desc, _p, _t = INFO[slug]
+    rows = stories(slug)
+    img, dr = canvas(NAVY)
+    soft = mix(SAND, NAVY, .35)
+    y = TOP + 60
+    t = "ISLAND ALMANAC · MARTHA'S VINEYARD"
+    tracked(dr, ((W - tracked_len(dr, t, font("sans-sb", 26), 5)) / 2, y), t, font("sans-sb", 26), soft, 5)
+    drawing(img, name, W // 2, y + 90 + 230, 230, NAVY, SAND)
+    y += 90 + 460 + 70
+    centered(dr, y, label, font("serif-md", 140), rgb(SAND))
+    y += 185
+    yrs = [r[0] for r in rows if r[0] >= 1600]
+    centered(dr, y, f"{len(rows)} stories, {yrs[0]} to {yrs[-1]}", font("sans-md", 32), soft)
+    y += 90
+    for ln in wrap(dr, desc, font("serif", 46), W - 2 * M - 40)[:4]:
+        centered(dr, y, ln, font("serif", 46), rgb(SAND))
+        y += 64
+    pill(dr, BOT - 170, f"islandalmanac.com/topics/{slug}", NAVY, SAND, 32)
+    centered(dr, BOT - 70, f"Tap through for {total - 1} favorites  →", font("sans-md", 28), soft)
+    return img
+
+
+def series(slug: str, name: str, picks) -> list[Image.Image]:
+    """Overview slide plus one full-screen story per pick, all in navy."""
+    _s, _title, label, _desc, pat, towns = INFO[slug]
+    out = [title_slide(slug, name, len(picks) + 1)]
+    pal = {"bg": NAVY, "fg": SAND, "soft": mix(SAND, NAVY, .35)}
+    pal["soft"] = "#%02x%02x%02x" % pal["soft"]
+    for i, (yr, w, art_name) in enumerate(picks, 2):
+        m, d, y, t, *_ = next(r for r in DATED if r[2] == yr and w in r[3])
+        e = {"kind": "dated", "big": str(y), "text": t, "art": art_name,
+             "kick": f"{label.upper()} · {MONTHS[m - 1].upper()} {d}"}
+        out.append(story(e, m, d, pal))
+    return out
 
 
 def start_slides() -> list[Image.Image]:
@@ -199,14 +254,15 @@ def cover(kind: str) -> Image.Image:
         s = art.seal(760, ring=False, navy=NAVY, sand=SAND, accent=ACCENT)
         img.paste(s, ((1080 - s.width) // 2, (1080 - s.height) // 2), s)
     else:
-        a = art.image({"towns": "saltbox", "topics": "compass"}[kind], 640, navy=NAVY, accent=ACCENT)
+        a = art.image({"towns": "saltbox", "topics": "compass", "jaws": "fin", "lighthouses": "lighthouse"}[kind],
+                      640, navy=NAVY, accent=ACCENT)
         img.paste(a, ((1080 - a.width) // 2, (1080 - a.height) // 2), a)
     return img
 
 
 def build(out: Path):
     out.mkdir(parents=True, exist_ok=True)
-    for kind in ("start", "towns", "topics"):
+    for kind in ("start", "towns", "topics", "jaws", "lighthouses"):
         cover(kind).save(out / f"cover-{kind}.jpg", quality=92)
     for i, im in enumerate(start_slides(), 1):
         im.save(out / f"start-{i}.jpg", quality=90)
@@ -214,6 +270,9 @@ def build(out: Path):
         digest("Towns", i, len(TOWNS), slug, name, SAND, NAVY).save(out / f"towns-{i}-{slug}.jpg", quality=90)
     for i, (slug, name) in enumerate(SUBJECTS, 1):
         digest("Topics", i, len(SUBJECTS), slug, name, NAVY, SAND).save(out / f"topics-{i}-{slug}.jpg", quality=90)
+    for slug, (name, picks) in SERIES.items():
+        for i, im in enumerate(series(slug, name, picks), 1):
+            im.save(out / f"{slug}-{i}.jpg", quality=90)
     return sorted(out.iterdir())
 
 
