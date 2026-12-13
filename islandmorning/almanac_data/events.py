@@ -1732,7 +1732,6 @@ SOURCES.update({
     'm14_19330707': ('Boston Globe obituary, David McCullough (Aug 8, 2022)', 'https://bostonglobe-prod.cdn.arcpublishing.com/2022/08/08/nation/david-mccullough-award-winning-author-has-died/?p1=Article_Recirc_InThisSection'),
     'm14_20010714': ('LighthouseFriends.com, Edgartown Harbor Lighthouse', 'https://www.lighthousefriends.com/light.asp?ID=624'),
     'm14_18410721': ('Mystic Seaport', 'http://mysticseaport.org/explore/morgan/'),
-    'm14_20230724': ('Massachusetts State Police records (via Judicial Watch FOIA release, Oct 2023)', 'https://www.judicialwatch.org/wp-content/uploads/2023/10/Mass-State-Police-Obama-Chef-Tafari-Campbell-October-2023.pdf'),
     'm14_19690725': ('UponArriving — Chappaquiddick', 'https://www.uponarriving.com/chappaquiddick-ted-kennedy'),
     'm14_18910813': ('Martha’s Vineyard Magazine — ’Uniting the Divided’', 'https://mvmagazine.com/category-island-life/land-sea/been-there/08/01/uniting-divided/'),
     'm14_19440825': ('New England Aviation History, ’Martha’s Vineyard, MA – August 25, 1944’ (citing Falmouth Enterprise, Sep 1, 1944)', 'https://newenglandaviationhistory.com/tag/massachusetts-aviation-accident/'),
@@ -1811,7 +1810,6 @@ DATED += [
     (7, 7, 1933, 'Historian David McCullough was born. He bought an old West Tisbury farmhouse in 1965 and wrote his books in a backyard shed.', 'West Tisbury', 'book', 'm14_19330707'),
     (7, 14, 2001, "The children's memorial at Edgartown Light was dedicated: a rebuilt cobblestone base with stones remembering island children.", 'Edgartown', 'lighthouse', 'm14_20010714'),
     (7, 21, 1841, "The whaleship Charles W. Morgan was launched in New Bedford. Her first captain was Edgartown's Thomas Norton, and she is now the last wooden whaleship afloat.", 'Island-wide', 'whale', 'm14_18410721'),
-    (7, 24, 2023, 'Former White House chef Tafari Campbell was found in Edgartown Great Pond after going missing while paddleboarding the evening before.', 'Edgartown', 'fin', 'm14_20230724'),
     (7, 25, 1969, 'Sen. Edward Kennedy pleaded guilty in Edgartown to leaving the scene of the Chappaquiddick accident and got a suspended sentence.', 'Edgartown', 'scroll', 'm14_19690725'),
     (8, 13, 1891, 'Oak Bluffs dedicated its statue of a Union soldier, given by editor Charles Strahan, who had fought for the Confederacy.', 'Oak Bluffs', 'flag', 'm14_18910813'),
     (8, 25, 1944, 'Navy Lt. Robert Willaman was given a medal at the Vineyard air station for his Pacific service, then killed that same day when his plane crashed on the island.', 'Island-wide', 'plane', 'm14_19440825'),
@@ -1840,7 +1838,7 @@ DATED += [
     (12, 22, 1943, 'A Navy Avenger lost power coming in for an emergency landing and flipped in the woods by the runway. A missing bolt was to blame; the crew got out.', 'West Tisbury', 'plane', 'm14_19431222'),
     (12, 30, 1778, "Rev. Samuel Kingsbury, Edgartown's minister for 17 years, died of smallpox, the last victim of that year's island epidemic.", 'Edgartown', 'scroll', 'm14_17781230'),
 ]
-SOMBER |= {(1, 19, 1975), (1, 28, 1923), (2, 12, 1722), (2, 19, 1946), (2, 24, 1893), (4, 18, 1841), (5, 8, 1945), (7, 24, 2023), (8, 25, 1944), (12, 3, 1734), (12, 19, 1929), (12, 30, 1778)}
+SOMBER |= {(1, 19, 1975), (1, 28, 1923), (2, 12, 1722), (2, 19, 1946), (2, 24, 1893), (4, 18, 1841), (5, 8, 1945), (8, 25, 1944), (12, 3, 1734), (12, 19, 1929), (12, 30, 1778)}
 
 # --- MUSE 'all_New' batch (Dec 11, 2026) ---
 SOURCES.update({
