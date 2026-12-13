@@ -1,7 +1,8 @@
 """Static pages for search engines: one page per day of the year, one per year, plus sitemap and robots.
 
 Runs after tools/build_site.py in the site workflow (it reads the weather history that script writes).
-Sad or death-related events (events.SOMBER) stay off these pages, as they do on prints.
+Sad or death-related events (events.SOMBER) appear only on the day pages, without a Frame link; they stay off
+the topic and year pages, as they do off prints, the calendar and the birthday lookup.
 
     python tools/build_pages.py
 """
@@ -51,7 +52,7 @@ SHARE_STORIES: dict = {}   # share-picture id -> (entry, month, day), drawn at t
 ARTS: set = set()
 
 
-def story_card(y, m, d, text, town, key, art_name, with_date=True) -> str:
+def story_card(y, m, d, text, town, key, art_name, with_date=True, somber=False) -> str:
     """One story as a card: drawing, date and place, year, text, source, Share (with a preview) and Frame."""
     art_name = art_name or "island"
     ARTS.add(art_name)
@@ -61,7 +62,7 @@ def story_card(y, m, d, text, town, key, art_name, with_date=True) -> str:
     place = esc(town if town != "Island-wide" else "Martha's Vineyard")
     where = (f'<a href="{day}">{MONTHS[m - 1]} {d}</a> · {place}' if with_date else place)
     frame = (f'<a class="framethis" href="/frame/#print-{y}-{m:02d}-{d:02d}">Frame this day</a>'
-             if 1850 <= y <= dt.date.today().year else "")
+             if 1850 <= y <= dt.date.today().year and not somber else "")
     share_text = f"{MONTHS[m - 1]} {d}, {y} on Martha's Vineyard, from @island_almanac"
     return (f'<li class="card"><img class="cart" src="/art/{art_name}.svg" alt="" width="80" height="80" loading="lazy">'
             f'<div><div class="where">{where}</div><span class="yr"><a href="/year/{y}/">{y}</a></span><p>{esc(text)}</p>'
@@ -314,8 +315,7 @@ def build():
     build_share(SITE)
     by_day = defaultdict(list)
     for m, d, y, t, town, art, key, *_ in DATED:
-        if (m, d, y) not in SOMBER:
-            by_day[(m, d)].append((y, t, town, key, art))
+        by_day[(m, d)].append((y, t, town, key, art))          # day pages carry every story; somber ones get no Frame link
     by_year = defaultdict(list)
     for y, t, m, d, town, art in year_events():
         by_year[y].append((m, d, t, town))
@@ -332,10 +332,12 @@ def build():
             span = f"from {first} to {last}" if first != last else (f"in {first}" if len(evs) == 1 else f"all in {first}")
             lede = (f"One moment from Martha's Vineyard history on {name}, {span}." if len(evs) == 1
                     else f"{len(evs)} moments from Martha's Vineyard history on {name}, {span}.")
-            items = "\n".join(story_card(y, m, d, t, town, k, a_, with_date=False) for y, t, town, k, a_ in evs)
+            items = "\n".join(story_card(y, m, d, t, town, k, a_, with_date=False, somber=(m, d, y) in SOMBER)
+                              for y, t, town, k, a_ in evs)
+            gentle = [ev for ev in evs if (m, d, ev[0]) not in SOMBER] or evs
             listing = f'<ol class="cards">{items}</ol>'
-            frame_year = max(y for y, *_ in evs if y >= 1850) if any(y >= 1850 for y, *_ in evs) else 1990
-            desc = f"What happened on Martha's Vineyard on {name}? {evs[-1][1]}"
+            frame_year = max(y for y, *_ in gentle if y >= 1850) if any(y >= 1850 for y, *_ in gentle) else 1990
+            desc = f"What happened on Martha's Vineyard on {name}? {gentle[-1][1]}"
         else:
             lede = f"No dated event from Martha's Vineyard history is on record for {name} yet."
             listing = '<p>Know a story for this date? <a href="https://www.instagram.com/island_almanac/">Send it on Instagram</a>.</p>'
@@ -348,7 +350,7 @@ def build():
         near = []
         for k in (-3, -2, -1, 1, 2, 3):
             qm, qd = days[(i + k) % len(days)]
-            qe = sorted(by_day.get((qm, qd), []))
+            qe = sorted(ev for ev in by_day.get((qm, qd), []) if (qm, qd, ev[0]) not in SOMBER)
             if qe:
                 yy, tt = qe[-1][0], qe[-1][1]
                 near.append(f'<li><a href="/on-this-day/{slug(qm, qd)}/">{MONTHS[qm - 1]} {qd}, {yy}</a>: {esc(clip(tt, 120))}</li>')
