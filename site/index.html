@@ -508,7 +508,7 @@ function surprise(){
 }
 
 function init(){
-  $("yr").textContent=new Date().getFullYear();
+  const yr=$("yr");if(yr)yr.textContent=new Date().getFullYear();
   $("mSel").innerHTML=MONTHS.map((n,i)=>`<option value="${i+1}">${n}</option>`).join("");
   $("srcs").innerHTML="";
   for(const s of DATA.sources){
