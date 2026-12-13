@@ -312,7 +312,8 @@ def cmd_almanac_weekly(args) -> int:
                     log.warning("trending music unavailable (%s); using the Reel's own music", ex)
             if song:
                 log.info("music: %s - %s", song.get("display_artist"), song.get("title"))
-            publish.publish_reel(mp4, caption=cap, audio_id=song["audio_id"] if song else None)
+            publish.publish_reel(mp4, caption=cap, audio_id=song["audio_id"] if song else None,
+                                  thumb_offset_ms=1500)   # the "This week" cover, before the first card starts drawing
             if song:
                 st["almanac_audio"] = trending.remember(st.get("almanac_audio", {}), song["audio_id"], now.date())
             posted = True
