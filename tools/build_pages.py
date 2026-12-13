@@ -440,12 +440,11 @@ def build():
                     + "</p>") if tops else ""
         md = f"{m:02d}-{d:02d}"
         share_text = f"{name} on Martha's Vineyard, from @island_almanac"
-        share_html = (f'<div class="share"><button type="button" data-share data-img="/share/{md}-story.jpg" '
-                      f'data-text="{esc(share_text)}">Share this day</button>'
-                      f'<a href="/share/{md}-story.jpg" download="island-almanac-{slug(m, d)}.jpg">Save the picture for Instagram Stories</a></div>'
-                      '<p class="follow">A new island story every morning on Instagram: '
-                      '<a href="https://www.instagram.com/island_almanac/">follow @island_almanac</a></p>'
-                      )
+        # Each story card has its own Share; the day-wide button only stays where a date has no cards.
+        share_html = ((f'<div class="share"><button type="button" data-share data-img="/share/{md}-story.jpg" '
+                       f'data-text="{esc(share_text)}">Share this day</button></div>') if not evs else "")
+        share_html += ('<p class="follow">A new island story every day on Instagram: '
+                       '<a href="https://www.instagram.com/island_almanac/">follow @island_almanac</a></p>')
         body = f"""<p class="kick">On this day on Martha's Vineyard</p>
 <h1>{esc(name)}</h1>
 <p class="lede">{esc(lede)}</p>
