@@ -63,7 +63,7 @@ DATED = [
     (3, 11, 1932, "Booming Ben, the last heath hen on Earth, was seen for the final time near today's airport.", "West Tisbury", "heathhen", "g_heath"),
     (3, 19, 1855, "The Lighthouse Board approved showing Gay Head's new Fresnel lens at the Paris fair before it came to the cliffs.", "Aquinnah", "lens", "w_ghl"),
     (3, 26, 1858, "The Gazette published a proposal for a county agricultural society, the seed of today's Ag Fair.", "West Tisbury", "fair", "mvas"),
-    (3, 31, 1593, "Thomas Mayhew, later the island's first English governor, was born in England.", "Edgartown", "ship", "w_chil"),
+    (3, 31, 1593, "Thomas Mayhew, who founded Edgartown and became the island's first English governor, was born in England around this date.", "Edgartown", "ship", "w_chil"),
     (4, 2, 2015, "The Norton Point breach closed, and Chappaquiddick was joined to the Vineyard once more.", "Edgartown", "island", "w_chap"),
     (4, 3, 1858, "Farmers met at the County Academy, now West Tisbury Town Hall, to talk about starting an agricultural society.", "West Tisbury", "fair", "mvas"),
     (4, 9, 1890, "Nancy Luce, West Tisbury's poet of bantam hens, died at 75.", "West Tisbury", "chicken", "g_luce"),
