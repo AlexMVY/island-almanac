@@ -227,7 +227,7 @@ def host_video(video: Path) -> str:
 
 
 def publish_reel(video: Path, caption: str | None = None, location_id: str | None = None,
-                 thumb_offset_ms: int = 300, audio_id: str | None = None) -> str:
+                 thumb_offset_ms: int = 3800, audio_id: str | None = None) -> str:
     """Publish an MP4 as a Reel.
 
     With audio_id, the video is hosted and fetched by Instagram with the song attached
