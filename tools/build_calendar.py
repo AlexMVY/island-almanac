@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from islandmorning.almanac_data.events import DATED, FACTS, SOURCES  # noqa: E402
+from islandmorning.almanac_data.events import DATED, FACTS, SOMBER, SOURCES  # noqa: E402
 
 OUT = ROOT / "islandmorning" / "almanac_data" / "calendar.csv"
 days = [dt.date(2028, 1, 1) + dt.timedelta(d) for d in range(366)]      # 2028 is a leap year
@@ -29,7 +29,7 @@ gaps = [day for day in days if (day.month, day.day) not in dated]
 rng = random.Random(1602)                      # fixed seed: same calendar every build
 
 # Days already posted keep their entry, so nothing that went out repeats later in the year.
-LOCKED = {"12-06", "12-07", "12-08", "12-09", "12-10"}
+LOCKED = {"12-06", "12-07", "12-08", "12-09", "12-10", "12-11", "12-12", "12-13"}
 kept = {}
 if OUT.exists():
     with OUT.open() as f:
@@ -65,8 +65,17 @@ for i, day in enumerate(gaps):
     rows[day] = ("fact", "", text, town, art, src)
     last_art, last_town = art, town
 
+# A record reading (coldest, warmest, inches of snow...) gives way to a history story from the same
+# day when there is one; named storms stay. The records still show on the website's day pages.
+RECORD = re.compile(r"\b(coldest|warmest|hottest|wettest|snowiest|driest|degrees|below zero|inches of (snow|rain))\b", re.I)
+WEATHERY = re.compile(r"\b(snow|blizzard|hurricane|storm|gale|nor.?easter|coldest|warmest|hottest|wettest|snowiest|degrees|below zero|rain|cyclone|tropical)\b", re.I)
 for (m, d), items in dated.items():
-    y, text, town, art, src = items[0]
+    first = items[0]
+    if RECORD.search(first[1]):
+        alt = [it for it in items if not WEATHERY.search(it[1]) and (m, d, it[0]) not in SOMBER]
+        if alt:
+            first = alt[0]
+    y, text, town, art, src = first
     if f"{m:02d}-{d:02d}" not in kept:
         rows[dt.date(2028, m, d)] = ("dated", y, text, town, art, src)
 
