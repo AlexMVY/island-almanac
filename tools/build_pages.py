@@ -1,7 +1,7 @@
 """Static pages for search engines: one page per day of the year, one per year, plus sitemap and robots.
 
 Runs after tools/build_site.py in the site workflow (it reads the weather history that script writes).
-Sad or death-related events (events.SOMBER) appear only on the day pages, without a Frame link; they stay off
+A short list of sad or death-related events (DAYPAGE_SOMBER) appears on the day pages, without a Frame link; they stay off
 the topic and year pages, as they do off prints, the calendar and the birthday lookup.
 
     python tools/build_pages.py
@@ -50,6 +50,82 @@ def src_link(key: str) -> str:
 SHARE_V = hashlib.md5((ROOT / "site" / "brand" / "share.js").read_bytes()).hexdigest()[:8]   # new file, new address
 SHARE_STORIES: dict = {}   # share-picture id -> (entry, month, day), drawn at the end of the build
 ARTS: set = set()
+
+
+# Somber stories that earn a place on their day page: island figures and island events worth knowing,
+# at most one per day so sad stories never crowd a date. (month, day, year, opening words)
+DAYPAGE_SOMBER = [
+    (1, 3, 2015, 'Edward Brooke died at 95. The first Blac'),
+    (1, 6, 1901, 'Two-year-old Ruth Crocker died at Gay He'),
+    (1, 11, 2020, 'Nelson Bryant of West Tisbury, D-Day par'),
+    (1, 12, 2026, 'Rapper and producer John Forté, a Fugees'),
+    (1, 14, 1782, 'The brig St. Lawrence was driven onto th'),
+    (1, 17, 2007, 'Humorist Art Buchwald, a longtime Vineya'),
+    (1, 18, 1884, 'The steamer City of Columbus struck Devi'),
+    (1, 19, 1975, 'Painter Thomas Hart Benton died in his s'),
+    (1, 20, 1683, 'Sachem Metaark of Gay Head died, a year '),
+    (1, 21, 2016, 'Birder Vern Laux died. He helped documen'),
+    (1, 23, 2022, 'Historian Robert C. Hayden Jr. died. His'),
+    (1, 26, 1824, 'Mutineers on the whaleship Globe killed '),
+    (1, 28, 1923, 'Edwin DeVries Vanderhoop died. The Gay H'),
+    (2, 10, 2008, 'Roy Scheider died at 75. As Chief Brody '),
+    (2, 12, 1722, 'A family paper recorded a girl of about '),
+    (2, 21, 2022, "Everett Poole of Poole's Fish Market in "),
+    (2, 24, 1893, 'The brig Aquatic struck rocks near Cutty'),
+    (2, 26, 1934, 'Helen Jernegan died. She had sailed twic'),
+    (3, 3, 1942, 'Rev. Oscar Denniston, the Jamaican-born '),
+    (3, 9, 1982, "John Belushi was buried at Abel's Hill C"),
+    (3, 25, 1990, 'The Menemsha fishing boat Sol e Mar sank'),
+    (4, 2, 2012, 'Doris Pope Jackson died. She co-owned Sh'),
+    (4, 3, 1818, 'Charles Norton of Edgartown drowned afte'),
+    (4, 5, 2020, 'Lee Fierro died at 91. Mrs. Kintner in J'),
+    (4, 6, 1923, 'The rum-runner John Dwight was scuttled '),
+    (4, 7, 2012, 'Mike Wallace of 60 Minutes died at 93. H'),
+    (4, 16, 1942, 'A Coast Guard amphibian sent after a rep'),
+    (4, 17, 2022, "Paul Jackson, Edgartown's backyard farme"),
+    (4, 18, 1841, 'Capt. Noah Pease of Edgartown died at 87'),
+    (4, 25, 2007, 'Polly Hill, who grew her West Tisbury ar'),
+    (5, 9, 2010, 'Lena Horne died at 92. Oak Bluffs was am'),
+    (5, 10, 1999, 'Shel Silverstein died. He was often foun'),
+    (5, 27, 2019, 'Author Tony Horwitz of West Tisbury died'),
+    (6, 1, 1928, 'The liner President Garfield rammed and '),
+    (6, 9, 1998, 'Painter Loïs Mailou Jones died at 92 and'),
+    (6, 13, 2012, 'Gladys Widdiss, Aquinnah Wampanoag elder'),
+    (6, 19, 1747, 'Zacheus Mayhew of Edgartown sold Peter, '),
+    (6, 30, 1984, 'Playwright Lillian Hellman died near her'),
+    (7, 4, 2024, "Gus Ben David died. Felix Neck's first d"),
+    (7, 16, 1999, "John F. Kennedy Jr.'s plane went down in"),
+    (7, 17, 2001, 'Katharine Graham, publisher of The Washi'),
+    (8, 7, 2022, 'Historian David McCullough died at 89. F'),
+    (8, 8, 2010, 'Actress Patricia Neal died at her Edgart'),
+    (8, 21, 1884, 'The Navy steamer Tallapoosa sank off Eas'),
+    (8, 23, 1995, 'Photographer Alfred Eisenstaedt spent th'),
+    (8, 30, 2002, 'Craig Kingsbury died at 89. He taught Ro'),
+    (9, 1, 1989, 'Baseball commissioner Bart Giamatti died'),
+    (9, 5, 1907, 'Capt. William A. Martin died, the island'),
+    (9, 8, 1878, 'Capt. Henry Cleaveland died in Tisbury. '),
+    (9, 12, 1949, 'Harry T. Burleigh died. The great arrang'),
+    (9, 14, 1944, 'The Vineyard Sound lightship went down i'),
+    (10, 2, 1769, 'An Edgartown whaleman named Weeks died o'),
+    (10, 21, 1841, 'The Tisbury whaling brig William and Jos'),
+    (11, 1, 2006, 'Novelist William Styron died on the Vine'),
+    (11, 6, 1842, 'Pacific islanders taken aboard the Eastv'),
+    (11, 14, 1909, 'Joshua Slocum, first to sail alone aroun'),
+    (11, 18, 1938, 'Columnist Rodney Dutcher, whose name is '),
+    (11, 19, 1669, "Tisbury's oldest town record was written"),
+    (11, 24, 2019, 'The scallop boat Leonardo sank in a stor'),
+    (11, 25, 1885, 'Dr. John Pierce died on his 80th birthda'),
+    (11, 27, 1898, 'In the Portland Gale, the schooner Islan'),
+    (11, 28, 2021, 'John T. Hughes died at 99. He built and '),
+    (11, 30, 2000, 'Chris Rebello, who played Michael Brody '),
+    (12, 7, 1975, 'Playwright Thornton Wilder died. He kept'),
+    (12, 12, 2014, 'Norman Bridwell, creator of Clifford the'),
+    (12, 13, 2005, 'Della Hardman, artist, teacher and Gazet'),
+    (12, 17, 2024, "Janet Messineo died at 76: the island's "),
+    (12, 19, 1929, 'William L. West died at 93, the last Vin'),
+    (12, 20, 1834, "Matthew Mayhew, Cape Poge's first keeper"),
+    (12, 26, 1857, 'Mutineers killed Archibald Mellen Jr. of'),
+]
 
 
 def story_card(y, m, d, text, town, key, art_name, with_date=True, somber=False) -> str:
@@ -315,7 +391,8 @@ def build():
     build_share(SITE)
     by_day = defaultdict(list)
     for m, d, y, t, town, art, key, *_ in DATED:
-        by_day[(m, d)].append((y, t, town, key, art))          # day pages carry every story; somber ones get no Frame link
+        if (m, d, y) not in SOMBER or any((m, d, y) == s[:3] and t.startswith(s[3]) for s in DAYPAGE_SOMBER):
+            by_day[(m, d)].append((y, t, town, key, art))      # chosen somber stories show, without a Frame link
     by_year = defaultdict(list)
     for y, t, m, d, town, art in year_events():
         by_year[y].append((m, d, t, town))
