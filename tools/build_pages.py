@@ -156,6 +156,19 @@ def topics_for(text: str, town: str) -> list[tuple[str, str]]:
     return out
 
 
+FOOTER = (SITE / "brand" / "footer.html").read_text().strip().replace("{YEAR}", str(__import__("datetime").date.today().year))
+
+
+def sync_footer():
+    """Home and the frame page are hand-written; keep their footer the same as every built page."""
+    import re as _re
+    for f in (SITE / "index.html", SITE / "frame" / "index.html"):
+        t = f.read_text()
+        t2 = _re.sub(r"<!--sitefoot-->.*?<!--/sitefoot-->", lambda _m: f"<!--sitefoot-->{FOOTER}<!--/sitefoot-->", t, flags=_re.S)
+        if t2 != t:
+            f.write_text(t2)
+
+
 def page(path: str, title: str, desc: str, body: str, crumbs: list[tuple[str, str]],
          stories: list | None = None, collection: bool = False, og_image: str | None = None) -> str:
     url = f"{BASE}{path}"
@@ -198,7 +211,7 @@ def page(path: str, title: str, desc: str, body: str, crumbs: list[tuple[str, st
 {body}
 </main>
 <script src="/brand/share.js?v={SHARE_V}" defer></script>
-<footer>Island Almanac · Martha's Vineyard, Massachusetts · <a href="/">islandalmanac.com</a> · <a href="https://www.instagram.com/island_almanac/">@island_almanac</a></footer>
+<div style="max-width:820px;margin:0 auto;padding:0 20px">{FOOTER}</div>
 </body>
 </html>
 """
@@ -294,6 +307,7 @@ def build_topics(urls):
 
 
 def build():
+    sync_footer()
     for sub in ("on-this-day", "year", "share"):
         shutil.rmtree(SITE / sub, ignore_errors=True)
     from tools.build_share import build as build_share
