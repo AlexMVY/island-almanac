@@ -291,7 +291,7 @@ def cmd_almanac_weekly(args) -> int:
         log.info("[dry-run] %d slides in %s", len(slides), out)
         print(out)
         return 0
-    posted = False
+    posted, mp4 = False, None
     if (os.environ.get("ALMANAC_WEEKLY_FORMAT") or "reel").lower() == "reel":
         try:   # the recap as a Reel (cards swipe by, trending song); the carousel is the fallback
             from . import trending, weekly_reel
@@ -312,17 +312,31 @@ def cmd_almanac_weekly(args) -> int:
             posted = True
         except Exception as ex:  # noqa: BLE001
             log.error("recap reel failed (%s); posting the carousel instead", ex)
-    cover_url = None
     if not posted:
         urls = [publish.host_image(p, f"{now:%Y/%m/%d}/weekly-{p.name}") for p in slides]
         publish.publish_carousel(urls, cap)
-        cover_url = urls[0]
     if (os.environ.get("ALMANAC_WEEKLY_STORY") or "on").lower() != "off":
-        try:   # the cover as a Story points followers to the new recap; never block the post
-            publish.publish_image(cover_url or publish.host_image(slides[0], f"{now:%Y/%m/%d}/weekly-{slides[0].name}"),
-                                  story=True)
-        except Exception as ex:  # noqa: BLE001
-            log.warning("weekly Story skipped: %s", ex)
+        # The Story is the recap itself (9:16, all seven cards, its own music); if that can't go up,
+        # the cover framed full-height for Stories (a 4:5 image would be zoomed and cropped).
+        done = False
+        if mp4:
+            try:
+                publish.publish_story_video(mp4)
+                done = True
+            except Exception as ex:  # noqa: BLE001
+                log.warning("weekly Story video failed (%s); sharing the cover instead", ex)
+        if not done:
+            try:   # never block the post
+                from PIL import Image
+                from . import reel
+                tall = reel.frame(slides[0], out / "00-cover-story.png",
+                                  "#%02x%02x%02x" % Image.open(slides[0]).convert("RGB").getpixel((6, 6)))
+                jpg = out / "00-cover-story.jpg"
+                Image.open(tall).convert("RGB").save(jpg, "JPEG", quality=92)   # Instagram takes JPEG only
+                publish.publish_image(publish.host_image(jpg, f"{now:%Y/%m/%d}/weekly-story-{now:%H%M%S}.jpg"),
+                                      story=True)
+            except Exception as ex:  # noqa: BLE001
+                log.warning("weekly Story skipped: %s", ex)
     st["posted"]["almanac_weekly"] = now.date().isoformat()
     state.save(st)
     return 0

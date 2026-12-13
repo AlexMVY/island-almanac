@@ -215,6 +215,14 @@ def reel_container_from_url(video: Path, params: dict) -> str:
     return cid
 
 
+def publish_story_video(video: Path) -> str:
+    """Share an MP4 (9:16, up to 60 s) as a Story, with the video's own sound."""
+    cid = reel_container_from_url(video, {"media_type": "STORIES"})
+    media_id = _api("POST", f"{_uid()}/media_publish", creation_id=cid)["id"]
+    log.info("published story video %s", media_id)
+    return media_id
+
+
 def host_video(video: Path) -> str:
     if C.HOST_MODE != "github":
         raise PublishError("video hosting needs IM_HOST_MODE=github")
