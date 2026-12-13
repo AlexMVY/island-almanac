@@ -3337,7 +3337,6 @@ DATED += [
     (11, 8, 1896, 'Henry Beetle Hough was born. He got the Vineyard Gazette as a wedding present and ran it for 45 years.', 'Edgartown', 'newspaper', 'm20_18961108_495'),
     (11, 8, 1966, 'Edward Brooke, a summer resident of Oak Bluffs, was elected to the U.S. Senate, the first Black senator chosen by popular vote.', 'Oak Bluffs', 'flag', 'm20_19661108_496'),
     (11, 12, 1741, "Chilmark kept a 'general Thanksgiving' proclaimed by the governor, as Rev. William Homes noted in his diary.", 'Chilmark', 'church', 'm20_17411112_497'),
-    (11, 13, 1883, 'Alexander Graham Bell presented his paper on hereditary deafness, built on research into families of Chilmark.', 'Chilmark', 'book', 'm20_18831113_499'),
     (11, 13, 1972, "Theater director Margaret Webster, who directed Paul Robeson's Othello, died. She had retired to Aquinnah.", 'Aquinnah', 'book', 'm20_19721113_501'),
     (11, 13, 1983, 'A pilot whose engine quit after takeoff ditched in Lagoon Pond and was picked up by a nearby fisherman.', 'Tisbury', 'plane', 'm20_19831113_502'),
     (11, 17, 1974, "The Martha's Vineyard Commission held its first meeting, the first regional body of its kind in the nation.", 'Island-wide', 'scroll', 'm20_19741117_504'),
