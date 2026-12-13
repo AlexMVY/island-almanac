@@ -3442,3 +3442,34 @@ SOMBER |= {(4, 5, 2020), (8, 30, 2002), (11, 30, 2000)}
 SOURCES.update({
     'bk2_edg1671': ("Charles E. Banks, The History of Martha's Vineyard, Vol. II: Annals of Edgartown (1911), quoting the 1671 charter", 'https://ldsgenealogy.com/MA/books/The-history-of-Marthas-Vineyard-Dukes-County-Massachusetts-Volume-II-part-14.htm'),
 })
+
+SOURCES.update({
+    'm22_16460323_6': ("Charles Edward Banks, The History of Martha's Vineyard (1911) Vol. II, Annals of Edgartown", 'https://ldsgenealogy.com/MA/books/The-history-of-Marthas-Vineyard-Dukes-County-Massachusetts-Volume-II-part-2.htm'),
+    'm22_16640426_7': ("Charles Edward Banks, The History of Martha's Vineyard (1911) Vol. II, Annals of Edgartown", 'https://ldsgenealogy.com/MA/books/The-history-of-Marthas-Vineyard-Dukes-County-Massachusetts-Volume-II-part-3.htm'),
+    'm22_16620505_11': ("Charles Edward Banks, The History of Martha's Vineyard (1911) Vol. II, Annals of Chilmark", 'https://ldsgenealogy.com/MA/books/The-history-of-Marthas-Vineyard-Dukes-County-Massachusetts-Volume-II-part-34.htm'),
+    'm22_16530516_12': ("Charles Edward Banks, The History of Martha's Vineyard (1911) Vol. II, Annals of Oak Bluffs", 'http://history.vineyard.net/dukes/bnk2ob_3.htm'),
+    'm22_16640517_13': ("Charles Edward Banks, The History of Martha's Vineyard (1911) Vol. II, Annals of Chilmark", 'https://blockbefore.com/town-chilmark-town-dukes-ma.html'),
+    'm22_19680521_14': ('Callagy v. Town of Aquinnah, 880 F. Supp. 2d 244 (D. Mass. 2012)', 'https://citelaw.org/law/case/callagy-v-town-of-aquinnah-65a2d846a26dae66448b892b'),
+    'm22_16930613_15': ('Massachusetts Secretary of the Commonwealth, historical county data', 'https://www.sec.state.ma.us/divisions/cis/historical/incorporation-abolishment.htm'),
+    'm22_16710708_18': ('Records of the Town of Tisbury, Mass., town charter', 'https://ldsgenealogy.com/MA/Records-of-the-town-of-Tisbury-Mass-beginning-June-29-1669-and-ending-May-16-1864.htm'),
+    'm22_16710708_19': ("Charles Edward Banks, The History of Martha's Vineyard (1911) Vol. II, Annals of Chilmark", 'https://ldsgenealogy.com/MA/books/The-history-of-Marthas-Vineyard-Dukes-County-Massachusetts-Volume-II-part-34.htm'),
+    'm22_18670820_21': ('Attorney General v. Abbott, 154 Mass. 323 (1891)', 'https://case-law.vlex.com/vid/attorney-gen-v-abbott-888890889'),
+    'm22_16521022_26': ("Charles Edward Banks, The History of Martha's Vineyard (1911) Vol. I", 'https://archive.org/stream/historyofmarthas01bank/historyofmarthas01bank_djvu.txt'),
+    'm22_16831101_28': ("Charles Edward Banks, The History of Martha's Vineyard (1911), Organization and Jurisdiction of the County of Dukes County", 'http://history.vineyard.net/dukes/bnk1_258.htm'),
+    'm22_16461204_31': ("Charles Edward Banks, The History of Martha's Vineyard (1911) Vol. II, Annals of Tisbury", 'https://ldsgenealogy.com/MA/books/The-history-of-Marthas-Vineyard-Dukes-County-Massachusetts-Volume-II-part-40.htm'),
+})
+DATED += [
+    (3, 23, 1646, 'A Pease-to-Bland land deal gave the first record of Mattakeset, the old name for the Katama shore.', 'Edgartown', 'scroll', 'm22_16460323_6'),
+    (4, 26, 1664, "Felix Neck was divided into 37 lots. It's named for Felix, a Wampanoag man who lived near Sengekontacket.", 'Edgartown', 'bird', 'm22_16640426_7'),
+    (5, 5, 1662, "A deed bounding Gay Head named 'a certain creek called Manamshounk,' the earliest record of the name Menemsha.", 'Chilmark', 'menemsha', 'm22_16620505_11'),
+    (5, 16, 1653, "Edgartown told Mayhew to buy part of Ogkeshkuppe neck, Wampanoag for 'damp thicket.' Today it's Oak Bluffs.", 'Oak Bluffs', 'tree', 'm22_16530516_12'),
+    (5, 17, 1664, "A deed named the neck Quanaymes, 'the long fish,' for the eels caught there. Today it's Quansoo.", 'Chilmark', 'fish', 'm22_16640517_13'),
+    (5, 21, 1968, "Gay Head's selectmen asked to rename Moshup Beach for J. Holladay Philbin, who gave the land. Philbin Beach stuck.", 'Aquinnah', 'cliffs', 'm22_19680521_14'),
+    (6, 13, 1693, "A province law named the 'Islands of Capawock, alias Martha's Vineyard,' an older Native-derived name for the island.", 'Island-wide', 'scroll', 'm22_16930613_15'),
+    (7, 8, 1671, "The settlement 'formerly known by the name of Middletown' was renamed Tisbury, for Thomas Mayhew's home parish in Wiltshire.", 'Tisbury', 'scroll', 'm22_16710708_18'),
+    (7, 8, 1671, 'A third patent created the Manor of Tisbury. Mixing it up with Tisbury town later led Mayhew to name that land Chilmark.', 'Chilmark', 'scroll', 'm22_16710708_19'),
+    (8, 20, 1867, 'A plan for the new resort beside Wesleyan Grove was recorded, naming its big open green Ocean Park.', 'Oak Bluffs', 'gingerbread', 'm22_18670820_21'),
+    (10, 22, 1652, "Rev. Thomas Mayhew Jr. wrote of 'Nope, the Indian name of the Island,' the earliest record of Noepe.", 'Island-wide', 'island', 'm22_16521022_26'),
+    (11, 1, 1683, "New York created Dukes County for Martha's Vineyard, Nantucket, the Elizabeth Islands and Nomans Land, named for the Duke of York.", 'Island-wide', 'scroll', 'm22_16831101_28'),
+    (12, 4, 1646, "Mayhew's grant named 'the Eastermost Chop of Homses Hole.' The name likely meant 'old man's hole'; the Holmes spelling came later.", 'Tisbury', 'vhharbor', 'm22_16461204_31'),
+]
