@@ -60,7 +60,8 @@ export function sessionForm(body, env, previewUrl = null) {
     "shipping_options[0][shipping_rate_data][delivery_estimate][maximum][value]": String(DELIVERY.max),
     "custom_text[submit][message]": "Printed on archival fine-art paper behind acrylic glazing, framed and shipped "
       + "from the US by our print studio. A card with your gift note (if you add one) goes in the box. "
-      + "Questions: hello@islandalmanac.com",
+      + "Made to order: to cancel, email hello@islandalmanac.com within 2 hours. "
+      + "Damage or misprints reported within 15 days are reprinted or refunded. Shipping and returns: islandalmanac.com/shipping-returns/",
     "custom_fields[0][key]": "giftnote",
     "custom_fields[0][label][type]": "custom",
     "custom_fields[0][label][custom]": "Gift note for the enclosed card (optional)",
@@ -114,7 +115,9 @@ export function calendarForm(body, env, now = new Date()) {
     "shipping_options[0][shipping_rate_data][delivery_estimate][maximum][unit]": "business_day",
     "shipping_options[0][shipping_rate_data][delivery_estimate][maximum][value]": String(DELIVERY_CAL.max),
     "custom_text[submit][message]": "Printed to order on heavy silk-matte paper, wire-bound and shipped from the US "
-      + "by our print studio. A card with your gift note (if you add one) goes in the box. Questions: hello@islandalmanac.com",
+      + "by our print studio. A card with your gift note (if you add one) goes in the box. "
+      + "Made to order: to cancel, email hello@islandalmanac.com within 2 hours. "
+      + "Damage or misprints reported within 15 days are reprinted or refunded. Shipping and returns: islandalmanac.com/shipping-returns/",
     "custom_fields[0][key]": "giftnote",
     "custom_fields[0][label][type]": "custom",
     "custom_fields[0][label][custom]": "Gift note for the enclosed card (optional)",

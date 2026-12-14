@@ -276,8 +276,7 @@ def page(path: str, title: str, desc: str, body: str, crumbs: list[tuple[str, st
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Lora:ital,wght@0,500;1,400&display=swap" rel="stylesheet">
+<link href="/brand/fonts/fonts.css" rel="stylesheet">
 <style>{CSS}</style>
 <script type="application/ld+json">{json.dumps(ld)}</script>
 </head>
@@ -538,6 +537,8 @@ def build():
     urls.append((f"{BASE}/tides/", "0.8"))
     from tools.build_tides import build_tides
     build_tides(SITE, page, esc, urls, BASE)
+    from tools.build_legal import build_legal
+    build_legal(SITE, page, urls, BASE)
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     sm += [f"<url><loc>{u}</loc></url>" for u, _p in urls]   # no lastmod: every page rebuilds daily, so it'd mislead
     sm.append("</urlset>")

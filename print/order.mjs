@@ -42,7 +42,7 @@ async function paidSessions() {
   const out = [];
   let after = "";
   for (;;) {
-    const q = `checkout/sessions?limit=100&status=complete&created[gte]=${since}&expand[]=data.payment_intent` + (after ? `&starting_after=${after}` : "");
+    const q = `checkout/sessions?limit=100&status=complete&created[gte]=${since}&expand[]=data.payment_intent.latest_charge` + (after ? `&starting_after=${after}` : "");
     const j = await stripe("GET", q);
     for (const s of j.data) if (s.metadata && (s.metadata.kind === "print" || s.metadata.kind === "calendar") && s.payment_status === "paid") out.push(s);
     if (!j.has_more) break;
@@ -217,7 +217,7 @@ async function shippedEmails() {
   const since = Math.floor(Date.now() / 1000) - 30 * 86400;
   let after = "", sent = 0;
   for (;;) {
-    const j = await stripe("GET", `checkout/sessions?limit=100&status=complete&created[gte]=${since}&expand[]=data.payment_intent` + (after ? `&starting_after=${after}` : ""));
+    const j = await stripe("GET", `checkout/sessions?limit=100&status=complete&created[gte]=${since}&expand[]=data.payment_intent.latest_charge` + (after ? `&starting_after=${after}` : ""));
     for (const s of j.data) {
       const pi = s.payment_intent, md = (pi && pi.metadata) || {};
       if (!md.prodigi_order || md.shipped_email || !s.metadata || !["print", "calendar"].includes(s.metadata.kind)) continue;
@@ -263,8 +263,14 @@ async function main() {
   if (!STRIPE || !PRODIGI || !ASSET_TOKEN || !SHOP_API) { console.log("Shop not set up yet; nothing to do."); return; }
   const sessions = await paidSessions();
   await shippedEmails().catch(e => console.log("shipping emails:", e.message));
-  const todo = sessions.filter(s => !(s.payment_intent && s.payment_intent.metadata && s.payment_intent.metadata.prodigi_order));
-  console.log(`${sessions.length} paid orders in the last 10 days, ${todo.length} to send.`);
+  // Orders wait two hours before going to the printer, so a buyer can email to cancel; an order
+  // refunded in Stripe during that time (fully or partly) is never sent.
+  const HOLD_S = 2 * 3600, now = Date.now() / 1000;
+  const refunded = s => { const c = s.payment_intent && s.payment_intent.latest_charge; return !!(c && typeof c === "object" && (c.refunded || c.amount_refunded > 0)); };
+  const unsent = sessions.filter(s => !(s.payment_intent && s.payment_intent.metadata && s.payment_intent.metadata.prodigi_order));
+  const held = unsent.filter(s => now - s.created < HOLD_S).length, cancelled = unsent.filter(refunded).length;
+  const todo = unsent.filter(s => now - s.created >= HOLD_S && !refunded(s));
+  console.log(`${sessions.length} paid orders in the last 10 days, ${todo.length} to send, ${held} in the two-hour hold, ${cancelled} refunded.`);
   if (!todo.length) return;
   const liveData = todo.some(s => s.metadata.kind === "print") ? await getJSON(`${SITE}/data.json`) : null;
   let failed = 0;
