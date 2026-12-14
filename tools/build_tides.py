@@ -72,6 +72,13 @@ def _brief(rows) -> str:
     return ", ".join(f'{"high" if t["type"] == "H" else "low"} {_fmt(t["t"][11:])}' for t in rows)
 
 
+# How island tides run, for every tide page: plain facts that hold at all four harbors.
+READING = ('<h2 style="font-size:24px">Reading the tides</h2><p>Martha\'s Vineyard gets two high tides and two low tides '
+           'on most days, a little over six hours apart, so each day\'s tides come about 50 minutes later than the day '
+           'before. The highest highs and lowest lows come around the new and full moon. Wind and storms can '
+           'push the water well above or below the predicted heights, so check conditions before heading out on a falling tide.</p>')
+
+
 def build_tides(site, page, esc, urls, base):
     import shutil
     shutil.rmtree(site / "tides", ignore_errors=True)
@@ -124,6 +131,7 @@ def build_tides(site, page, esc, urls, base):
         about = (f'<h2 style="font-size:24px">About these tides</h2><p>The times come from NOAA\'s tide predictions for station {sid}, '
                  f'at {esc(where)}.' + (f' Over these few days the water rises and falls about {rng} feet between low and high tide.' if rng else "")
                  + f' Times are Eastern and already allow for daylight saving.</p>'
+                 + READING +
                  f'<p>Island history from {esc(name)}: <a href="/topics/{topic}/">read the stories</a>. All four harbors: '
                  f'<a href="/tides/">Martha\'s Vineyard tides today</a>.</p>')
         lede = (f'{_long(today)}: {_brief(rows)}.' if rows else f'High and low tides for {name}, from NOAA\'s predictions.')
@@ -152,6 +160,7 @@ def build_tides(site, page, esc, urls, base):
             + table + tidebar("Edgartown", chips, True) + days("Edgartown")
             + '<p>Pick a harbor for its own page, with the next three days of tides. Edgartown and Oak Bluffs face Nantucket Sound, '
               'Vineyard Haven faces Vineyard Sound, and Menemsha sits on the island\'s western end, so their times differ.</p>'
+            + READING
             + f"<style>{CSS}</style>" + script)
     (site / "tides").mkdir(parents=True, exist_ok=True)
     (site / "tides" / "index.html").write_text(page(

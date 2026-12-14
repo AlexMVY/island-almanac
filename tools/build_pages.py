@@ -169,6 +169,19 @@ def records(m: int, d: int) -> list[str]:
     return out
 
 
+def daylight(m: int, d: int, name: str) -> str:
+    """Sunrise, sunset and day length at Edgartown for the date, so every day page has its own almanac line."""
+    from islandmorning.astro import sun_times
+    s = sun_times(dt.date(2024, m, d))      # a fixed year keeps the page the same from one build to the next
+    fmt = lambda t: t.strftime("%-I:%M %p").lower().replace(" ", "\u00a0")
+    hrs, mins = divmod(round(s["day_length"].total_seconds() / 60), 60)
+    note = (" One of the longest days of the year." if (m, d) in {(6, 20), (6, 21)} else
+            " One of the shortest days of the year." if (m, d) in {(12, 21), (12, 22)} else "")
+    return (f'<div class="box"><strong>Daylight in Edgartown on {esc(name)}</strong>'
+            f'<p style="margin:.3em 0 0">The sun rises about {fmt(s["sunrise"])} and sets about {fmt(s["sunset"])}, '
+            f'giving {hrs} hours {mins} minutes of daylight.{note}</p></div>')
+
+
 CSS = """:root{--page:#FAEEDA;--ink:#042C53;--soft:#4F6077;--line:#E3D2B6;--accent:#EF9F27}
 *{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif}
 a{color:inherit}h1,h2{font-family:Lora,Georgia,serif;font-weight:500;line-height:1.1;margin:0 0 .4em}
@@ -421,10 +434,11 @@ def build():
             desc = f"Martha's Vineyard on {name}: Edgartown weather records and island history from Island Almanac."
         rec_html = ("<div class=\"box\"><strong>Edgartown weather on " + esc(name) + "</strong><ul>"
                     + "".join(f"<li>{esc(r)}</li>" for r in recs) + "</ul></div>") if recs else ""
+        sun_html = daylight(m, d, name)
         pm, pd = days[i - 1]
         nm, nd = days[(i + 1) % len(days)]
         near = []
-        for k in (-3, -2, -1, 1, 2, 3):
+        for k in (-2, -1, 1, 2):
             qm, qd = days[(i + k) % len(days)]
             qe = sorted(ev for ev in by_day.get((qm, qd), []) if (qm, qd, ev[0]) not in SOMBER)
             if qe:
@@ -451,6 +465,7 @@ def build():
 {share_html}
 {top_html}
 {rec_html}
+{sun_html}
 {near_html}
 <div class="pn"><a href="/on-this-day/{slug(pm, pd)}/">← {MONTHS[pm - 1]} {pd}</a><a href="/on-this-day/#{MONTHS[m - 1].lower()}">All of {MONTHS[m - 1]}</a><a href="/on-this-day/{slug(nm, nd)}/">{MONTHS[nm - 1]} {nd} →</a></div>"""
         path = f"/on-this-day/{slug(m, d)}/"
@@ -539,8 +554,9 @@ def build():
     build_tides(SITE, page, esc, urls, BASE)
     from tools.build_legal import build_legal
     build_legal(SITE, page, urls, BASE)
+    lastmod = page_dates([u for u, _p in urls])
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    sm += [f"<url><loc>{u}</loc></url>" for u, _p in urls]   # no lastmod: every page rebuilds daily, so it'd mislead
+    sm += [f"<url><loc>{u}</loc><lastmod>{lastmod[u]}</lastmod></url>" for u, _p in urls]
     sm.append("</urlset>")
     (SITE / "sitemap.xml").write_text("\n".join(sm) + "\n")
     (SITE / "404.html").write_text(page("/404.html", "Page not found · Island Almanac",
@@ -552,6 +568,47 @@ def build():
         '<link rel="canonical" href="https://islandalmanac.com/404.html">', '<meta name="robots" content="noindex">'))
     (SITE / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /history/\n\nSitemap: {BASE}/sitemap.xml\n")
     print(f"wrote {len(days)} day pages, {len(years)} year pages, {n_topics} topic pages, sitemap with {len(urls)} urls")
+
+
+def fingerprint(url: str) -> str:
+    """A hash of what a page says, leaving out the parts every build rewrites (footer year, script versions)."""
+    import hashlib
+    rel = url[len(BASE):].strip("/")
+    f = SITE / rel / "index.html" if rel and not rel.endswith(".html") else SITE / (rel or "index.html")
+    t = f.read_text()
+    m = re.search(r"<main>(.*?)</main>", t, re.S)
+    t = m.group(1) if m else re.sub(r"<!--sitefoot-->.*?<!--/sitefoot-->", "", t, flags=re.S)
+    t = re.sub(r"\?v=[\w.-]+", "", t)
+    return hashlib.sha256(" ".join(t.split()).encode()).hexdigest()[:16]
+
+
+def page_dates(page_urls: list[str]) -> dict[str, str]:
+    """Each page's last real change, for the sitemap, and the list of changed pages for IndexNow.
+
+    Compares this build with pagestate.json on the live site: a page keeps its old date unless its
+    content changed, so the daily rebuild doesn't make every page look new."""
+    import urllib.request
+    from zoneinfo import ZoneInfo
+    today = dt.datetime.now(ZoneInfo("America/New_York")).date().isoformat()
+    try:
+        with urllib.request.urlopen(f"{BASE}/pagestate.json", timeout=20) as r:
+            prev = json.loads(r.read())
+    except Exception as e:  # noqa: BLE001  first run, or the site is unreachable: treat every page as new
+        print(f"pagestate: no previous state ({e}); every page counts as changed")
+        prev = {}
+    state, changed = {}, []
+    for u in page_urls:
+        h = fingerprint(u)
+        old = prev.get(u)
+        if old and old.get("h") == h:
+            state[u] = old
+        else:
+            state[u] = {"h": h, "d": today}
+            changed.append(u)
+    (SITE / "pagestate.json").write_text(json.dumps(state, separators=(",", ":"), sort_keys=True))
+    (ROOT / ".indexnow-urls.txt").write_text("\n".join(changed) + ("\n" if changed else ""))
+    print(f"pagestate: {len(changed)} of {len(page_urls)} pages changed since the last deploy")
+    return {u: v["d"] for u, v in state.items()}
 
 
 def check_weather_claims():

@@ -1,30 +1,25 @@
 """Tell Bing (and the other IndexNow engines) which pages changed, right after a deploy.
 
-A push re-sends every URL in the sitemap (content changed); the daily scheduled
-rebuild only sends the home page and today's day page, the two that change daily."""
+Sends only the pages whose content changed since the last deploy. build_pages.py works that
+out by comparing each page with pagestate.json on the live site, and writes the list to
+.indexnow-urls.txt. Pinging every page on every push gets a site's pings ignored."""
 from __future__ import annotations
 
-import datetime as dt
 import json
-import os
-import re
 import sys
 import urllib.request
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
-SITE = Path(__file__).resolve().parent.parent / "site"
+ROOT = Path(__file__).resolve().parent.parent
 HOST = "islandalmanac.com"
 KEY = "3d07500612880ea579a2af577cae0bd4"
 
 
 def urls() -> list[str]:
-    all_urls = re.findall(r"<loc>([^<]+)</loc>", (SITE / "sitemap.xml").read_text())
-    if os.environ.get("GITHUB_EVENT_NAME") == "schedule":
-        today = dt.datetime.now(ZoneInfo("America/New_York")).date()
-        day = f"https://{HOST}/on-this-day/{today:%B}-{today.day}/".lower()
-        return [u for u in all_urls if u in (f"https://{HOST}/", day)]
-    return all_urls
+    f = ROOT / ".indexnow-urls.txt"
+    if not f.exists():
+        return []
+    return [u for u in f.read_text().split() if u.startswith(f"https://{HOST}/")]
 
 
 def main() -> int:
