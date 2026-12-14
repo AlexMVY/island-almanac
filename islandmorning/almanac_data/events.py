@@ -1027,7 +1027,7 @@ DATED += [
     (1, 24, 1925, "Islanders had front-row seats for a total eclipse of the sun.", "Island-wide", "island", "tm278"),
     (3, 24, 1925, "The steamer Nobska was launched at Bath, Maine, for the Vineyard line.", "Island-wide", "ferry", "tm279"),
     (6, 23, 1930, "Gay Head held its first powwow in about 250 years, and Lorenzo Jeffers was made chief.", "Aquinnah", "gayhead", "tm327"),
-    (6, 25, 1933, "President Franklin Roosevelt sailed into Edgartown in a squall and spent the night at anchor.", "Edgartown", "sailboat", "tm356"),
+    (6, 18, 1933, "President Franklin Roosevelt sailed into Edgartown in a squall and spent the night at anchor.", "Edgartown", "sailboat", "tm356"),
     (7, 28, 1940, "About 200 people attended the dedication of the Martha's Vineyard Hebrew Center in Vineyard Haven.", "Tisbury", "lantern", "tm399"),
     (6, 11, 1943, "Soldiers 'invaded' Edgartown in a wartime exercise. Not a shot was fired.", "Edgartown", "flag", "tm445"),
     (4, 15, 1946, "The ferry Islander began four round trips a day between Woods Hole and Vineyard Haven.", "Tisbury", "ferry", "tm476"),
@@ -3473,3 +3473,42 @@ DATED += [
 SOURCES.update({
     'tribe_names': ("Wampanoag Tribe of Gay Head (Aquinnah), Wampanoag Place Names on Noepe", 'https://wampanoagtribe-nsn.gov/wampanoagways'),
 })
+
+# December 14, 2026 batch (m23): vetted from Alex's "all-site-clean" upload.
+SOURCES.update({
+    'm23_16840122': ("Charles Edward Banks, The History of Martha's Vineyard (1911) Vol. I", 'https://ldsgenealogy.com/MA/books/The-history-of-Marthas-Vineyard-Dukes-County-Massachusetts-Volume-I-part-23.htm'),
+    'm23_indianlaws': ('Laws of the Colonial and State Governments Relating to Indians and Indian Affairs (1832)', 'https://archive.org/stream/lawscolonialand02statgoog/lawscolonialand02statgoog_djvu.txt'),
+    'm23_16660306': ("David J. Silverman, 'Indians, Missionaries, and Religious Translation,' William and Mary Quarterly 62:2 (2005)", 'https://static1.squarespace.com/static/58ac5e57d482e9eb8d5e48ed/t/6181541734b4a071281abbd8/1635865628941/3491598+%282%29.pdf'),
+    'm23_18610308': ('Massachusetts Senate Document No. 96 (1861), the Earle Report', 'https://www.decoulos.com/Earle_1861.pdf'),
+    'm23_16820502': ("Charles Edward Banks, The History of Martha's Vineyard (1911) Vol. II, Annals of Edgartown", 'https://ldsgenealogy.com/MA/books/The-history-of-Marthas-Vineyard-Dukes-County-Massachusetts-Volume-II-part-2.htm'),
+    'm23_19870609': ('Wikipedia: Carly Simon, Live from Martha\'s Vineyard', 'https://en.wikipedia.org/wiki/Carly_Simon:_Live_from_Martha%27s_Vineyard'),
+    'm23_19740615': ("Yankee, May 1975, 'How to Spend a Million and a Half Dollars in One Summer on Martha's Vineyard'", 'https://newengland.com/yankee/magazine/yankee-classic-when-jaws-came-to-the-vineyard/'),
+    'm23_19740629': ('The Daily Jaws, Jaws principal photography schedule', 'https://thedailyjaws.com/blog/jaws-principal-photography-schedule-2nd-may-18th-september-1974'),
+    'm23_18520709': ('Vineyard Gazette, June 29, 2001, via Mark Alan Lovewell', 'https://markalanlovewell.com/writer-storyteller/herman-melville/'),
+    'm23_19500726': ("Eleanor Roosevelt, 'My Day,' July 29, 1950", 'https://www2.gwu.edu/~erpapers/myday/displaydoc.cfm?_y=1950&_f=md001660'),
+    'm23_19650805': ('Morning Herald, August 6, 1965', 'https://newspaperarchive.com/morning-herald-aug-06-1965-p-22/'),
+    'm23_18490806': ("Daniel Webster's letters from Martha's Vineyard (Harvard Forest)", 'https://harvardforest1.fas.harvard.edu/files/MV/8-DanielWebsterLettersMV.pdf'),
+    'm23_16740901': ("Mayhew letter in Gookin's account, via Harvard Forest Martha's Vineyard History Notes IV", 'https://harvardforest1.fas.harvard.edu/files/MV/8-NotesIV.pdf'),
+    'm23_18710907': ("Martha's Vineyard Museum, Laura Jernegan: Girl on a Whaleship", 'http://www.girlonawhaleship.org/jernapp/main/narr.do?ID=34&pg=8&cardType=artifact&shortName=ship_in_ice_loc&1st=t'),
+    'm23_19380921': ('Harvard Forest / Tom Dunlop, Martha\'s Vineyard history', 'https://harvardforest1.fas.harvard.edu/files/MV/7-NP-History_TomDunlop2014.pdf'),
+    'm23_18911224': ("Martha's Vineyard Herald, Dec. 24, 1891, p. 2 (Edgartown Free Library archives)", 'https://edgartown.historyarchives.online/search?t=51495&i=t&d=01/01/1887-12/31/1897&bcn=1'),
+})
+DATED += [
+    (1, 22, 1684, "John Tackanash, Wampanoag pastor of the island's east-end church, died. A 'great concourse of mourners' saw him buried the next day.", 'Chappaquiddick', 'church', 'm23_16840122'),
+    (2, 21, 1810, "A state law had commissioners assign Chappaquiddick's Wampanoag land to families for ten years, a first step away from holding it in common.", 'Chappaquiddick', 'scroll', 'm23_indianlaws'),
+    (3, 6, 1666, 'John Cotton Jr. preached his first sermon in the Wampanoag language, to a Native congregation on Chappaquiddick, after a year learning it.', 'Chappaquiddick', 'church', 'm23_16660306'),
+    (3, 8, 1861, "John Milton Earle's report on the state's Native people went to the legislature. His Chappaquiddick roll, family by family, is still used to trace descent.", 'Chappaquiddick', 'book', 'm23_18610308'),
+    (3, 10, 1828, "A state law ordered Chappaquiddick's Wampanoag land divided among families by birthright and use, with woodland and clay pits kept in common.", 'Chappaquiddick', 'scroll', 'm23_indianlaws'),
+    (5, 2, 1682, "A deed spelled it 'Pahoggannot,' the first record of Pohogonot. Banks read the Wampanoag name as 'at the cleared land,' likely a planting field.", 'Edgartown', 'scroll', 'm23_16820502'),
+    (6, 9, 1987, 'Around this date Carly Simon taped her HBO concert at Gay Head, on a stage built above Menemsha harbor. It became her album Greatest Hits Live.', 'Aquinnah', 'menemsha', 'm23_19870609'),
+    (6, 15, 1974, "Chilmark gave Universal until today to tear down Quint's shack on Menemsha dock. The Jaws set had gone up without a building permit.", 'Chilmark', 'menemsha', 'm23_19740615'),
+    (6, 29, 1974, "Jaws filmed its opening attack, Chrissie's night swim, off Cow Bay near Edgartown.", 'Edgartown', 'fin', 'm23_19740629'),
+    (7, 9, 1852, 'A year after Moby-Dick, Herman Melville came to the Vineyard with his father-in-law, Chief Justice Lemuel Shaw, and toured the island out to Gay Head.', 'Island-wide', 'book', 'm23_18520709'),
+    (7, 26, 1950, "Eleanor Roosevelt spent the day on the Vineyard and lunched outdoors with actress Katharine Cornell, then wrote up 'the beauties of the island' in her column.", 'Island-wide', 'newspaper', 'm23_19500726'),
+    (8, 5, 1965, "Frank Sinatra's chartered yacht anchored off Edgartown while Mia Farrow came ashore to shop with Claudette Colbert and Rosalind Russell.", 'Edgartown', 'sailboat', 'm23_19650805'),
+    (8, 6, 1849, 'Daniel Webster reached Edgartown expecting to know nobody. Friends filled the hotel offering boats, tackle, guns and a trip to Gay Head.', 'Edgartown', 'captainhouse', 'm23_18490806'),
+    (9, 1, 1674, 'Thomas Mayhew counted 60 Wampanoag families on Chappaquiddick and at least 300 across the Vineyard, with ten Native preachers.', 'Chappaquiddick', 'church', 'm23_16740901'),
+    (9, 7, 1871, "In the Arctic, two ice floes crushed the bark Roman, captain Jared Jernegan of Edgartown, within minutes. Her crew climbed onto the ice and were rescued.", 'Edgartown', 'whale', 'm23_18710907'),
+    (9, 21, 1938, "The 1938 hurricane flattened Menemsha's waterfront, sweeping away its boathouses, fish market and piers.", 'Chilmark', 'menemsha', 'm23_19380921'),
+    (12, 24, 1891, 'A company proposed an electric trolley of almost 25 miles from Cottage City through Tisbury and Chilmark to Gay Head. It was never built.', 'Island-wide', 'train', 'm23_18911224'),
+]
