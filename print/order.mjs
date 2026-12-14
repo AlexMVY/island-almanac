@@ -227,7 +227,7 @@ async function shippedEmails() {
         const r = await fetch(`${PRODIGI_URL}/Orders/${md.prodigi_order}`, { headers: { "X-API-Key": PRODIGI } });
         const o = (await r.json()).order;
         const sh = o && (o.shipments || []).find(x => x.tracking && (x.tracking.url || x.tracking.number));
-        if (!sh) continue;
+        if (!sh) { await delayAlert(mail, s, pi, md, o); continue; }
         const what = s.metadata.kind === "calendar" ? "Island Almanac calendar" : "framed almanac page";
         const track = sh.tracking.url || "";
         const carrier = (sh.carrier && sh.carrier.name) || "the carrier";
@@ -246,6 +246,41 @@ async function shippedEmails() {
     after = j.data[j.data.length - 1].id;
   }
   console.log(`${sent} shipping emails sent.`);
+}
+
+// ---- Delay alert: the site promises delivery in 6-10 business days (prints) or 8-14 (calendars). If an
+// order still hasn't shipped three business days before that promise runs out, email the owner once
+// (SMTP_USER, or ALERT_TO) so the buyer can be told of the delay and offered a refund, as the FTC's
+// mail-order rule requires. The email carries no customer details: look the order up in Stripe.
+const PROMISE = { print: 10, calendar: 14 };            // business days, as on the site and checkout
+const businessDaysSince = (t0, now = Date.now()) => {
+  let n = 0;
+  for (let d = new Date(t0 * 1000); ; ) {
+    d.setUTCDate(d.getUTCDate() + 1);
+    if (d.getTime() > now) return n;
+    const w = d.getUTCDay();
+    if (w !== 0 && w !== 6) n++;
+  }
+};
+async function delayAlert(mail, s, pi, md, o) {
+  const kind = s.metadata.kind, max = PROMISE[kind] || 10;
+  const days = businessDaysSince(s.created);
+  if (md.delay_alert || days < max - 3) return;
+  const to = env.ALERT_TO || env.SMTP_USER;
+  if (!to) return;
+  const what = kind === "calendar" ? "wall calendar" : "framed print";
+  const stage = (o && o.status && o.status.stage) || "unknown";
+  const text = `A ${what} order has not shipped yet, ${days} business days after it was paid.\n\n`
+    + `The site promises delivery within ${max} business days. If it won't make that, the buyer needs to hear `
+    + `before then, with a new expected date and the choice of a full refund.\n\n`
+    + `- Stripe checkout session ending ${s.id.slice(-8)} (Stripe dashboard > Payments)\n`
+    + `- Prodigi order ${md.prodigi_order}, status: ${stage}\n\n`
+    + `Next steps: check the order in the Prodigi dashboard, then email the buyer from hello@islandalmanac.com. `
+    + `If they want a refund, refund it in Stripe and cancel it in Prodigi if it hasn't printed.\n\n`
+    + `This alert is sent once per order.`;
+  if (!DRY) await mail.sendMail({ from: MAIL_FROM, to, subject: `Order running late: ${what} ${s.id.slice(-8)}`, text });
+  if (!DRY) await stripe("POST", `payment_intents/${pi.id}`, { "metadata[delay_alert]": new Date().toISOString().slice(0, 10) });
+  console.log(`delay alert for ${tail(s.id)} (${days} business days)${DRY ? " (dry run)" : ""}`);
 }
 
 async function openIssue(s, err) {
