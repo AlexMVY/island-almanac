@@ -652,8 +652,11 @@ def render_almanac(e: dict, path: Path, brand: str = "Island Almanac", handle: s
     cv.text((M + 76, y + 62), C.TAGLINE.upper(), font("sans-sb", 15), lab, anchor="ls", tracking=3.2)
     if band:
         cv.d.rectangle((0, 0, cv.w * SS, 22 * SS), fill=hexrgb(band))
-    if corner:
-        cv.text((cv.w - M, y + 26), corner.upper(), font("sans-sb", 20), lab, anchor="rs", tracking=2.5)
+    if corner:   # a special's name in a pill where the date usually sits
+        pf = font("sans-sb", 17)
+        pw = cv.width(corner.upper(), pf, 2) + 36
+        cv.rrect((cv.w - M - pw, y - 2, cv.w - M, y + 34), 18, fill=fg)
+        cv.text((cv.w - M - 18, y + 23), corner.upper(), pf, bg, anchor="rs", tracking=2)
     else:
         cv.text((cv.w - M, y + 26), e["day"].strftime("%B %-d").upper(), font("sans-md", 20), muted,
                 anchor="rs", tracking=2.5)

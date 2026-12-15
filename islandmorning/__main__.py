@@ -388,10 +388,11 @@ def cmd_almanac_special(args) -> int:
     slides = [special.render_intro(s, out / "00-intro.jpg", handle)]
     for i, e in enumerate(es, 1):
         slides.append(render.render_almanac(e, out / f"{i:02d}-card.jpg", brand=brand, handle=handle,
-                                            theme=e["theme"], corner=e["corner"], band=e["band"]))
+                                            theme=e["theme"], corner=e["corner"]))
     cap = special.caption(s, es)
     (out / "caption.txt").write_text(cap)
-    mp4 = weekly_reel.render(slides, day, out / "special.mp4", entries=es)
+    mp4 = weekly_reel.render(slides, day, out / "special.mp4", entries=es, cover_s=special.INTRO_S,
+                             cover=lambda d, p: special.intro_segment(s, handle, d, p))
     if args.dry_run:
         log.info("[dry-run] special %s: %d slides and %s", s["key"], len(slides), mp4)
         print(out)
@@ -404,7 +405,7 @@ def cmd_almanac_special(args) -> int:
         except Exception as ex:  # noqa: BLE001 - the composed music is the fallback
             log.warning("trending music unavailable (%s); using the Reel's own music", ex)
     publish.publish_reel(mp4, caption=cap, audio_id=song["audio_id"] if song else None,
-                         thumb_offset_ms=1500)       # the intro card, before the first story starts drawing
+                         thumb_offset_ms=special.COVER_MS)   # the finished intro, before the first story slides in
     if song:
         st["almanac_audio"] = trending.remember(st.get("almanac_audio", {}), song["audio_id"], day)
     st["posted"]["almanac_special"] = day.isoformat()

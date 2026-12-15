@@ -1,134 +1,635 @@
 {
-  "_about": "Special-day Reels (also shared to Stories), approved by Alex Dec 15, 2026. Each one: an intro card, then story cards built from events.py. Stories are picked by their date (and the opening words when a date has more than one), or by a fact's opening words. 'confirmed': false holds a post until the event's date is announced; set it to true once checked. 'post_at' is Eastern time.",
-  "looks": {
-    "navy":  {"theme": "harbor", "band": "#EF9F27", "band_fg": "#042C53"},
-    "light": {"band": "#042C53", "band_fg": "#FAEEDA"}
+ "_about": "Special-day Reels (also shared to Stories), approved by Alex Dec 15, 2026. Each one: an animated intro (its own two-colour fade and a moving motif: rays, rings or dots), then story cards built from events.py. Stories are picked by their date (and the opening words when a date has more than one), or by a fact's opening words. 'confirmed': false holds a post until the event's date is announced; set it to true once checked. 'post_at' is Eastern time.",
+ "specials": [
+  {
+   "date": "2027-02-17",
+   "key": "oak-bluffs-147",
+   "theme": "seaglass",
+   "art": "gingerbread",
+   "kicker": "February 17 · Town birthday",
+   "title": [
+    "Happy 147th,",
+    "Oak Bluffs"
+   ],
+   "sub": "Incorporated as Cottage City on Feb. 17, 1880.",
+   "tag": "Oak Bluffs at 147",
+   "lead": "Oak Bluffs turns 147 today. It was incorporated as Cottage City on Feb. 17, 1880, after breaking away from Edgartown. Four stories from its history:",
+   "page": "/topics/oak-bluffs/",
+   "tags": [
+    "#oakbluffs"
+   ],
+   "stories": [
+    {
+     "date": "1866-10-25"
+    },
+    {
+     "date": "1872-07-23"
+    },
+    {
+     "date": "1879-07-15"
+    },
+    {
+     "date": "1907-01-25"
+    }
+   ],
+   "fade": "#CFE3F7",
+   "motif": "rays"
   },
-  "specials": [
-    {"date": "2027-02-17", "key": "oak-bluffs-147", "look": "light", "theme": "seaglass", "art": "gingerbread",
-     "kicker": "February 17 · Town birthday", "title": ["Happy 147th,", "Oak Bluffs"],
-     "sub": "Incorporated as Cottage City on Feb. 17, 1880.", "tag": "Oak Bluffs at 147",
-     "lead": "Oak Bluffs turns 147 today. It was incorporated as Cottage City on Feb. 17, 1880, after breaking away from Edgartown. Four stories from its history:",
-     "page": "/topics/oak-bluffs/", "tags": ["#oakbluffs"],
-     "stories": [{"date": "1866-10-25"}, {"date": "1872-07-23"}, {"date": "1879-07-15"}, {"date": "1907-01-25"}]},
-
-    {"date": "2027-04-10", "key": "wampanoag-recognition-40", "look": "navy", "art": "cliffs",
-     "kicker": "April 10 · 40 years", "title": ["Forty years", "of recognition"],
-     "sub": "The Wampanoag Tribe of Gay Head (Aquinnah) won federal recognition in 1987.", "tag": "Recognition at 40",
-     "lead": "Forty years ago today, the Wampanoag Tribe of Gay Head (Aquinnah) won federal recognition. The Wampanoag have lived on this island for thousands of years. Four stories:",
-     "page": "/topics/wampanoag/", "tags": ["#aquinnah", "#wampanoag"],
-     "stories": [{"fact": "The Wampanoag name for the island is Noepe"}, {"fact": "Caleb Cheeshahteaumuck"}, {"date": "1895-12-20"}, {"date": "1930-06-23"}]},
-
-    {"date": "2027-04-22", "key": "earth-day", "look": "navy", "art": "heathhen",
-     "kicker": "April 22 · Earth Day", "title": ["The heath hen's", "last stand"],
-     "sub": "The bird the island lost, and the land it saved.", "tag": "Earth Day",
-     "lead": "For Earth Day: the Vineyard was the heath hen's last home on Earth. The island has been saving land ever since. Four stories:",
-     "page": "/topics/west-tisbury/", "tags": ["#earthday", "#heathhen"],
-     "stories": [{"fact": "The island was the heath hen's last stand"}, {"date": "1932-03-11"}, {"date": "1986-01-03"}, {"fact": "Polly Hill started her arboretum"}]},
-
-    {"date": "2027-04-28", "key": "west-tisbury-135", "look": "light", "theme": "sprout", "art": "barn",
-     "kicker": "April 28 · Town birthday", "title": ["Happy 135th,", "West Tisbury"],
-     "sub": "The island's newest town, set off from Tisbury on April 28, 1892.", "tag": "West Tisbury at 135",
-     "lead": "West Tisbury turns 135 today, the last of the island's towns to be formed. Four stories from the island's farm country:",
-     "page": "/topics/west-tisbury/", "tags": ["#westtisbury"],
-     "stories": [{"fact": "West Tisbury has long been the island's farm country"}, {"date": "1858-04-14"}, {"date": "1814-08-23"}, {"date": "1946-05-27"}]},
-
-    {"date": "2027-04-30", "key": "aquinnah-157", "look": "light", "theme": "peony", "art": "cliffs",
-     "kicker": "April 30 · Town birthday", "title": ["Happy 157th,", "Aquinnah"],
-     "sub": "Incorporated as the town of Gay Head on April 30, 1870.", "tag": "Aquinnah at 157",
-     "lead": "Aquinnah turns 157 today. It became the town of Gay Head on April 30, 1870. Four stories from the end of the island:",
-     "page": "/topics/aquinnah/", "tags": ["#aquinnah"],
-     "stories": [{"fact": "The Aquinnah Wampanoag Tribe translates Aquinnah"}, {"date": "1856-12-01"}, {"date": "1966-07-30"}, {"date": "1998-05-07"}]},
-
-    {"date": "2027-05-21", "key": "name-425", "look": "navy", "art": "ship",
-     "kicker": "May 21 · 425 years", "title": ["The name", "turns 425"],
-     "sub": "Bartholomew Gosnold named an island 'Martha's Vineyard' in 1602.", "tag": "The name at 425",
-     "lead": "425 years ago today, Bartholomew Gosnold went ashore and named an island 'Martha's Vineyard.' Four stories about the name:",
-     "page": "/", "tags": ["#gosnold"],
-     "stories": [{"fact": "Who was Martha?"}, {"fact": "Gosnold may first have given the name"}, {"date": "1602-05-24"}, {"date": "1602-05-28"}]},
-
-    {"date": "2027-06-08", "key": "world-oceans-day", "look": "navy", "art": "whale",
-     "kicker": "June 8 · World Oceans Day", "title": ["The island", "and the sea"],
-     "sub": "Whaling voyages and the water around the Vineyard.", "tag": "World Oceans Day",
-     "lead": "For World Oceans Day: four stories of Vineyard people and the sea, from whaleships to the last local groundfish permit.",
-     "page": "/topics/whaling/", "tags": ["#worldoceansday", "#whalinghistory"],
-     "stories": [{"date": "1841-01-03"}, {"date": "1871-09-14"}, {"date": "1898-04-04"}, {"date": "2015-07-23"}]},
-
-    {"date": "2027-06-17", "key": "ferry-season", "look": "navy", "art": "ferry",
-     "kicker": "June 17 · Summer boats begin", "title": ["Crossing", "the Sound"],
-     "sub": "The summer ferry schedule starts today. A little ferry history.", "tag": "Ferry history",
-     "lead": "The summer ferry schedule starts today. Four stories from the boats that have carried the island back and forth:",
-     "page": "/topics/ferries/", "tags": ["#steamshipauthority"],
-     "stories": [{"date": "1862-05-31"}, {"fact": "The Nobska was the last steamship"}, {"fact": "The Steamship Authority took over"}, {"date": "1950-05-18", "start": "The new ferry Islander arrived"}]},
-
-    {"date": "2027-06-19", "key": "juneteenth", "look": "navy", "art": "cottage",
-     "kicker": "June 19 · Juneteenth", "title": ["Juneteenth", "on the island"],
-     "sub": "Stories from the African American Heritage Trail and beyond.", "tag": "Juneteenth",
-     "lead": "For Juneteenth: four stories of Black history on Martha's Vineyard.",
-     "page": "/", "tags": ["#juneteenth", "#oakbluffs"],
-     "stories": [{"fact": "Shearer Cottage in Oak Bluffs"}, {"fact": "Oak Bluffs Town Beach, known as the Inkwell"}, {"date": "1884-03-27"}, {"date": "2002-09-02"}]},
-
-    {"date": "2027-06-20", "key": "jaws-52", "look": "navy", "art": "fin", "post_at": "16:00",
-     "kicker": "June 20 · Jaws anniversary", "title": ["When the island", "played Amity"],
-     "sub": "Jaws opened in theaters on June 20, 1975.", "tag": "Jaws anniversary",
-     "lead": "Jaws opened on June 20, 1975, with Edgartown playing Amity. Four stories from the shoot:",
-     "page": "/topics/jaws/", "tags": ["#jaws"],
-     "stories": [{"date": "1974-05-02"}, {"fact": "The Jaws crew brought several mechanical sharks"}, {"fact": "Local fisherman Craig Kingsbury"}, {"date": "1974-10-06"}]},
-
-    {"date": "2027-07-08", "key": "edgartown-tisbury-356", "look": "light", "theme": "sunflower", "art": "edgartownlight",
-     "kicker": "July 8 · Town birthdays", "title": ["Happy 356th,", "Edgartown & Tisbury"],
-     "sub": "Both towns were chartered on July 8, 1671.", "tag": "Two towns at 356",
-     "lead": "Edgartown and Tisbury both turn 356 today. They were chartered the same day, July 8, 1671. Two stories from each:",
-     "page": "/topics/edgartown/", "tags": ["#edgartown", "#vineyardhaven"],
-     "stories": [{"fact": "Edgartown is the county seat"}, {"date": "1846-05-14"}, {"fact": "Tisbury is named for Tisbury"}, {"date": "1871-02-21"}]},
-
-    {"date": "2027-08-07", "key": "lighthouse-day", "look": "navy", "art": "lighthouse",
-     "kicker": "August 7 · National Lighthouse Day", "title": ["Five lights,", "five stories"],
-     "sub": "Gay Head · West Chop · East Chop · Edgartown · Cape Poge", "tag": "Lighthouse Day",
-     "lead": "Happy National Lighthouse Day. The Vineyard has five lighthouses, and each one has a story:",
-     "page": "/topics/lighthouses/", "tags": ["#lighthouse", "#nationallighthouseday"],
-     "stories": [{"date": "2015-05-30"}, {"fact": "West Chop Light's first keeper"}, {"fact": "East Chop Light was painted"}, {"date": "1939-06-16"}, {"date": "1997-10-06"}]},
-
-    {"date": "2027-08-12", "key": "ag-fair", "look": "light", "theme": "lemon", "art": "fair",
-     "kicker": "August 12 · Fair week", "title": ["The 165th", "Ag Fair"],
-     "sub": "The Martha's Vineyard Agricultural Fair opens today in West Tisbury.", "tag": "Fair week",
-     "lead": "The Ag Fair opens today in West Tisbury. Four stories from a fair that's run since 1858:",
-     "page": "/topics/west-tisbury/", "tags": ["#agfair", "#westtisbury"],
-     "stories": [{"date": "1858-10-27"}, {"date": "1859-10-01"}, {"fact": "In 1942 the Agricultural Fair was called off"}, {"fact": "The Agricultural Fair came back in August 1946"}]},
-
-    {"date": "2027-08-18", "key": "illumination", "look": "navy", "art": "lantern", "confirmed": false,
-     "kicker": "Tonight · Illumination Night", "title": ["Lanterns", "in the Campground"],
-     "sub": "Grand Illumination Night in Oak Bluffs.", "tag": "Illumination Night",
-     "lead": "It's Illumination Night in the Oak Bluffs Campground. Four stories from a tradition that started in 1869:",
-     "page": "/topics/oak-bluffs/", "tags": ["#illuminationnight", "#oakbluffs"],
-     "stories": [{"date": "1869-08-14"}, {"fact": "Illumination Night: after a sing-along"}, {"date": "1879-04-25"}, {"date": "2005-04-05", "start": "The Oak Bluffs Campground was named"}]},
-
-    {"date": "2027-09-12", "key": "derby", "look": "navy", "art": "fish", "post_at": "16:00", "confirmed": false,
-     "kicker": "Derby day", "title": ["Lines in", "for the Derby"],
-     "sub": "The Striped Bass and Bluefish Derby is underway.", "tag": "Derby",
-     "lead": "The Derby is on. Four stories from the island's five-week fishing contest:",
-     "page": "/", "tags": ["#mvderby"],
-     "stories": [{"date": "1946-10-18"}, {"fact": "The first Striped Bass Derby, in 1946"}, {"date": "1981-10-16"}, {"date": "2005-10-09"}]},
-
-    {"date": "2027-10-11", "key": "indigenous-peoples-day", "look": "navy", "art": "gayhead",
-     "kicker": "October 11 · Indigenous Peoples' Day", "title": ["Wampanoag", "history"],
-     "sub": "Four stories of the island's first people.", "tag": "Indigenous Peoples' Day",
-     "lead": "For Indigenous Peoples' Day: four stories of the Wampanoag on Noepe, the island's Wampanoag name, which the Aquinnah Wampanoag Tribe translates as 'dry land.'",
-     "page": "/topics/wampanoag/", "tags": ["#indigenouspeoplesday", "#wampanoag"],
-     "stories": [{"date": "1663-09-03"}, {"date": "1848-12-12"}, {"date": "1870-10-25"}, {"date": "2010-09-28"}]},
-
-    {"date": "2027-10-30", "key": "chilmark-313", "look": "light", "theme": "harvest", "art": "sheep",
-     "kicker": "October 30 · Town birthday", "title": ["Happy 313th,", "Chilmark"],
-     "sub": "Made a full town on Oct. 30, 1714.", "tag": "Chilmark at 313",
-     "lead": "Chilmark turns 313 today. The General Court made it a full town on Oct. 30, 1714. Four things to know:",
-     "page": "/topics/chilmark/", "tags": ["#chilmark"],
-     "stories": [{"fact": "The highest point on the Vineyard"}, {"fact": "For generations, hereditary deafness"}, {"fact": "Chilmark-born George Claghorn"}, {"fact": "Chilmark includes Nomans Land"}]},
-
-    {"date": "2027-12-21", "key": "winter-solstice", "look": "light", "theme": "frost", "art": "snow",
-     "kicker": "December 21 · Winter solstice", "title": ["Winter on", "the island"],
-     "sub": "The shortest day of the year.", "tag": "Winter solstice",
-     "lead": "Winter starts tonight. Four stories from island winters past:",
-     "page": "/topics/storms/", "tags": ["#winter"],
-     "stories": [{"date": "1881-02-03"}, {"date": "1881-02-10"}, {"fact": "Island legend says the Flying Horses"}, {"date": "1961-02-05"}]}
-  ]
+  {
+   "date": "2027-04-10",
+   "key": "wampanoag-recognition-40",
+   "art": "cliffs",
+   "kicker": "April 10 · 40 years",
+   "title": [
+    "Forty years",
+    "of recognition"
+   ],
+   "sub": "The Wampanoag Tribe of Gay Head (Aquinnah) won federal recognition in 1987.",
+   "tag": "Recognition at 40",
+   "lead": "Forty years ago today, the Wampanoag Tribe of Gay Head (Aquinnah) won federal recognition. The Wampanoag have lived on this island for thousands of years. Four stories:",
+   "page": "/topics/wampanoag/",
+   "tags": [
+    "#aquinnah",
+    "#wampanoag"
+   ],
+   "stories": [
+    {
+     "fact": "The Wampanoag name for the island is Noepe"
+    },
+    {
+     "fact": "Caleb Cheeshahteaumuck"
+    },
+    {
+     "date": "1895-12-20"
+    },
+    {
+     "date": "1930-06-23"
+    }
+   ],
+   "theme": "teal",
+   "fade": "#2A9A86",
+   "motif": "rings"
+  },
+  {
+   "date": "2027-04-22",
+   "key": "earth-day",
+   "art": "heathhen",
+   "kicker": "April 22 · Earth Day",
+   "title": [
+    "The heath hen's",
+    "last stand"
+   ],
+   "sub": "The bird the island lost, and the land it saved.",
+   "tag": "Earth Day",
+   "lead": "For Earth Day: the Vineyard was the heath hen's last home on Earth. The island has been saving land ever since. Four stories:",
+   "page": "/topics/west-tisbury/",
+   "tags": [
+    "#earthday",
+    "#heathhen"
+   ],
+   "stories": [
+    {
+     "fact": "The island was the heath hen's last stand"
+    },
+    {
+     "date": "1932-03-11"
+    },
+    {
+     "date": "1986-01-03"
+    },
+    {
+     "fact": "Polly Hill started her arboretum"
+    }
+   ],
+   "theme": "sprout",
+   "fade": "#FFEB99",
+   "motif": "dots"
+  },
+  {
+   "date": "2027-04-28",
+   "key": "west-tisbury-135",
+   "theme": "butter",
+   "art": "barn",
+   "kicker": "April 28 · Town birthday",
+   "title": [
+    "Happy 135th,",
+    "West Tisbury"
+   ],
+   "sub": "The island's newest town, set off from Tisbury on April 28, 1892.",
+   "tag": "West Tisbury at 135",
+   "lead": "West Tisbury turns 135 today, the last of the island's towns to be formed. Four stories from the island's farm country:",
+   "page": "/topics/west-tisbury/",
+   "tags": [
+    "#westtisbury"
+   ],
+   "stories": [
+    {
+     "fact": "West Tisbury has long been the island's farm country"
+    },
+    {
+     "date": "1858-04-14"
+    },
+    {
+     "date": "1814-08-23"
+    },
+    {
+     "date": "1946-05-27"
+    }
+   ],
+   "fade": "#C9EBA6",
+   "motif": "rays"
+  },
+  {
+   "date": "2027-04-30",
+   "key": "aquinnah-157",
+   "theme": "sunset",
+   "art": "cliffs",
+   "kicker": "April 30 · Town birthday",
+   "title": [
+    "Happy 157th,",
+    "Aquinnah"
+   ],
+   "sub": "Incorporated as the town of Gay Head on April 30, 1870.",
+   "tag": "Aquinnah at 157",
+   "lead": "Aquinnah turns 157 today. It became the town of Gay Head on April 30, 1870. Four stories from the end of the island:",
+   "page": "/topics/aquinnah/",
+   "tags": [
+    "#aquinnah"
+   ],
+   "stories": [
+    {
+     "fact": "The Aquinnah Wampanoag Tribe translates Aquinnah"
+    },
+    {
+     "date": "1856-12-01"
+    },
+    {
+     "date": "1966-07-30"
+    },
+    {
+     "date": "1998-05-07"
+    }
+   ],
+   "fade": "#FF9AA0",
+   "motif": "rays"
+  },
+  {
+   "date": "2027-05-21",
+   "key": "name-425",
+   "art": "ship",
+   "kicker": "May 21 · 425 years",
+   "title": [
+    "The name",
+    "turns 425"
+   ],
+   "sub": "Bartholomew Gosnold named an island 'Martha's Vineyard' in 1602.",
+   "tag": "The name at 425",
+   "lead": "425 years ago today, Bartholomew Gosnold went ashore and named an island 'Martha's Vineyard.' Four stories about the name:",
+   "page": "/",
+   "tags": [
+    "#gosnold"
+   ],
+   "stories": [
+    {
+     "fact": "Who was Martha?"
+    },
+    {
+     "fact": "Gosnold may first have given the name"
+    },
+    {
+     "date": "1602-05-24"
+    },
+    {
+     "date": "1602-05-28"
+    }
+   ],
+   "theme": "violet",
+   "fade": "#B5D8FA",
+   "motif": "rings"
+  },
+  {
+   "date": "2027-06-08",
+   "key": "world-oceans-day",
+   "art": "whale",
+   "kicker": "June 8 · World Oceans Day",
+   "title": [
+    "The island",
+    "and the sea"
+   ],
+   "sub": "Whaling voyages and the water around the Vineyard.",
+   "tag": "World Oceans Day",
+   "lead": "For World Oceans Day: four stories of Vineyard people and the sea, from whaleships to the last local groundfish permit.",
+   "page": "/topics/whaling/",
+   "tags": [
+    "#worldoceansday",
+    "#whalinghistory"
+   ],
+   "stories": [
+    {
+     "date": "1841-01-03"
+    },
+    {
+     "date": "1871-09-14"
+    },
+    {
+     "date": "1898-04-04"
+    },
+    {
+     "date": "2015-07-23"
+    }
+   ],
+   "theme": "ocean",
+   "fade": "#0F4C5C",
+   "motif": "rings"
+  },
+  {
+   "date": "2027-06-17",
+   "key": "ferry-season",
+   "art": "ferry",
+   "kicker": "June 17 · Summer boats begin",
+   "title": [
+    "Crossing",
+    "the Sound"
+   ],
+   "sub": "The summer ferry schedule starts today. A little ferry history.",
+   "tag": "Ferry history",
+   "lead": "The summer ferry schedule starts today. Four stories from the boats that have carried the island back and forth:",
+   "page": "/topics/ferries/",
+   "tags": [
+    "#steamshipauthority"
+   ],
+   "stories": [
+    {
+     "date": "1862-05-31"
+    },
+    {
+     "fact": "The Nobska was the last steamship"
+    },
+    {
+     "fact": "The Steamship Authority took over"
+    },
+    {
+     "date": "1950-05-18",
+     "start": "The new ferry Islander arrived"
+    }
+   ],
+   "theme": "bluesky",
+   "fade": "#A6EDE3",
+   "motif": "rings"
+  },
+  {
+   "date": "2027-06-19",
+   "key": "juneteenth",
+   "art": "cottage",
+   "kicker": "June 19 · Juneteenth",
+   "title": [
+    "Juneteenth",
+    "on the island"
+   ],
+   "sub": "Stories from the African American Heritage Trail and beyond.",
+   "tag": "Juneteenth",
+   "lead": "For Juneteenth: four stories of Black history on Martha's Vineyard.",
+   "page": "/",
+   "tags": [
+    "#juneteenth",
+    "#oakbluffs"
+   ],
+   "stories": [
+    {
+     "fact": "Shearer Cottage in Oak Bluffs"
+    },
+    {
+     "fact": "Oak Bluffs Town Beach, known as the Inkwell"
+    },
+    {
+     "date": "1884-03-27"
+    },
+    {
+     "date": "2002-09-02"
+    }
+   ],
+   "theme": "watermelon",
+   "fade": "#FFD08A",
+   "motif": "rays"
+  },
+  {
+   "date": "2027-06-20",
+   "key": "jaws-52",
+   "art": "fin",
+   "post_at": "16:00",
+   "kicker": "June 20 · Jaws anniversary",
+   "title": [
+    "When the island",
+    "played Amity"
+   ],
+   "sub": "Jaws opened in theaters on June 20, 1975.",
+   "tag": "Jaws anniversary",
+   "lead": "Jaws opened on June 20, 1975, with Edgartown playing Amity. Four stories from the shoot:",
+   "page": "/topics/jaws/",
+   "tags": [
+    "#jaws"
+   ],
+   "stories": [
+    {
+     "date": "1974-05-02"
+    },
+    {
+     "fact": "The Jaws crew brought several mechanical sharks"
+    },
+    {
+     "fact": "Local fisherman Craig Kingsbury"
+    },
+    {
+     "date": "1974-10-06"
+    }
+   ],
+   "theme": "aqua",
+   "fade": "#9FD3FA",
+   "motif": "rings"
+  },
+  {
+   "date": "2027-07-08",
+   "key": "edgartown-tisbury-356",
+   "theme": "sunflower",
+   "art": "edgartownlight",
+   "kicker": "July 8 · Town birthdays",
+   "title": [
+    "Happy 356th,",
+    "Edgartown & Tisbury"
+   ],
+   "sub": "Both towns were chartered on July 8, 1671.",
+   "tag": "Two towns at 356",
+   "lead": "Edgartown and Tisbury both turn 356 today. They were chartered the same day, July 8, 1671. Two stories from each:",
+   "page": "/topics/edgartown/",
+   "tags": [
+    "#edgartown",
+    "#vineyardhaven"
+   ],
+   "stories": [
+    {
+     "fact": "Edgartown is the county seat"
+    },
+    {
+     "date": "1846-05-14"
+    },
+    {
+     "fact": "Tisbury is named for Tisbury"
+    },
+    {
+     "date": "1871-02-21"
+    }
+   ],
+   "fade": "#F5DCBB",
+   "motif": "rays"
+  },
+  {
+   "date": "2027-08-07",
+   "key": "lighthouse-day",
+   "art": "lighthouse",
+   "kicker": "August 7 · National Lighthouse Day",
+   "title": [
+    "Five lights,",
+    "five stories"
+   ],
+   "sub": "Gay Head · West Chop · East Chop · Edgartown · Cape Poge",
+   "tag": "Lighthouse Day",
+   "lead": "Happy National Lighthouse Day. The Vineyard has five lighthouses, and each one has a story:",
+   "page": "/topics/lighthouses/",
+   "tags": [
+    "#lighthouse",
+    "#nationallighthouseday"
+   ],
+   "stories": [
+    {
+     "date": "2015-05-30"
+    },
+    {
+     "fact": "West Chop Light's first keeper"
+    },
+    {
+     "fact": "East Chop Light was painted"
+    },
+    {
+     "date": "1939-06-16"
+    },
+    {
+     "date": "1997-10-06"
+    }
+   ],
+   "theme": "plum",
+   "fade": "#0E4C6E",
+   "motif": "rays"
+  },
+  {
+   "date": "2027-08-12",
+   "key": "ag-fair",
+   "theme": "lemon",
+   "art": "fair",
+   "kicker": "August 12 · Fair week",
+   "title": [
+    "The 165th",
+    "Ag Fair"
+   ],
+   "sub": "The Martha's Vineyard Agricultural Fair opens today in West Tisbury.",
+   "tag": "Fair week",
+   "lead": "The Ag Fair opens today in West Tisbury. Four stories from a fair that's run since 1858:",
+   "page": "/topics/west-tisbury/",
+   "tags": [
+    "#agfair",
+    "#westtisbury"
+   ],
+   "stories": [
+    {
+     "date": "1858-10-27"
+    },
+    {
+     "date": "1859-10-01"
+    },
+    {
+     "fact": "In 1942 the Agricultural Fair was called off"
+    },
+    {
+     "fact": "The Agricultural Fair came back in August 1946"
+    }
+   ],
+   "fade": "#FFC07A",
+   "motif": "dots"
+  },
+  {
+   "date": "2027-08-18",
+   "key": "illumination",
+   "art": "lantern",
+   "confirmed": false,
+   "kicker": "Tonight · Illumination Night",
+   "title": [
+    "Lanterns",
+    "in the Campground"
+   ],
+   "sub": "Grand Illumination Night in Oak Bluffs.",
+   "tag": "Illumination Night",
+   "lead": "It's Illumination Night in the Oak Bluffs Campground. Four stories from a tradition that started in 1869:",
+   "page": "/topics/oak-bluffs/",
+   "tags": [
+    "#illuminationnight",
+    "#oakbluffs"
+   ],
+   "stories": [
+    {
+     "date": "1869-08-14"
+    },
+    {
+     "fact": "Illumination Night: after a sing-along"
+    },
+    {
+     "date": "1879-04-25"
+    },
+    {
+     "date": "2005-04-05",
+     "start": "The Oak Bluffs Campground was named"
+    }
+   ],
+   "theme": "rust",
+   "fade": "#4E2347",
+   "motif": "dots"
+  },
+  {
+   "date": "2027-09-12",
+   "key": "derby",
+   "art": "fish",
+   "post_at": "16:00",
+   "confirmed": false,
+   "kicker": "Derby day",
+   "title": [
+    "Lines in",
+    "for the Derby"
+   ],
+   "sub": "The Striped Bass and Bluefish Derby is underway.",
+   "tag": "Derby",
+   "lead": "The Derby is on. Four stories from the island's five-week fishing contest:",
+   "page": "/",
+   "tags": [
+    "#mvderby"
+   ],
+   "stories": [
+    {
+     "date": "1946-10-18"
+    },
+    {
+     "fact": "The first Striped Bass Derby, in 1946"
+    },
+    {
+     "date": "1981-10-16"
+    },
+    {
+     "date": "2005-10-09"
+    }
+   ],
+   "theme": "robin",
+   "fade": "#C7EBA8",
+   "motif": "rings"
+  },
+  {
+   "date": "2027-10-11",
+   "key": "indigenous-peoples-day",
+   "art": "gayhead",
+   "kicker": "October 11 · Indigenous Peoples' Day",
+   "title": [
+    "Wampanoag",
+    "history"
+   ],
+   "sub": "Four stories of the island's first people.",
+   "tag": "Indigenous Peoples' Day",
+   "lead": "For Indigenous Peoples' Day: four stories of the Wampanoag on Noepe, the island's Wampanoag name, which the Aquinnah Wampanoag Tribe translates as 'dry land.'",
+   "page": "/topics/wampanoag/",
+   "tags": [
+    "#indigenouspeoplesday",
+    "#wampanoag"
+   ],
+   "stories": [
+    {
+     "date": "1663-09-03"
+    },
+    {
+     "date": "1848-12-12"
+    },
+    {
+     "date": "1870-10-25"
+    },
+    {
+     "date": "2010-09-28"
+    }
+   ],
+   "theme": "forest",
+   "fade": "#4A5A26",
+   "motif": "rings"
+  },
+  {
+   "date": "2027-10-30",
+   "key": "chilmark-313",
+   "theme": "harvest",
+   "art": "sheep",
+   "kicker": "October 30 · Town birthday",
+   "title": [
+    "Happy 313th,",
+    "Chilmark"
+   ],
+   "sub": "Made a full town on Oct. 30, 1714.",
+   "tag": "Chilmark at 313",
+   "lead": "Chilmark turns 313 today. The General Court made it a full town on Oct. 30, 1714. Four things to know:",
+   "page": "/topics/chilmark/",
+   "tags": [
+    "#chilmark"
+   ],
+   "stories": [
+    {
+     "fact": "The highest point on the Vineyard"
+    },
+    {
+     "fact": "For generations, hereditary deafness"
+    },
+    {
+     "fact": "Chilmark-born George Claghorn"
+    },
+    {
+     "fact": "Chilmark includes Nomans Land"
+    }
+   ],
+   "fade": "#F2A35A",
+   "motif": "rays"
+  },
+  {
+   "date": "2027-12-21",
+   "key": "winter-solstice",
+   "theme": "ice",
+   "art": "snow",
+   "kicker": "December 21 · Winter solstice",
+   "title": [
+    "Winter on",
+    "the island"
+   ],
+   "sub": "The shortest day of the year.",
+   "tag": "Winter solstice",
+   "lead": "Winter starts tonight. Four stories from island winters past:",
+   "page": "/topics/storms/",
+   "tags": [
+    "#winter"
+   ],
+   "stories": [
+    {
+     "date": "1881-02-03"
+    },
+    {
+     "date": "1881-02-10"
+    },
+    {
+     "fact": "Island legend says the Flying Horses"
+    },
+    {
+     "date": "1961-02-05"
+    }
+   ],
+   "fade": "#DCE8F5",
+   "motif": "dots"
+  }
+ ]
 }

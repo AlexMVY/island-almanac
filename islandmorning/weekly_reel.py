@@ -59,14 +59,19 @@ def _drawing_segment(entry: dict, d: float, out: Path) -> Path:
     return out
 
 
-def render(slides: list[Path], day: dt.date, out: Path, entries: list[dict] | None = None) -> Path:
-    """slides = cover, the seven day cards, [archive]. With entries, the day cards' drawings animate."""
+def render(slides: list[Path], day: dt.date, out: Path, entries: list[dict] | None = None,
+           cover=None, cover_s: float = COVER_S) -> Path:
+    """slides = cover, the seven day cards, [archive]. With entries, the day cards' drawings animate.
+    cover(d, path), if given, makes the first slide's video itself (a special's animated intro)."""
     out.parent.mkdir(parents=True, exist_ok=True)
-    durs = [COVER_S] + [CARD_S] * (len(slides) - 2) + [LAST_S]
+    durs = [cover_s] + [CARD_S] * (len(slides) - 2) + [LAST_S]
     segs = []
     for i, (p, d) in enumerate(zip(slides, durs)):
         seg = out.parent / f"seg-{i:02d}.mp4"
         e = entries[i - 1] if entries and 1 <= i <= len(entries) else None
+        if i == 0 and cover:
+            segs.append(cover(d, seg))
+            continue
         try:
             segs.append(_drawing_segment(e, d, seg) if e and e.get("art") else _still_segment(p, d, seg))
         except Exception:  # noqa: BLE001 - a still card is fine if a drawing can't animate
