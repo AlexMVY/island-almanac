@@ -354,7 +354,7 @@ HOOKS = {
     "12-12": ("1965", "Fire from Great Plain to Katama"),
     "12-13": ("1982", "Snowiest December day"),
     "12-14": ("1978", "Campground on the Register"),
-    "12-15": ("2020", "Red Gate Farm conserved"),
+    "12-15": ("1882", "Quitsa lending library"),
     "12-16": ("2020", "First vaccines arrive"),
     "12-17": ("1944", "Bryant heads to the Bulge"),
     "12-18": ("1931", "Rumrunner Nola blows up"),
