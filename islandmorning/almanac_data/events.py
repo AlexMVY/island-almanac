@@ -3549,3 +3549,13 @@ DATED += [
     (6, 30, 1881, "The evangelist D. L. Moody spoke to a Sunday school teachers' convention in the Camp Ground's Tabernacle in Cottage City.", 'Oak Bluffs', 'tabernacle', 'm25_18810630'),
     (8, 1, 1891, "The Casino in Cottage City billed a mock trial for tonight: a well-known citizen charged with stealing a Plymouth Rock rooster. Admission was 25 cents.", 'Oak Bluffs', 'chicken', 'm25_18910801'),
 ]
+
+# m26 (Dec 15 2026): stories for July 24 and August 25, which had no gentle dated story.
+SOURCES.update({
+    'm26_20140724': ('Revive & Restore, The Heath Hen Could Come Back: speakers and exhibitors', 'https://reviverestore.org/heath-hen-speakers-exhibitors/'),
+    'm26_20110825': ('Bucket Regattas, 2011 Newport Bucket Regatta recaps', 'https://bucketregattas.com/newport/recap2011.html'),
+})
+DATED += [
+    (7, 24, 2014, "Scientists met in Vineyard Haven to talk about bringing back the heath hen, extinct since Booming Ben vanished from the island in 1932.", 'Tisbury', 'heathhen', 'm26_20140724'),
+    (8, 25, 2011, "Hurricane Irene scrubbed the Bucket Regatta's 25th-anniversary plans, so the big yachts anchored off Edgartown threw a hurricane party on Chappaquiddick.", 'Edgartown', 'sailboat', 'm26_20110825'),
+]

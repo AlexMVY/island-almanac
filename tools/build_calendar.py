@@ -141,6 +141,7 @@ PICK = {
     '08-07': (1992, 'The Queen Elizabeth 2 ran onto uncharted rocks s'),
     '08-08': (2004, 'Vern Laux spotted a red-footed falcon over Katam'),
     '08-09': (2019, 'The first Beach Road Weekend festival opened in '),
+    '08-25': (2011, 'Hurricane Irene scrubbed the Bucket Regatta'),
     '08-21': (1974, 'Bruce, the mechanical shark from Jaws, had his f'),
     '08-22': (1670, "The first Native church on Martha's Vineyard was"),
     '08-28': (1998, 'President Clinton joined Rep. John Lewis at Unio'),
