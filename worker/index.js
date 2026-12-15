@@ -29,6 +29,12 @@ export function cleanNote(s) {
     .replace(/[^\x20-\x7E -ÿ–—…&]/g, "").replace(/[<>{}]/g, "").replace(/\s+/g, " ").trim().slice(0, 60);
 }
 
+// Text around the Pay button. Every policy fact here is also on /shipping-returns/; keep them in step.
+export const POLICY = "**Made to order.** To cancel, email hello@islandalmanac.com within 2 hours. "
+  + "Damage or misprints reported within 15 days are reprinted or refunded. "
+  + "[Shipping and returns](https://islandalmanac.com/shipping-returns/)";
+const GIFT = " Add a gift note below and it goes in the box on a card.";
+
 // Delivery promise shown at checkout: Prodigi makes and frames in 2-4 business days, then US standard shipping.
 export const DELIVERY = { min: 6, max: 10 };
 
@@ -48,7 +54,8 @@ export function sessionForm(body, env, previewUrl = null) {
     "line_items[0][price_data][unit_amount]": String(size.price),
     "line_items[0][price_data][product_data][name]": `Framed almanac page: ${title}`,
     "line_items[0][price_data][product_data][description]":
-      `${size.label}, ${frame.toLowerCase()} frame` + (note ? `. Your line: "${note}"` : ""),
+      `Your day in island history, ${size.label}, in a ${frame.toLowerCase()} frame`
+      + (note ? `. Your line: "${note}"` : ""),
     "shipping_address_collection[allowed_countries][0]": "US",
     "shipping_options[0][shipping_rate_data][type]": "fixed_amount",
     "shipping_options[0][shipping_rate_data][display_name]": "Free shipping",
@@ -58,10 +65,9 @@ export function sessionForm(body, env, previewUrl = null) {
     "shipping_options[0][shipping_rate_data][delivery_estimate][minimum][value]": String(DELIVERY.min),
     "shipping_options[0][shipping_rate_data][delivery_estimate][maximum][unit]": "business_day",
     "shipping_options[0][shipping_rate_data][delivery_estimate][maximum][value]": String(DELIVERY.max),
-    "custom_text[submit][message]": "Printed on archival fine-art paper behind acrylic glazing, framed and shipped "
-      + "from the US by our print studio. A card with your gift note (if you add one) goes in the box. "
-      + "Made to order: to cancel, email hello@islandalmanac.com within 2 hours. "
-      + "Damage or misprints reported within 15 days are reprinted or refunded. Shipping and returns: islandalmanac.com/shipping-returns/",
+    "custom_text[shipping_address][message]": "Printed on archival fine-art paper, framed behind acrylic "
+      + "and shipped free from our US print studio." + GIFT,
+    "custom_text[submit][message]": POLICY,
     "custom_fields[0][key]": "giftnote",
     "custom_fields[0][label][type]": "custom",
     "custom_fields[0][label][custom]": "Gift note for the enclosed card (optional)",
@@ -103,7 +109,7 @@ export function calendarForm(body, env, now = new Date()) {
     "line_items[0][price_data][unit_amount]": String(C.price),
     "line_items[0][price_data][product_data][name]": `Island Almanac wall calendar: ${span}`,
     "line_items[0][price_data][product_data][description]":
-      "A true Martha's Vineyard story for every day of the year",
+      "Twelve illustrated months, with a true Martha's Vineyard story in every day square",
     "line_items[0][price_data][product_data][images][0]": C.image,
     "shipping_address_collection[allowed_countries][0]": "US",
     "shipping_options[0][shipping_rate_data][type]": "fixed_amount",
@@ -114,10 +120,9 @@ export function calendarForm(body, env, now = new Date()) {
     "shipping_options[0][shipping_rate_data][delivery_estimate][minimum][value]": String(DELIVERY_CAL.min),
     "shipping_options[0][shipping_rate_data][delivery_estimate][maximum][unit]": "business_day",
     "shipping_options[0][shipping_rate_data][delivery_estimate][maximum][value]": String(DELIVERY_CAL.max),
-    "custom_text[submit][message]": "Printed to order on heavy silk-matte paper, wire-bound and shipped from the US "
-      + "by our print studio. A card with your gift note (if you add one) goes in the box. "
-      + "Made to order: to cancel, email hello@islandalmanac.com within 2 hours. "
-      + "Damage or misprints reported within 15 days are reprinted or refunded. Shipping and returns: islandalmanac.com/shipping-returns/",
+    "custom_text[shipping_address][message]": "Printed on heavy silk-matte paper, wire-bound "
+      + "and shipped free from our US print studio." + GIFT,
+    "custom_text[submit][message]": POLICY,
     "custom_fields[0][key]": "giftnote",
     "custom_fields[0][label][type]": "custom",
     "custom_fields[0][label][custom]": "Gift note for the enclosed card (optional)",
