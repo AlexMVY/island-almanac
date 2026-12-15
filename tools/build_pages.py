@@ -138,7 +138,7 @@ def story_card(y, m, d, text, town, key, art_name, with_date=True, somber=False)
     place = esc(town if town != "Island-wide" else "Martha's Vineyard")
     where = (f'<a href="{day}">{MONTHS[m - 1]} {d}</a> · {place}' if with_date else place)
     frame = (f'<a class="framethis" href="/frame/#print-{y}-{m:02d}-{d:02d}">Frame this day</a>'
-             if 1850 <= y <= dt.date.today().year and not somber else "")
+             if 1600 <= y <= dt.date.today().year and not somber else "")
     share_text = f"{MONTHS[m - 1]} {d}, {y} on Martha's Vineyard, from @island_almanac"
     return (f'<li class="card"><img class="cart" src="/art/{art_name}.svg" alt="" width="80" height="80" loading="lazy">'
             f'<div><div class="where">{where}</div><span class="yr"><a href="/year/{y}/">{y}</a></span><p>{esc(text)}</p>'
@@ -430,7 +430,7 @@ def build():
                               for y, t, town, k, a_ in evs)
             gentle = [ev for ev in evs if (m, d, ev[0]) not in SOMBER] or evs
             listing = f'<ol class="cards">{items}</ol>'
-            frame_year = max(y for y, *_ in gentle if y >= 1850) if any(y >= 1850 for y, *_ in gentle) else 1990
+            frame_year = max(y for y, *_ in gentle)
             desc = f"What happened on Martha's Vineyard on {name}? {gentle[-1][1]}"
         else:
             lede = f"No dated event from Martha's Vineyard history is on record for {name} yet."
@@ -536,7 +536,7 @@ addEventListener("scroll",mark,{{passive:true}});mark()}})()</script>"""
             e0 = sorted(by_year[yy], key=lambda e: (e[0] or 13, e[1] or 0))[0]
             around.append(f'<li><a href="/year/{yy}/">{yy}</a>: {esc(clip(e0[2], 120))}</li>')
         around_html = f'<h2>Nearby years</h2><ul class="facts">{"".join(around)}</ul>' if around else ""
-        frame = f'<a class="cta" href="/frame/#print-{y}-{dated[0][0]:02d}-{dated[0][1]:02d}">Frame a day from {y}</a>' if dated and y >= 1850 else ""
+        frame = f'<a class="cta" href="/frame/#print-{y}-{dated[0][0]:02d}-{dated[0][1]:02d}">Frame a day from {y}</a>' if dated and y >= 1600 else ""
         body = f"""<p class="kick">Martha's Vineyard history</p><h1>{y}</h1>
 <p class="lede">What happened on the island in {y}.</p>
 <ol class="events">{''.join(items)}</ol>

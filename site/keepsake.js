@@ -4,7 +4,7 @@
 // opentype.js, which means no fonts are needed wherever the SVG is rendered.
 
 export const W = 800, H = 1067;                 // 3:4 page (12x16 or 18x24 in)
-export const FIRST_YEAR = 1850;
+export const FIRST_YEAR = 1600;              // the oldest dated island stories are from the 1600s
 export const NOTE_MAX = 60;
 
 const C = {
@@ -32,6 +32,11 @@ export function cleanNote(s) {
   return String(s || "").normalize("NFC").replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
     .replace(/[^\x20-\x7E -ÿ–—…&]/g, "").replace(/[<>{}]/g, "").replace(/\s+/g, " ").trim().slice(0, NOTE_MAX);
 }
+
+// Britain and its colonies kept the Julian (Old Style) calendar until September 14, 1752.
+// Dates before then are printed as recorded, without a weekday, sun or moon, which would be
+// worked out on the modern calendar and come out 10 or 11 days wrong.
+export function oldStyle(y, m, d) { return y < 1752 || (y === 1752 && (m < 9 || (m === 9 && d < 14))); }
 
 // ------------------------------------------------------------------ sun and moon
 const rad = Math.PI / 180;
@@ -133,8 +138,14 @@ export function matchNote(fact, y, m, d) {
     default: return { tone: "near", text: `Nothing's on record for ${md} or ${y}, so your page carries an island fact instead.` };
   }
 }
+// Another island story from the same calendar date, for pages from before the weather records.
+function alsoThisDay(data, y, m, d, used) {
+  const pool = (data.dated || []).filter(e => e[0] === m && e[1] === d && e[3] !== used)
+    .sort((a, b) => Math.abs(a[2] - y) - Math.abs(b[2] - y));
+  return pool.length ? { year: pool[0][2], text: pool[0][3] } : null;
+}
 function nearbyYear(data, y, used) {
-  const pool = (data.years || []).filter(e => e[1] !== used);
+  const pool = (data.years || []).filter(e => !used.includes(e[1]));
   const exact = pool.find(e => e[0] === y);
   if (exact) return { head: `Also in ${y}`, text: exact[1] };
   const near = pool.filter(e => Math.abs(e[0] - y) <= 5).sort((a, b) => Math.abs(a[0] - y) - Math.abs(b[0] - y) || a[0] - b[0])[0];
@@ -198,8 +209,9 @@ export function keepsake({ date, note, fonts, data, history, drawingCss = true, 
   } else out.push(T.text("lora600", "The Island Almanac", W / 2, 146, 66, { anchor: "middle" }));
   out.push(T.text("inter600", "MARTHA'S VINEYARD · MASSACHUSETTS", W / 2, 176, 12, { anchor: "middle", tracking: 0.24, fill: C.label }));
   rule(198, 1);
-  const weekday = WEEKDAYS[D.t.getUTCDay()];
-  out.push(T.text("inter600", `${weekday}, ${MONTHS[m - 1]} ${d}, ${y}`.toUpperCase(), W / 2, 225, 15, { anchor: "middle", tracking: 0.16 }));
+  const os = oldStyle(y, m, d);
+  const dateLine = (os ? "" : WEEKDAYS[D.t.getUTCDay()] + ", ") + `${MONTHS[m - 1]} ${d}, ${y}`;
+  out.push(T.text("inter600", dateLine.toUpperCase(), W / 2, 225, 15, { anchor: "middle", tracking: 0.16 }));
   rule(242, 1); rule(249, 3);
 
   // story (left) and drawing (right)
@@ -244,9 +256,19 @@ export function keepsake({ date, note, fonts, data, history, drawingCss = true, 
   const head = (i, s) => out.push(T.text("inter600", s.toUpperCase(), colX[i] + (i ? 22 : 0), py, 11.5 * k, { tracking: 0.12, fill: C.label }));
   const line = (i, s, yy, f = "inter500", sz = 15, fill = C.ink) => out.push(T.text(f, s, colX[i] + (i ? 22 : 0), py + (yy - py) * k, sz * k, { fill }));
 
-  head(0, "The weather that day");
-  const wx = weatherThatDay(history, y);
-  if (wx) {
+  // Before Edgartown's weather records (1946), the first column tells another story from this date.
+  const also = y < 1946 ? alsoThisDay(data, y, m, d, fact.text) : null;
+  const wrapCol = (i, s, max) => {
+    const all = T.wrap("lora400", s, 14.5 * k, cw - 30), ls = all.slice(0, max);
+    if (all.length > max) ls[max - 1] = ls[max - 1].replace(/\W*\s*\S*$/, "\u2026");
+    ls.forEach((s, j) => line(i, s, py + 30 + j * 20, "lora400", 14.5));
+  };
+  const wx = also ? null : weatherThatDay(history, y);
+  if (also) {
+    head(0, `Also on ${MONTHS[m - 1].slice(0, 3)} ${d} \u00B7 ${also.year}`);
+    wrapCol(0, also.text, 5);
+  } else if (wx) {
+    head(0, "The weather that day");
     const hiS = wx.hi != null ? wx.hi + "°" : "–";
     out.push(T.text("lora500", hiS, colX[0], py + 64 * k, 54 * k));
     const hw = T.width("lora500", hiS, 54 * k);
@@ -254,18 +276,24 @@ export function keepsake({ date, note, fonts, data, history, drawingCss = true, 
     line(0, wx.wet, py + 98);
     line(0, "Edgartown station, NOAA", py + 124, "inter500", 12, C.muted);
   } else {
+    head(0, "The weather that day");
     const msg = y < 1946 ? ["Edgartown's daily weather", "records begin in 1946."] : ["No reading was recorded", "at Edgartown that day."];
     line(0, msg[0], py + 40, "lora400", 17); line(0, msg[1], py + 64, "lora400", 17);
   }
 
-  head(1, "Sun & moon");
-  const sun = sunTimes(y, m, d), mo = moon(y, m, d);
-  line(1, "Sunrise  " + clock(sun.rise), py + 38, "inter500", 16);
-  line(1, "Sunset  " + clock(sun.set), py + 64, "inter500", 16);
-  out.push(moonIcon(colX[1] + 22 + 12 * k, py + 99 * k, 12 * k, mo.p));
-  out.push(T.text("inter500", mo.name, colX[1] + 22 + 34 * k, py + 104 * k, 15 * k));
+  if (os) {
+    head(1, "Old Style date");
+    wrapCol(1, "The colonies kept the old Julian calendar until 1752, so this date is printed as it was recorded.", 5);
+  } else {
+    head(1, "Sun & moon");
+    const sun = sunTimes(y, m, d), mo = moon(y, m, d);
+    line(1, "Sunrise  " + clock(sun.rise), py + 38, "inter500", 16);
+    line(1, "Sunset  " + clock(sun.set), py + 64, "inter500", 16);
+    out.push(moonIcon(colX[1] + 22 + 12 * k, py + 99 * k, 12 * k, mo.p));
+    out.push(T.text("inter500", mo.name, colX[1] + 22 + 34 * k, py + 104 * k, 15 * k));
+  }
 
-  const near = nearbyYear(data, y, fact.text);
+  const near = nearbyYear(data, y, [fact.text, also && also.text]);
   if (near) {
     head(2, near.head);
     const all = T.wrap("lora400", near.text, 14.5 * k, cw - 30), ls = all.slice(0, 5);

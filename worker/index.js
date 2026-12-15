@@ -21,7 +21,7 @@ export function validDate(s, now = Date.now()) {
   const [y, m, d] = [+r[1], +r[2], +r[3]];
   const t = new Date(Date.UTC(y, m - 1, d));
   if (t.getUTCFullYear() !== y || t.getUTCMonth() !== m - 1 || t.getUTCDate() !== d) return null;
-  if (y < 1850 || t.getTime() > now + 864e5) return null;
+  if (y < 1600 || t.getTime() > now + 864e5) return null;
   return { y, m, d };
 }
 export function cleanNote(s) {
