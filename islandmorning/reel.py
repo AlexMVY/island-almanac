@@ -43,7 +43,7 @@ def _art_frames(entry: dict, day: dt.date, fps: int, n: int):
     import math
     from . import art
     from .render import almanac_theme, mix, _hex
-    t = almanac_theme(day)
+    t = entry.get("theme") or almanac_theme(day)     # specials carry their own colours
     kw = dict(navy=t["fg"], accent=t["accent"], fill=_hex(mix(t["bg"], t["fg"], 0.07)))
     size = round(ART_SIZE)
     for i in range(n):

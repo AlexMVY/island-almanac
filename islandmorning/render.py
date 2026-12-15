@@ -627,8 +627,12 @@ ART_SIZE, ART_CY = 540, 630   # the drawing on an almanac card (the Reels animat
 
 
 def render_almanac(e: dict, path: Path, brand: str = "Island Almanac", handle: str = "@island_almanac",
-                   theme: dict | None = None, draw_art: bool = True) -> Path:
-    """The 1080×1350 card. draw_art=False leaves the disc empty so a Reel can animate the drawing on it."""
+                   theme: dict | None = None, draw_art: bool = True, corner: str | None = None,
+                   band: str | None = None) -> Path:
+    """The 1080×1350 card. draw_art=False leaves the disc empty so a Reel can animate the drawing on it.
+
+    For special-day Reels: corner replaces the date at top right ("LIGHTHOUSE DAY · 2 OF 5"), band adds
+    a thin colour bar along the top, and e["when"] ("May 30,") replaces "On this day in"."""
     from . import art
     t = theme or almanac_theme(e["day"])
     bg, fg, lab = hexrgb(t["bg"]), hexrgb(t["fg"]), hexrgb(t["label"])
@@ -646,13 +650,18 @@ def render_almanac(e: dict, path: Path, brand: str = "Island Almanac", handle: s
     cv.img.paste(seal, (int(M * SS), int((y - 8) * SS)), seal)
     cv.text((M + 74, y + 30), brand, font("serif-sb", 44), fg, anchor="ls")
     cv.text((M + 76, y + 62), C.TAGLINE.upper(), font("sans-sb", 15), lab, anchor="ls", tracking=3.2)
-    cv.text((cv.w - M, y + 26), e["day"].strftime("%B %-d").upper(), font("sans-md", 20), muted,
-            anchor="rs", tracking=2.5)
+    if band:
+        cv.d.rectangle((0, 0, cv.w * SS, 22 * SS), fill=hexrgb(band))
+    if corner:
+        cv.text((cv.w - M, y + 26), corner.upper(), font("sans-sb", 20), lab, anchor="rs", tracking=2.5)
+    else:
+        cv.text((cv.w - M, y + 26), e["day"].strftime("%B %-d").upper(), font("sans-md", 20), muted,
+                anchor="rs", tracking=2.5)
     cv.line((M, 150), (cv.w - M, 150), rule, 2)
 
     # kicker + big line
     if e["kind"] == "dated":
-        label(cv, (M, 196), "On this day in", color=lab, size=22)
+        label(cv, (M, 196), e.get("when") or "On this day in", color=lab, size=22)
         cv.text((M - 4, 350), str(e["year"]), font("serif-md", 150), fg, anchor="ls")
     else:
         label(cv, (M, 196), e["kicker"], color=lab, size=22)

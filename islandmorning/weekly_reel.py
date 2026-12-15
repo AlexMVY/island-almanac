@@ -41,9 +41,9 @@ def _still_segment(card: Path, d: float, out: Path) -> Path:
 def _drawing_segment(entry: dict, d: float, out: Path) -> Path:
     from .render import almanac_theme, render_almanac
     day = entry["day"]
-    theme = almanac_theme(day)
+    theme = entry.get("theme") or almanac_theme(day)     # specials carry their own colours
     blank = render_almanac(entry, out.with_suffix(".blank.jpg"), theme=theme, draw_art=False,
-                           **{k: entry[k] for k in ("brand", "handle") if k in entry})
+                           **{k: entry[k] for k in ("brand", "handle", "corner", "band") if k in entry})
     base = Image.open(reel.frame(blank, out.with_suffix(".png"), theme["bg"], theme.get("bg2"))).convert("RGBA")
     proc = _encode(["-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-framerate", str(FPS), "-i", "-"],
                    d, out, stdin=subprocess.PIPE)
