@@ -3539,3 +3539,13 @@ DATED += [
     (10, 29, 1829, "The bell in the new Congregational meetinghouse in Edgartown rang for the first time. It was the island's first church bell.", 'Edgartown', 'church', 'm24_18291029'),
     (12, 4, 1854, "Three beacon lights were lit at the head of Holmes Hole harbor to guide ships along its two channels.", 'Tisbury', 'lantern', 'm24_18541204'),
 ]
+
+# m25 batch (Dec 15 2026, second upload): 2 new facts.
+SOURCES.update({
+    'm25_18810630': ('Cottage City Star, June 30 and July 6, 1881, p. 2 (Edgartown Free Library History Archives)', 'https://edgartown.historyarchives.online/'),
+    'm25_18910801': ("Martha's Vineyard Herald, July 25, 1891, p. 2 (Edgartown Free Library History Archives)", 'https://edgartown.historyarchives.online/'),
+})
+DATED += [
+    (6, 30, 1881, "The evangelist D. L. Moody spoke to a Sunday school teachers' convention in the Camp Ground's Tabernacle in Cottage City.", 'Oak Bluffs', 'tabernacle', 'm25_18810630'),
+    (8, 1, 1891, "The Casino in Cottage City billed a mock trial for tonight: a well-known citizen charged with stealing a Plymouth Rock rooster. Admission was 25 cents.", 'Oak Bluffs', 'chicken', 'm25_18910801'),
+]
