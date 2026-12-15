@@ -3512,3 +3512,30 @@ DATED += [
     (9, 21, 1938, "The 1938 hurricane flattened Menemsha's waterfront, sweeping away its boathouses, fish market and piers.", 'Chilmark', 'menemsha', 'm23_19380921'),
     (12, 24, 1891, 'A company proposed an electric trolley of almost 25 miles from Cottage City through Tisbury and Chilmark to Gay Head. It was never built.', 'Island-wide', 'train', 'm23_18911224'),
 ]
+
+# m24 batch (Dec 15 2026): new facts from the Dec 15 upload, vetted in the project thread.
+SOURCES.update({
+    'm24_18610112': ("George Fred Tilton, 'Cap'n George Fred' Himself (1928)", 'https://archive.org/stream/capngeorgefredhi00tilt/capngeorgefredhi00tilt_djvu.txt'),
+    'm24_18990113': ("Martha's Vineyard Museum, Jared Jernegan Family Collection finding aid (RU 351)", 'https://archive.mvmuseum.org/collections/fa_pdfs/RU%20351--Jared%20Jernegan.pdf'),
+    'm24_bk2': ("Charles E. Banks, The History of Martha's Vineyard, Vol. II: Town Annals (1911)", 'https://archive.org/details/historyofmarthas00bank'),
+    'm24_16970714': ("Banks, History of Martha's Vineyard, Vol. II, Dukes County court records", 'https://ldsgenealogy.com/MA/books/The-history-of-Marthas-Vineyard-Dukes-County-Massachusetts-Volume-II-part-11.htm'),
+    'm24_16990826': ("Banks, History of Martha's Vineyard, Vol. II (Dukes Deeds I, 357)", 'https://ldsgenealogy.com/MA/books/The-history-of-Marthas-Vineyard-Dukes-County-Massachusetts-Volume-II-part-31.htm'),
+    'm24_18200301': ("Elizabeth Trotter, 'The Liberty Pole,' Dukes County Intelligencer 57:1 (Winter 2015)", 'https://mvmuseum.org/wp-content/uploads/2019/06/DCIWinter2015.pdf'),
+    'm24_18291029': ("Arthur R. Railton, 'The 1828 Meetinghouse,' Dukes County Intelligencer, May 1992 (Thomas Cooke diary)", 'https://mvmuseum.org/wp-content/uploads/2020/03/1992-B-May.pdf'),
+    'm24_18541204': ('LighthouseFriends: West Chop Lighthouse', 'https://www.lighthousefriends.com/light.asp?ID=626'),
+})
+DATED += [
+    (1, 12, 1861, "George Fred Tilton was born in the Oliver Tilton House in Chilmark. He grew up to make the famous winter trek from icebound Point Barrow.", 'Chilmark', 'saltbox', 'm24_18610112'),
+    (1, 13, 1899, "Capt. Jared Jernegan died in Edgartown after 48 years on whaleships, 38 as master. His daughter Laura was the 'girl on a whaleship.'", 'Edgartown', 'whale', 'm24_18990113'),
+    (1, 26, 1733, "Chilmark voted to build its first schoolhouse: 17 feet by 14, and six feet high inside. Banks figured they needed a short teacher.", 'Chilmark', 'book', 'm24_bk2'),
+    (2, 1, 1656, "To lure a weaver, Edgartown men promised newcomer Robert Pease a yearly share of fish for life if he wove the town's cloth.", 'Edgartown', 'fish', 'm24_bk2'),
+    (2, 27, 1676, "Sachem Josias sold Thomas Bayes the neck called Wachusade. Today it's Watcha.", 'Tisbury', 'scroll', 'm24_bk2'),
+    (3, 1, 1820, "Maria Allen died at 62. At 20 she helped blow up the Holmes Hole Liberty Pole so the British couldn't take it for a spar.", 'Tisbury', 'flag', 'm24_18200301'),
+    (4, 13, 1691, "With French privateers about, Edgartown revived its 'melisha' and chose Thomas Daggett captain.", 'Edgartown', 'flag', 'm24_bk2'),
+    (4, 23, 1744, "Joseph Thaxter was born. Edgartown's parson from 1780, he took part of his pay in oak wood, hay, corn, wool, pork and beef.", 'Edgartown', 'church', 'm24_bk2'),
+    (5, 8, 1653, "Edgartown made its first known division of common land. Hannah Mayhew, about 18, drew a ten-acre meadow lot.", 'Edgartown', 'stonewall', 'm24_bk2'),
+    (7, 14, 1697, "William Vinson's will, the first in the Dukes County probate records, was proved. He left his son Thomas one shilling.", 'Island-wide', 'scroll', 'm24_16970714'),
+    (8, 26, 1699, "Sachem Josias confirmed his deed of a mile-square tract at Takemmy to the praying Indians: the land of Christiantown.", 'West Tisbury', 'stonewall', 'm24_16990826'),
+    (10, 29, 1829, "The bell in the new Congregational meetinghouse in Edgartown rang for the first time. It was the island's first church bell.", 'Edgartown', 'church', 'm24_18291029'),
+    (12, 4, 1854, "Three beacon lights were lit at the head of Holmes Hole harbor to guide ships along its two channels.", 'Tisbury', 'lantern', 'm24_18541204'),
+]
