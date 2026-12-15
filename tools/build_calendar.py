@@ -29,7 +29,7 @@ gaps = [day for day in days if (day.month, day.day) not in dated]
 rng = random.Random(1602)                      # fixed seed: same calendar every build
 
 # Days already posted keep their entry, so nothing that went out repeats later in the year.
-LOCKED = {"12-06", "12-07", "12-08", "12-09", "12-10", "12-11", "12-12", "12-13"}
+LOCKED = {"12-06", "12-07", "12-08", "12-09", "12-10", "12-11", "12-12", "12-13", "12-14"}
 kept = {}
 if OUT.exists():
     with OUT.open() as f:
@@ -163,7 +163,7 @@ PICK = {
     '11-28': (1857, 'Frederick Douglass spoke at the Edgartown town h'),
     '11-29': (1908, 'Adam Clayton Powell Jr. was born. He and his wif'),
     '11-30': (1667, 'Rev. John Cotton left the Vineyard for Plymouth '),
-    '12-15': (2020, "Sheriff's Meadow and the Land Bank bought 304 ac"),
+    '12-15': (1882, 'The Gazette announced a lending library at Quits'),
     '12-18': (1931, 'The rumrunner Nola refused to stop off Gay Head,'),
     '12-19': (1715, "Referees ruled that Chappaquiddick's Native peop"),
     '12-21': (1891, "Vineyard Haven residents met at Charles Strahan'"),
