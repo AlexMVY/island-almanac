@@ -207,6 +207,11 @@ li.card .yr{font-size:28px;margin:2px 0 4px}li.card .yr a{text-decoration:none}l
 .share{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 10px}.share button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 20px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--page);cursor:pointer}.share a{font-size:14px;color:var(--soft)}
 .follow{font-size:15px;color:var(--soft);margin:0 0 26px}.follow a{color:var(--ink);font-weight:600}
 .years{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:15px}footer{font-size:13px;color:var(--soft);padding-bottom:40px;border-top:1px solid var(--line);padding-top:18px}
+.mbar{position:sticky;top:0;z-index:5;background:var(--page);display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;padding:10px 0;margin:0 0 18px;border-bottom:1px solid var(--line)}.mbar a{flex:none;margin:0;font:600 13px Inter,sans-serif;padding:5px 11px;border-radius:999px;border:1.5px solid var(--line);text-decoration:none;color:var(--ink)}.mbar a:hover{border-color:var(--accent)}.mbar a.on{background:var(--ink);color:var(--page);border-color:var(--ink)}
+.otd section{scroll-margin-top:70px;margin:0 0 34px}.mh{display:flex;align-items:center;gap:16px;border-radius:18px;padding:12px 20px;margin:0 0 6px}.mh img{width:64px;height:64px;flex:none}.mh h2{font-size:32px;margin:0}.mh p{margin:2px 0 0;font:italic 15px/1.4 Lora,Georgia,serif}
+ol.sl{list-style:none;padding:0;margin:0}ol.sl a{display:grid;grid-template-columns:44px 96px 1fr;gap:14px;align-items:baseline;padding:11px 6px;border-bottom:1px solid var(--line);text-decoration:none}ol.sl a:hover .t{text-decoration:underline}ol.sl a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sl .n{font:500 26px/1 Lora,Georgia,serif}.sl .y{font:600 12px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#2563A6}.sl .y b{color:var(--ink)}.sl .t{font-size:15.5px;line-height:1.45}.sl li.today a{background:#FFF8EC;border-radius:10px;box-shadow:inset 3px 0 0 var(--accent)}
+@media(max-width:600px){ol.sl a{grid-template-columns:36px 1fr;gap:2px 10px}.sl .n{grid-row:span 2}.mh h2{font-size:28px}.mh img{width:52px;height:52px}}
 """
 
 
@@ -477,15 +482,36 @@ def build():
                             og_image=f"/share/{m:02d}-{d:02d}.jpg"))
         urls.append((f"{BASE}{path}", "0.7" if evs else "0.4"))
 
-    # Index of every day
+    # Index of every day: one row per date with the website's lead story (gentle on somber days, from data.json).
+    site_days = json.loads((SITE / "data.json").read_text()).get("days", {})
+    plan = json.loads((ROOT / "islandmorning/almanac_data/calendar_plan.json").read_text())["months"]
+    pills = "".join(f'<a href="#{n.lower()}">{n[:3]}</a>' for n in MONTHS)
     months_html = ""
     for mi, mname in enumerate(MONTHS, 1):
-        links = "".join(f'<li><a href="/on-this-day/{slug(m, d)}/">{d}</a>{" ·" if by_day.get((m, d)) else ""}</li>'
-                        for m, d in days if m == mi)
-        months_html += f'<section id="{mname.lower()}"><h2>{mname}</h2><ul>{links}</ul></section>'
+        pm_ = plan[mi - 1]
+        bg = "#FFF8EC" if pm_["bg"].upper() == "#FAEEDA" else pm_["bg"]
+        rows = ""
+        for m, d in days:
+            if m != mi:
+                continue
+            v = site_days.get(f"{m:02d}-{d:02d}", {})
+            when = v.get("big", "") if v.get("kind") == "dated" else ("Weather" if v.get("kind") == "weather" else "Island fact")
+            rows += (f'<li id="d{m:02d}{d:02d}"><a href="/on-this-day/{slug(m, d)}/"><span class="n">{d}</span>'
+                     f'<span class="y">{esc(when)}</span><span class="t">{esc(v.get("text", ""))}</span></a></li>')
+        months_html += (f'<section id="{mname.lower()}"><div class="mh" style="background:{bg};color:{pm_["fg"]}">'
+                        f'<img src="/brand/icons/m{mi:02d}.svg" alt="" width="64" height="64" loading="lazy">'
+                        f'<div><h2>{mname}</h2><p>{esc(pm_["subject"])}, this month on the <a href="/#calendar">wall calendar</a></p></div></div>'
+                        f'<ol class="sl">{rows}</ol></section>')
     body = f"""<p class="kick">Martha's Vineyard history</p><h1>On this day</h1>
-<p class="lede">Pick a date to see what happened on the island, from the 1600s to today. A dot marks days with a dated event.</p>
-<div class="grid">{months_html}</div>"""
+<p class="lede">Every day of the year has its island story, from the 1600s to today. Pick a month, then a day.</p>
+<nav class="mbar" aria-label="Months">{pills}</nav>
+<div class="otd">{months_html}</div>
+<script>(function(){{var p={{}};new Intl.DateTimeFormat("en-US",{{timeZone:"America/New_York",month:"2-digit",day:"2-digit"}}).formatToParts(new Date()).forEach(function(x){{p[x.type]=x.value}});
+var li=document.getElementById("d"+p.month+p.day);if(li){{li.classList.add("today");li.querySelector(".y").insertAdjacentHTML("afterbegin","<b>Today</b> ")}}
+var pills=document.querySelectorAll(".mbar a"),secs=document.querySelectorAll(".otd section"),cur=-1;
+function mark(){{var i=0;for(var k=0;k<secs.length;k++)if(secs[k].getBoundingClientRect().top<120)i=k;if(i!==cur){{if(cur>=0)pills[cur].classList.remove("on");pills[i].classList.add("on");cur=i;
+if(pills[i].scrollIntoView&&innerWidth<=600)pills[i].parentNode.scrollLeft=pills[i].offsetLeft-20}}}}
+addEventListener("scroll",mark,{{passive:true}});mark()}})()</script>"""
     (SITE / "on-this-day").mkdir(exist_ok=True)
     (SITE / "on-this-day" / "index.html").write_text(page(
         "/on-this-day/", "On This Day in Martha's Vineyard History · Island Almanac",
