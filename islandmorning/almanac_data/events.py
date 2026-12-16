@@ -2314,7 +2314,7 @@ DATED += [
     (7, 2, 2020, 'A rare dwarf sperm whale was filmed struggling near shore at East Beach before it swam back to deep water.', 'Chappaquiddick', 'whale', 'm18_20200702'),
     (7, 7, 1927, 'Edgartown Golf Club opened, nine holes laid out without an architect, copying St Andrews as best they could.', 'Edgartown', 'tree', 'm18_19270707'),
     (7, 12, 2023, 'Chilmark opened its new fire station and the first Tri-Town Ambulance headquarters at Menemsha Crossroads.', 'Chilmark', 'flame', 'm18_20230712'),
-    (7, 15, 1879, "The Martha's Vineyard Summer Institute opened in Cottage City: the country's first summer school for teachers, with sea-bathing.", 'Oak Bluffs', 'book', 'm18_18790715'),
+    (7, 15, 1879, "The Martha's Vineyard Summer Institute opened its second season in Cottage City. Started in 1878, it was the country's first summer school for teachers.", 'Oak Bluffs', 'book', 'm18_18790715'),
     (7, 19, 2023, "A state forester confirmed the island's first southern pine beetle outbreak, at Sheriff's Meadow's Phillips Preserve.", 'Tisbury', 'tree', 'm18_20230719'),
     (7, 20, 2026, 'New undersea cables went live and Eversource retired five diesel generators, two of them from the 1940s.', 'Island-wide', 'lantern', 'm18_20260720'),
     (7, 23, 1872, "The Sea View House opened at the head of the Oak Bluffs wharf, the resort's 100-room flagship.", 'Oak Bluffs', 'captainhouse', 'm18_18720723'),
@@ -3560,4 +3560,16 @@ SOURCES.update({
 DATED += [
     (7, 24, 2014, "Scientists met in Vineyard Haven to talk about bringing back the heath hen, extinct since Booming Ben vanished from the island in 1932.", 'Tisbury', 'heathhen', 'm26_20140724'),
     (8, 25, 2011, "Hurricane Irene scrubbed the Bucket Regatta's 25th-anniversary plans, so the big yachts anchored off Edgartown threw a hurricane party on Chappaquiddick.", 'Edgartown', 'sailboat', 'm26_20110825'),
+]
+
+# m27 (Dec 16 2026): stories from the Martha's Vineyard Museum finding aids.
+SOURCES.update({
+    'm27_ru395': ("Martha's Vineyard Museum, Home Club Records finding aid (RU 395)", 'https://www.mvmuseum.org/EAD_FindingAids/findingaid_get.php?record-unit=RU395'),
+    'm27_ru425': ("Martha's Vineyard Museum, Sons of Martha's Vineyard Collection finding aid (RU 425)", 'https://www.mvmuseum.org/EAD_FindingAids/findingaid_get.php?record-unit=RU425'),
+    'm27_ru436': ("Martha's Vineyard Museum, The Vineyard News Newspapers finding aid (RU 436)", 'https://www.mvmuseum.org/EAD_FindingAids/findingaid_get.php?record-unit=RU436'),
+})
+DATED += [
+    (9, 14, 1904, "Yachting members of Edgartown's Home Club voted to take over the club and rename it the Edgartown Yacht Club. A month later the members undid the vote.", 'Edgartown', 'sailboat', 'm27_ru395'),
+    (7, 4, 1888, "The Sons of Martha's Vineyard, a Boston club of islanders who had moved away, made their first Fourth of July pilgrimage home, with a procession, banquet and dances.", 'Island-wide', 'flag', 'm27_ru425'),
+    (8, 19, 1920, 'The Vineyard News printed its last issue under the headline "Mr. HB Hough Buys The News." The Vineyard Haven weekly had lasted 19 months.', 'Tisbury', 'newspaper', 'm27_ru436'),
 ]
