@@ -69,6 +69,22 @@ def _curly(t: str) -> str:
     return t.replace('"', "\u201d")
 
 
+def source_line(e: dict) -> str:
+    """The credit on the card: the outlet with its year ("MV Times, 2024"), or the article for Wikipedia."""
+    import re
+    from .almanac import _source_name
+    src, url = e.get("source", ""), e.get("url", "")
+    if e.get("credit"):
+        return e["credit"]
+    if not src:
+        return ""
+    if src.startswith(("Wikipedia", "Mass Audubon")) or re.search(r"\b1[6-9]\d\d\b|\b20\d\d\b", src):
+        return src
+    name = _source_name(src)
+    m = re.search(r"/((?:19|20)\d\d)/\d\d/\d\d/", url)     # a dated news article's address
+    return f"{name}, {m.group(1)}" if m else name
+
+
 def resolve(s: dict) -> list[dict]:
     """The set's three facts as entries, checked: each found once in FACTS, short enough, drawable."""
     from . import art
@@ -88,7 +104,8 @@ def resolve(s: dict) -> list[dict]:
         if drawing not in art.DRAWINGS:
             raise ValueError(f"{s['key']}: no drawing named {drawing}")
         src = ev.SOURCES.get(key, ("", ""))
-        out.append(dict(text=text, town=ref.get("town", town), art=drawing, source=src[0], url=src[1]))
+        out.append(dict(text=text, town=ref.get("town", town), art=drawing, source=src[0], url=src[1],
+                        credit=ref.get("credit")))
     return out
 
 
@@ -148,7 +165,6 @@ class Fact:
 
     def __init__(self, i: int, e: dict, handle: str):
         from . import art
-        from .almanac import _source_name
         from .render import font, wrap, hexrgb, mix, SS
         self.e, self.bg = e, _background()
         c = hexrgb(PAL["onbg"])
@@ -187,7 +203,7 @@ class Fact:
             pn.text((PM, yy), ln, tf, hexrgb(PAL["fg"]), anchor="ls")
             yy += ts * 1.3
         pn.line((PM, 1600), (PM + 80, 1600), hexrgb(PAL["accent"]), 4)
-        src = _source_name(e["source"]) if e.get("source") else ""
+        src = source_line(e)
         if src:
             pn.text((PM, 1650), "\u2014 " + src, font("serif-it", 28), mix(PAL["fg"], PAL["panel"], 0.35), anchor="ls")
         self.panel = _down(pn)
@@ -283,11 +299,10 @@ def render(s: dict, day: dt.date, out_dir: Path, handle: str) -> tuple[Path, lis
 
 
 def caption(s: dict, es: list[dict]) -> str:
-    from .almanac import _source_name
     lines = [f"Three for Thursday: {s['title']}. The story behind what\u2019s still here.", ""]
     for i, e in enumerate(es, 1):
         lines.append(f"{i}. {e['text']}")
-    srcs = list(dict.fromkeys(_source_name(e["source"]) for e in es if e.get("source")))
+    srcs = list(dict.fromkeys(source_line(e) for e in es if e.get("source")))
     if srcs:
         lines += ["", "Sources: " + "; ".join(srcs) + "."]
     lines += ["", "More island stories at islandalmanac.com",
