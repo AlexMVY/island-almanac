@@ -72,6 +72,7 @@ WEATHERY = re.compile(r"\b(snow|blizzard|hurricane|storm|gale|nor.?easter|coldes
 # Hand-picked Instagram stories: where a day has a stronger story than the first one listed,
 # (year, opening words) names it. Reviewed Dec 2026; the others stay with the first.
 PICK = {
+    '04-22': (1970, 'On the first Earth Day'),
     '04-30': (1870, "Gay Head was incorporated"),
     '04-13': (1954, 'All six towns voted yes'),
     '12-30': (1895, 'The new U.S. Marine Hospital'),

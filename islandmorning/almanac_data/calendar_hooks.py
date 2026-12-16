@@ -117,7 +117,7 @@ HOOKS = {
     "04-19": ("1778", "HMS Unicorn in Holmes Hole"),
     "04-20": ("2014", "A raven returns to Chappy"),
     "04-21": ("1913", "Lighthouse keepers swap posts"),
-    "04-22": ("2013", "Chilmark caps house size"),
+    "04-22": ("1970", "First Earth Day cleanup"),
     "04-23": ("1927", "Rumrunner wrecks, liquor ashore"),
     "04-24": ("1921", "Painter Ray Ellis born"),
     "04-25": ("1879", "Tabernacle contract let"),

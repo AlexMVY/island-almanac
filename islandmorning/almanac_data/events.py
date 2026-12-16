@@ -376,7 +376,7 @@ FACTS += [
     ("Katama's flat, sandy, nearly treeless land is sometimes called the Great Plains.", "Edgartown", "island", "w_katamaarea"),
     ("Katama Airfield has three grass runways. The longest is 3,700 feet.", "Edgartown", "plane", "raf_katama"),
     ("Katama's grass airfield dates back to 1924.", "Edgartown", "plane", "raf_katama"),
-    ("The Gentle family ran Katama Airfield for more than 40 years before selling it to Edgartown in 1985.", "Edgartown", "plane", "g_katama"),
+    ("The Gentle family ran Katama Airfield for more than 40 years before selling it to Edgartown in the mid-1980s.", "Edgartown", "plane", "g_katama"),
     ("In summer you can take a biplane or glider ride from Katama Airfield.", "Edgartown", "plane", "w_katama"),
     ("During World War II, a rocket-firing range was set up at Katama.", "Edgartown", "plane", "w_nas"),
     ("Felix Neck Wildlife Sanctuary began with land bought in 1963 to preserve it for conservation.", "Edgartown", "bird", "g_gus"),
@@ -3572,4 +3572,12 @@ DATED += [
     (9, 14, 1904, "Yachting members of Edgartown's Home Club voted to take over the club and rename it the Edgartown Yacht Club. A month later the members undid the vote.", 'Edgartown', 'sailboat', 'm27_ru395'),
     (7, 4, 1888, "The Sons of Martha's Vineyard, a Boston club of islanders who had moved away, made their first Fourth of July pilgrimage home, with a procession, banquet and dances.", 'Island-wide', 'flag', 'm27_ru425'),
     (8, 19, 1920, 'The Vineyard News printed its last issue under the headline "Mr. HB Hough Buys The News." The Vineyard Haven weekly had lasted 19 months.', 'Tisbury', 'newspaper', 'm27_ru436'),
+]
+
+# m28 (Dec 16 2026): from the Vineyard Conservation Society archives (report in project files).
+SOURCES.update({
+    'm28_19700422': ("MV Times, Whit Griswold, 'Two weeks that changed my world' (eyewitness, Apr 18, 2017); VCS newsletter, Spring 2026", 'https://www.mvtimes.com/2017/04/18/two-weeks-changed-world/'),
+})
+DATED += [
+    (4, 22, 1970, "On the first Earth Day, Islanders walked the roads in a Clean Earth Walk, picking up litter and hauling it to the West Tisbury dump.", 'Island-wide', 'tree', 'm28_19700422'),
 ]
