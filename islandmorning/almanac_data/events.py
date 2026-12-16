@@ -357,7 +357,7 @@ FACTS += [
     ("About 78% of Edgartown's 123 square miles is water.", "Edgartown", "island", "w_edg"),
     ("Edgartown has the island's only courthouse.", "Edgartown", "scroll", "w_edg"),
     ("Edgartown has nine beaches, two lighthouses and a yacht club.", "Edgartown", "umbrella", "w_edg"),
-    ("The Vincent House, built in 1672, is the oldest house on the island.", "Edgartown", "cottage", "vt_vincent"),
+    ("The Vincent House, dated to about 1672, is thought to be the oldest house on the island.", "Edgartown", "cottage", "vt_vincent"),
     ("The Vincent House first stood on 20 acres by Edgartown Great Pond. It was later moved into the village.", "Edgartown", "cottage", "vt_vincent"),
     ("The Vincent family's descendants lived in the Vincent House for 250 years.", "Edgartown", "cottage", "rwu_vincent"),
     ("Edgartown Harbor Light was closed to visitors for 50 years, from 1938 to 1988.", "Edgartown", "lighthouse", "w_edl"),
@@ -643,7 +643,7 @@ FACTS += [
     ("More than 10,000 people gathered peacefully for a concert in a West Tisbury field in 1995.", "West Tisbury", "fair", "mvmag_tl"),
     ("The regional high school added Portuguese to its classes in 2002.", "Oak Bluffs", "book", "mvmag_tl"),
     ("A skatepark opened next to the ice arena in Oak Bluffs in 2003.", "Oak Bluffs", "bike", "mvmag_tl"),
-    ("The Martha's Vineyard Commission published its Island Plan in 2008.", "Island-wide", "scroll", "g_70s"),
+    ("The Martha's Vineyard Commission adopted its Island Plan, a 50-year guide for the Vineyard, in 2009.", "Island-wide", "scroll", "m29_islandplan"),
     ("Fire destroyed the Tisbury Inn on Main Street in Vineyard Haven in 2001.", "Tisbury", "flame", "mvmag_tl"),
     ("A red-footed falcon showed up in Katama in 2004, the first ever recorded in the Western Hemisphere.", "Edgartown", "bird", "mvmag_tl"),
     ("Jawsfest drew fans to Edgartown in 2005 for the movie's 30th anniversary.", "Edgartown", "fin", "mvmag_tl"),
@@ -1101,9 +1101,9 @@ FACTS += [
     ("The steamer Nobska left Island waters for Baltimore in 1975, about 50 years after she arrived.", "Island-wide", "ferry", "tm779"),
     ("Hurricane Belle battered the Island in August 1976.", "Island-wide", "storm", "tm785"),
     ("Jacqueline Kennedy Onassis bought 375 acres near Squibnocket Pond in 1978.", "Aquinnah", "cliffs", "tm804"),
-    ("The Oak Bluffs Camp Ground joined the National Register of Historic Places in 1979.", "Oak Bluffs", "gingerbread", "tm812"),
+    ("The Oak Bluffs Camp Ground joined the National Register of Historic Places in 1978.", "Oak Bluffs", "gingerbread", "tm812"),
     ("The Methodists gave Edgartown's Whaling Church to the Preservation Society in 1980.", "Edgartown", "cottage", "tm819"),
-    ("About 500 buildings in downtown Edgartown became a historic district in 1984.", "Edgartown", "captainhouse", "tm849"),
+    ("About 500 buildings in downtown Edgartown joined the National Register as a historic district in 1983.", "Edgartown", "captainhouse", "tm849"),
     ("The Martha's Vineyard Land Bank began in 1986, funded by a 2 percent fee on real estate sales.", "Island-wide", "tree", "tm866"),
     ("The ferry Katama joined the Steamship Authority fleet in 1986.", "Island-wide", "ferry", "tm871"),
     ("The Harbor View and Kelley House sold together at auction in 1989 for $12.3 million.", "Edgartown", "cottage", "tm888"),
@@ -3580,4 +3580,18 @@ SOURCES.update({
 })
 DATED += [
     (4, 22, 1970, "On the first Earth Day, Islanders walked the roads in a Clean Earth Walk, picking up litter and hauling it to the West Tisbury dump.", 'Island-wide', 'tree', 'm28_19700422'),
+]
+
+# m29 (Dec 16 2026): town historic-district votes, from the Martha's Vineyard Commission's
+# historic resources pages (report in project files). Website only: each date keeps its current pick.
+SOURCES.update({
+    'm29_islandplan': ("Martha's Vineyard Commission, Island Plan (adopted December 10, 2009)", 'https://www.mvcommission.org/sites/default/files/docs/Island_Plan_Web_Version.pdf'),
+    'm29_19750507': ('Town of Tisbury, William Street Historic District By-Law (adopted May 7, 1975)', 'http://tisburyma.gov/400/William-Street-Historic-District-By-Law'),
+    'm29_19870414': ("Martha's Vineyard Commission, Historic Districts on Martha's Vineyard (May 2015), Edgartown bylaw approved April 14, 1987; Vineyard Gazette, April 7, 2016", 'https://vineyardgazette.com/news/2016/04/07/debate-heats-over-edgartown-historic-district-expansion'),
+    'm29_20030408': ("Vineyard Gazette, 'Oak Bluffs Backs Large Budget, Approves First Historic District,' April 10, 2003", 'https://vineyardgazette.com/news/2003/04/11/oak-bluffs-backs-large-budget-approves-first-historic-district'),
+})
+DATED += [
+    (5, 7, 1975, "Tisbury created the island's first historic district on William Street, the hillside of captains' houses the Great Fire of 1883 had spared.", 'Tisbury', 'captainhouse', 'm29_19750507'),
+    (4, 14, 1987, "After three defeats in the 1970s, Edgartown voted 251 to 14 to create a historic district around its old captains' houses.", 'Edgartown', 'captainhouse', 'm29_19870414'),
+    (4, 8, 2003, 'Oak Bluffs voters unanimously created the Cottage City Historic District, protecting 386 Victorian houses and 12 parks.', 'Oak Bluffs', 'gingerbread', 'm29_20030408'),
 ]
