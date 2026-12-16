@@ -1,5 +1,5 @@
 {
-  "_about": "Three for Thursday: a weekly Reel (also shared as a Story) of three undated island facts, each the story behind something still on the island today. Approved by Alex Dec 16, 2026: three facts, sea-glass colours, trending music, Thursdays at 5 PM ET, skipped on any special day (specials.json). Sets post in order, one per eligible Thursday from 'start'; add new sets at the end. Each fact is found in events.py FACTS by its opening words; 'text' rewrites it for the card (keep it true to the source, under 200 characters) and 'art' picks the drawing, 'credit' overrides the source line on the card.",
+  "_about": "Three for Thursday: a weekly Reel (also shared as a Story) of three undated island facts, each the story behind something still on the island today. Approved by Alex Dec 16, 2026: three facts, sea-glass colours, trending music, Thursdays at 5 PM ET, skipped on any special day (specials.json). Sets post in order, one per eligible Thursday from 'start'; add new sets at the end. Each fact is found in events.py FACTS by its opening words; 'text' rewrites it for the card (keep it true to the source, under 200 characters) and 'art' picks the drawing, 'credit' overrides the source line on the card. 'page' is the site page named in the caption (default /topics/).",
   "start": "2027-01-07",
   "post_at": "17:00",
   "tagline": ["The story behind", "what\u2019s still here"],
@@ -11,12 +11,12 @@
       {"fact": "'Mytoi' isn't Japanese", "art": "flower", "town": "Chappaquiddick",
        "text": "Mytoi, the Japanese-style garden on Chappaquiddick, doesn\u2019t have a Japanese name. Its creator, Hugh Jones, meant \u201cmy toy.\u201d"}
     ]},
-    {"key": "flying-horses", "title": "The Flying Horses", "facts": [
+    {"key": "flying-horses", "page": "/topics/oak-bluffs/", "title": "The Flying Horses", "facts": [
       {"fact": "The Flying Horses don't fly", "text": "The Flying Horses don\u2019t fly, or even bob up and down. They\u2019re fixed in place while the platform spins."},
       {"fact": "The Flying Horses have real horsehair"},
       {"fact": "The Flying Horses' ring arms", "text": "The Flying Horses\u2019 ring arms hand out about 450 rings a ride, and 10,000 on a busy day."}
     ]},
-    {"key": "lighthouses", "title": "Lighthouses", "facts": [
+    {"key": "lighthouses", "page": "/topics/lighthouses/", "title": "Lighthouses", "facts": [
       {"fact": "Gay Head Light's red brick tower"},
       {"fact": "West Chop was the last Vineyard lighthouse"},
       {"fact": "In 2014 Edgartown bought its harbor lighthouse"}
@@ -26,12 +26,12 @@
       {"fact": "Oak Bluffs Harbor was once called", "art": "sailboat", "credit": "Martha\u2019s Vineyard Museum Quarterly, 2019"},
       {"fact": "Poucha Pond's name", "art": "chappyferry", "town": "Chappaquiddick"}
     ]},
-    {"key": "edgartown-village", "title": "Edgartown village", "facts": [
+    {"key": "edgartown-village", "page": "/topics/edgartown/", "title": "Edgartown village", "facts": [
       {"fact": "Edgartown's widow's walks"},
       {"fact": "Capt. Thomas Milton brought home", "text": "Capt. Thomas Milton brought home the pagoda tree that still shades South Water Street in Edgartown."},
       {"fact": "In 1835 Edgartown sank an old schooner"}
     ]},
-    {"key": "campground", "title": "The Campground", "facts": [
+    {"key": "campground", "page": "/topics/oak-bluffs/", "title": "The Campground", "facts": [
       {"fact": "The Campground's gingerbread cottages began as tents"},
       {"fact": "The open-air iron Tabernacle"},
       {"fact": "The island's high school holds its graduation"}
@@ -41,7 +41,7 @@
       {"fact": "When Gus Ben David started putting up osprey poles", "town": "Island-wide"},
       {"fact": "The eastern towhee was once so common"}
     ]},
-    {"key": "up-island", "title": "Up-island", "facts": [
+    {"key": "up-island", "page": "/topics/west-tisbury/", "title": "Up-island", "facts": [
       {"fact": "Visitors still leave toy chickens"},
       {"fact": "Alley's calls itself", "text": "Alley\u2019s General Store in West Tisbury calls itself \u201cDealers in Almost Everything.\u201d"},
       {"fact": "The Ag Hall began as a 1905 dairy barn"}
