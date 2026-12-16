@@ -1,0 +1,65 @@
+# Island Almanac "Three for Thursday" (islandmorning/almanac_data/thursday.json): three undated facts as a
+# Reel + Story, Thursdays at about 5:00 PM ET, skipped on special days. A quick check exits on other days.
+name: island-almanac-thursday
+on:
+  schedule:
+    - cron: "5 21,22 * * 4"          # 17:05 ET on Thursdays, in both EDT and EST
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Render the set for this Thursday (YYYY-MM-DD) without posting; leave blank to post today's if due"
+        default: ""
+concurrency: island-almanac          # shares state with the daily and Sunday posts
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ALMANAC_IG_USER_ID: ${{ vars.ALMANAC_IG_USER_ID || secrets.ALMANAC_IG_USER_ID }}
+      ALMANAC_IG_ACCESS_TOKEN: ${{ secrets.ALMANAC_IG_ACCESS_TOKEN }}
+      ALMANAC_IG_GRAPH_HOST: https://graph.facebook.com
+      ALMANAC_BRAND: ${{ vars.ALMANAC_BRAND }}
+      ALMANAC_HANDLE: ${{ vars.ALMANAC_HANDLE }}
+      ALMANAC_TRENDING_MUSIC: ${{ vars.ALMANAC_TRENDING_MUSIC }}
+      IM_HOST_MODE: github
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Is a Three for Thursday due?
+        id: due
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import datetime as dt, json, zoneinfo
+          now = dt.datetime.now(zoneinfo.ZoneInfo("America/New_York"))
+          th = json.load(open("islandmorning/almanac_data/thursday.json"))
+          sp = {x["date"] for x in json.load(open("islandmorning/almanac_data/specials.json"))["specials"]}
+          ok = now.weekday() == 3 and now.date().isoformat() >= th["start"] and now.date().isoformat() not in sp
+          print("due=" + ("true" if ok or "${{ inputs.date }}" else "false"))
+          PY
+      - uses: actions/setup-python@v5
+        if: steps.due.outputs.due == 'true'
+        with: { python-version: "3.12", cache: pip }
+      - if: steps.due.outputs.due == 'true'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg librsvg2-bin
+      - if: steps.due.outputs.due == 'true'
+        run: pip install -r requirements.txt
+      - name: Restore state
+        if: steps.due.outputs.due == 'true'
+        uses: actions/cache/restore@v4
+        with: { path: state.json, key: "almanac-state-${{ github.run_id }}", restore-keys: "almanac-state-" }
+      - name: Post this Thursday's set
+        if: steps.due.outputs.due == 'true' && inputs.date == ''
+        run: python -m islandmorning almanac-thursday
+      - name: Render a set (no post)
+        if: steps.due.outputs.due == 'true' && inputs.date != ''
+        run: python -m islandmorning almanac-thursday --date "${{ inputs.date }}" --dry-run
+      - name: Keep the rendered video
+        if: steps.due.outputs.due == 'true' && inputs.date != ''
+        uses: actions/upload-artifact@v4
+        with: { name: thursday, path: out/thursday-* }
+      - name: Save state
+        if: always() && steps.due.outputs.due == 'true' && inputs.date == ''
+        uses: actions/cache/save@v4
+        with: { path: state.json, key: "almanac-state-${{ github.run_id }}" }

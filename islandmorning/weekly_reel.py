@@ -76,6 +76,11 @@ def render(slides: list[Path], day: dt.date, out: Path, entries: list[dict] | No
             segs.append(_drawing_segment(e, d, seg) if e and e.get("art") else _still_segment(p, d, seg))
         except Exception:  # noqa: BLE001 - a still card is fine if a drawing can't animate
             segs.append(_still_segment(p, d, seg))
+    return join(segs, durs, day, out)
+
+
+def join(segs: list[Path], durs: list[float], day: dt.date, out: Path) -> Path:
+    """Video segments, each sliding into the next, with the composed music under them."""
     total = sum(durs) - FADE_S * (len(segs) - 1)
     track = music.track_for(day, out.parent, seconds=total + 0.5)
     cmd = ["ffmpeg", "-v", "error", "-y"]
