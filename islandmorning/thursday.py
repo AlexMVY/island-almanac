@@ -305,7 +305,7 @@ def caption(s: dict, es: list[dict]) -> str:
     srcs = list(dict.fromkeys(source_line(e) for e in es if e.get("source")))
     if srcs:
         lines += ["", "Sources: " + "; ".join(srcs) + "."]
-    page = s.get("page", "/topics/").rstrip("/")
+    page = s.get("page", "/thursday/").rstrip("/")
     lines += ["", f"More island stories at islandalmanac.com{page} (link in bio)",
               "#marthasvineyard #threeforthursday #mvhistory #islandalmanac"]
     return "\n".join(lines)

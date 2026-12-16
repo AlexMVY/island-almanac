@@ -580,6 +580,8 @@ addEventListener("scroll",mark,{{passive:true}});mark()}})()</script>"""
     build_tides(SITE, page, esc, urls, BASE)
     from tools.build_legal import build_legal
     build_legal(SITE, page, urls, BASE)
+    from tools.build_thursday import build_thursday
+    build_thursday(SITE, page, esc, urls, BASE)
     lastmod = page_dates([u for u, _p in urls])
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     sm += [f"<url><loc>{u}</loc><lastmod>{lastmod[u]}</lastmod></url>" for u, _p in urls]

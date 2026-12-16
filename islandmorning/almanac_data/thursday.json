@@ -1,6 +1,6 @@
 {
-  "_about": "Three for Thursday: a weekly Reel (also shared as a Story) of three undated island facts, each the story behind something still on the island today. Approved by Alex Dec 16, 2026: three facts, sea-glass colours, trending music, Thursdays at 5 PM ET, skipped on any special day (specials.json). Sets post in order, one per eligible Thursday from 'start'; add new sets at the end. Each fact is found in events.py FACTS by its opening words; 'text' rewrites it for the card (keep it true to the source, under 200 characters) and 'art' picks the drawing, 'credit' overrides the source line on the card. 'page' is the site page named in the caption (default /topics/).",
-  "start": "2027-01-07",
+  "_about": "Three for Thursday: a weekly Reel (also shared as a Story) of three undated island facts, each the story behind something still on the island today. Approved by Alex Dec 16, 2026: three facts, sea-glass colours, trending music, Thursdays at 5 PM ET, skipped on any special day (specials.json). Sets post in order, one per eligible Thursday from 'start'; add new sets at the end. Each fact is found in events.py FACTS by its opening words; 'text' rewrites it for the card (keep it true to the source, under 200 characters) and 'art' picks the drawing, 'credit' overrides the source line on the card. 'page' is the site page named in the caption (default /thursday/).",
+  "start": "2026-12-17",
   "post_at": "17:00",
   "tagline": ["The story behind", "what\u2019s still here"],
   "sets": [
