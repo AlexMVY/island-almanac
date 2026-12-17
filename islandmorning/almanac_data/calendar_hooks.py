@@ -100,7 +100,7 @@ HOOKS = {
     "04-02": ("2015", "Chappy rejoined by sand"),
     "04-03": ("1932", "Lindbergh search reaches island"),
     "04-04": ("1954", "Coldest April reading"),
-    "04-05": ("2005", "Campground a landmark"),
+    "04-05": ("1933", "The apostrophe comes back"),
     "04-06": ("1909", "Matthew Henson at the North Pole"),
     "04-07": ("1882", "Wreckage on Gay Head shore"),
     "04-08": ("1982", "Coldest April afternoon"),
