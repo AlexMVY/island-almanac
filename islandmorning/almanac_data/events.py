@@ -3629,3 +3629,34 @@ FACTS += [
     ("In August 1913 more than 150 people staged a pageant of island history on the shore of Lake Tashmoo, many playing their own ancestors.", 'Tisbury', 'flag', 'm30_hfn_tis'),
     ("Vineyard Haven's Seamen's Bethel ran a launch, the Helen May, to bring sailors in from ships at anchor for services and sings.", 'Tisbury', 'anchor', 'm30_lair_union'),
 ]
+
+# m31 (Dec 17 2026): leads from Britannica's Martha's Vineyard article and mvy.com's island history
+# page (both secondary overviews), each checked against a stronger source below. Report in project files.
+SOURCES.update({
+    'm31_satinet47': ("Vineyard Gazette, May 27, 1847, 'Home Manufactures' (transcribed in Harvard Forest, Martha's Vineyard Gazette 1846-)", 'https://harvardforest1.fas.harvard.edu/files/MV/Vineyard%20Gazette%201846%20-updated.pdf'),
+    'm31_owen19': ("Vineyard Gazette, Aug. 24, 1962, 'History of Playground' (from county registry and Tisbury records); Tisbury Parks, Owen Park history", 'https://vineyardgazette.com/news/1962/08/24/history-playground'),
+    'm31_gaz38': ("Vineyard Gazette, July 19, 1938, 'Purchase Completed: Vineyard Gazette Is to Occupy Office, Pre-Revolutionary House'", 'https://vineyardgazette.com/news/1938/07/19/purchase-completed-vineyard-gazette-occupy-office-pre-revolutionary-house-fall'),
+    'm31_sound45': ("Gale Huntington, An Introduction to Martha's Vineyard (1969), 'Vineyard Sound in the Days of Sail' (Martha's Vineyard Museum)", 'https://mvmuseum.org/wp-content/uploads/2020/05/Huntington-1969-full.pdf'),
+    'm31_music': ("Phyllis Meras, 'West Tisbury Marks Heart With Connection to Land over Sea,' Vineyard Gazette, June 6, 2011", 'https://vineyardgazette.com/news/2011/06/06/west-tisbury-marks-heart-connection-land-over-sea'),
+    'm31_owen': ("Tisbury Parks, Open Space & Recreation, Owen Park history", 'https://www.tisburyparksandopenspaces.com/owenpark'),
+    'm31_gazbldg': ("Vineyard Gazette, 'Gazette Building Undergoes Renovations,' Oct. 8, 2026; Vineyard Preservation Trust", 'https://vineyardgazette.com/news/business/2026/10/08/gazette-building-undergoes-renovations/'),
+    'm31_townhall': ("MHC Reconnaissance Survey Town Report, Tisbury (1844 Congregational meetinghouse, town hall from 1892); MV Times, Dec. 6, 2022 (1971 Cornell renovation, Murphy murals)", 'https://www.mvtimes.com/2022/12/06/cornell-theater-off-limits-theater/'),
+    'm31_fisher': ("A. Bowdoin Van Riper, '150 Years of Island Industry,' MV Museum Quarterly, Aug. 2020; Vineyard Gazette, July 5, 1966", 'https://mvmuseum.org/wp-content/uploads/2021/01/MVM-Quarterly-August-2020-go-green.pdf'),
+    'm31_fossils': ("'The Secret Life of Clay,' Martha's Vineyard Magazine, Aug. 2017", 'https://mvmagazine.com/category-island-life/history/08/01/secret-life-clay/'),
+    'm31_mill': ("A. Bowdoin Van Riper, '150 Years of Island Industry,' MV Museum Quarterly, Aug. 2020; Vineyard Gazette, Aug. 28, 2014 (from Aug. 18, 1967)", 'https://mvmuseum.org/wp-content/uploads/2021/01/MVM-Quarterly-August-2020-go-green.pdf'),
+})
+DATED += [
+    (5, 27, 1847, "The Gazette praised the satinets and tweeds of Thomas Bradley's new woolen mill in West Tisbury, about 1,800 yards a week, and urged Islanders to buy them.", 'West Tisbury', 'millpond', 'm31_satinet47'),
+    (7, 26, 1919, "Mae Owen arranged to give Tisbury her late husband's harborside land, on condition it be called the William Barry Owen Park.", 'Tisbury', 'vhharbor', 'm31_owen19'),
+    (7, 18, 1938, "The Vineyard Gazette bought the old Benjamin Smith house on South Summer Street, built before the Revolution. It has printed the paper there since 1939.", 'Edgartown', 'newspaper', 'm31_gaz38'),
+    (12, 16, 1845, "The Sow and Pigs lightship's keeper closed his yearly count: 13,814 vessels had passed his station at the mouth of Vineyard Sound, 8,757 of them schooners.", 'Island-wide', 'ship', 'm31_sound45'),
+]
+FACTS += [
+    ("West Tisbury's Music Street is named for the pianos its whaling families bought for their daughters.", 'West Tisbury', 'captainhouse', 'm31_music'),
+    ("Owen Park is named for Vineyard Haven's William Barry Owen, who co-founded Britain's Gramophone Company and bought the 'His Master's Voice' painting of Nipper.", 'Tisbury', 'vhharbor', 'm31_owen'),
+    ("The Gazette's Edgartown office is a 1760s house built by Capt. Benjamin Smith, who led a militia company in the Revolution. The paper is still printed there.", 'Edgartown', 'newspaper', 'm31_gazbldg'),
+    ("Tisbury Town Hall was built as a Congregational church in 1844. Upstairs, the Katharine Cornell Theatre holds Stan Murphy's murals of island life.", 'Tisbury', 'church', 'm31_townhall'),
+    ("Dr. Daniel Fisher's candle works on the Edgartown waterfront was said to be the largest spermaceti candle factory in the country. His 1840 house still stands on Main Street.", 'Edgartown', 'captainhouse', 'm31_fisher'),
+    ("The greensand in the Aquinnah cliffs holds megalodon teeth and whale bones, and even camel and mastodon bones that washed out to sea millions of years ago.", 'Aquinnah', 'cliffs', 'm31_fossils'),
+    ("West Tisbury's Old Mill wove satinet, a tough wool cloth for sailors' coats, until 1873. The last batch was sold as 'real old-fashioned Vineyard Satinet.'", 'West Tisbury', 'millpond', 'm31_mill'),
+]
