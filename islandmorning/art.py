@@ -518,6 +518,54 @@ DRAWINGS.update({
 HOUSES = ("capecod", "saltbox", "shinglecottage", "cottage")
 CHURCH = r"church|meeting.?house|chapel|parish|methodist|baptist|episcopal|congregational|catholic|christian science|ordained|minister|pastor"
 
+# ---- fifth set: school, court, telephone pole, music, sports (Dec 2026) ----
+DRAWINGS.update({
+    "schoolhouse": """
+      <path d="M40 326 L360 326"/>
+      <path d="M96 326 L96 214 L304 214 L304 326"/>
+      <path d="M80 222 L200 150 L320 222"/>
+      <path d="M176 172 L176 108 L224 108 L224 172"/>
+      <path d="M172 108 L200 74 L228 108 Z"/>
+      <path d="M186 150 Q186 120 200 118 Q214 120 214 150 Z" class="a"/>
+      <circle cx="200" cy="154" r="4" class="dot"/>
+      <path d="M182 326 L182 262 L218 262 L218 326 M200 262 L200 326" class="thin"/>
+      <rect x="116" y="244" width="40" height="44" class="thin"/><rect x="244" y="244" width="40" height="44" class="thin"/>
+      <path d="M136 244 L136 288 M116 266 L156 266 M264 244 L264 288 M244 266 L284 266" class="thin"/>
+      <rect x="186" y="190" width="28" height="20" class="thin"/>
+      <path d="M50 326 L50 290 M66 326 L66 290 M82 326 L82 290 M318 326 L318 290 M334 326 L334 290 M350 326 L350 290 M44 304 L88 304 M312 304 L356 304" class="thin"/>""",
+    "courthouse": """
+      <path d="M50 330 L350 330 M64 314 L336 314 M78 298 L322 298"/>
+      <path d="M78 154 L200 86 L322 154 Z"/>
+      <path d="M70 154 L330 154 M84 172 L316 172"/>
+      <path d="M106 172 L106 298 M126 172 L126 298 M164 172 L164 298 M184 172 L184 298 M216 172 L216 298 M236 172 L236 298 M274 172 L274 298 M294 172 L294 298" class="thin"/>
+      <circle cx="200" cy="128" r="14" class="a"/>
+      <path d="M200 40 L200 86 M200 40 L222 48 L200 56" class="thin"/>""",
+    "pole": """
+      <path d="M40 340 L360 340"/>
+      <path d="M200 340 L200 70"/>
+      <path d="M128 104 L272 104 M144 146 L256 146"/>
+      <path d="M128 104 L128 92 M168 104 L168 92 M232 104 L232 92 M272 104 L272 92 M144 146 L144 134 M256 146 L256 134" class="thin"/>
+      <path d="M30 130 Q80 160 128 96 M272 96 Q320 160 370 130 M30 170 Q90 200 144 138 M256 138 Q310 200 370 170" class="thin"/>
+      <path d="M200 120 L300 340" class="thin"/>
+      <circle cx="96" cy="66" r="22" class="a"/>""",
+    "guitar": """
+      <path d="M190 64 L210 64 L212 196 L188 196 Z"/>
+      <path d="M182 40 L218 40 L216 72 L184 72 Z"/>
+      <path d="M176 48 L168 48 M176 62 L168 62 M224 48 L232 48 M224 62 L232 62" class="thin"/>
+      <path d="M200 182 C150 182 136 214 156 242 C118 262 116 330 200 340 C284 330 282 262 244 242 C264 214 250 182 200 182 Z"/>
+      <circle cx="200" cy="246" r="22" class="a"/>
+      <path d="M176 304 L224 304"/>
+      <path d="M194 72 L194 304 M206 72 L206 304" class="thin"/>
+      <path d="M100 110 L100 170 q-12 -10 -24 2 q0 16 24 4 M100 110 L120 126 M310 150 L310 214 q-12 -10 -24 2 q0 16 24 4 M310 150 L336 142 L336 204 q-12 -10 -24 2 q0 16 24 4" class="thin"/>""",
+    "trophy": """
+      <path d="M130 80 L270 80 L262 160 Q254 214 200 222 Q146 214 138 160 Z"/>
+      <path d="M134 104 Q80 104 92 148 Q102 180 142 178 M266 104 Q320 104 308 148 Q298 180 258 178"/>
+      <path d="M200 222 L200 262 M172 262 L228 262 L236 290 L164 290 Z"/>
+      <path d="M140 290 L260 290 L260 330 L140 330 Z"/>
+      <path d="M166 310 L234 310" class="thin"/>
+      <path d="M200 112 L209 134 L232 135 L214 149 L221 171 L200 158 L179 171 L186 149 L168 135 L191 134 Z" class="a"/>""",
+})
+
 # Stories whose generic icon (a flag, a scroll, a book...) gives way to the place itself.
 GENERIC = {"scroll", "book", "cottage", "flag", "compass", "flame", "island", "anchor", "newspaper",
            "ship", "thermometer", "storm", "snow", "lighthouse"}
