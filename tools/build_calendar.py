@@ -183,7 +183,7 @@ PICK = {
     '12-21': (1891, "Vineyard Haven residents met at Charles Strahan'"),
     '12-23': (1974, 'The Wampanoag Tribal Council filed its land clai'),
     '12-24': (1891, 'A company proposed an electric trolley'),
-    '12-31': (1808, "Just before midnight, Edgartown's Baptists woke "),
+    '12-31': (1922, "Vineyard Haven's 1845 Methodist church burned."),
 }
 
 for (m, d), items in dated.items():

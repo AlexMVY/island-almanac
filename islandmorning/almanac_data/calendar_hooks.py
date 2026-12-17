@@ -370,5 +370,5 @@ HOOKS = {
     "12-28": ("1950", "Coldest December reading"),
     "12-29": ("1731", "Relief for Palatine immigrants"),
     "12-30": ("2024", "Pimpneymouse Farm conserved"),
-    "12-31": ("1808", "Baptists wake the town clerk"),
+    "12-31": ("1922", "Methodist church burns"),
 }
