@@ -14,7 +14,7 @@ HOOKS = {
     "01-07": ("1839", "Liberty Pole heroine to Congress"),
     "01-08": ("1996", "Blizzard of '96"),
     "01-09": ("1863", "Sailor George Weldon is a woman"),
-    "01-10": ("1854", "A note tied to an albatross"),
+    "01-10": ("1854", "Shearer Cottage founder born"),
     "01-11": ("1651", "Island's first school opens"),
     "01-12": ("1987", "Cape Poge Light moved by air"),
     "01-13": ("2024", "Record harbor flood"),

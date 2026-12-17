@@ -95,7 +95,7 @@ PICK = {
     '01-03': (1841, 'The whaleship Acushnet sailed under Capt. Valent'),
     '01-07': (1839, 'Mary Hillman of Tisbury, nearly 80, petitioned C'),
     '01-09': (1863, 'Near the Falklands, Capt. John Luce of Tisbury f'),
-    '01-10': (1854, 'Homeward bound, the crew of the ship Three Broth'),
+    '01-10': (1854, 'Charles Shearer was born into slavery'),
     '01-21': (2020, "The Steamship Authority's online opening for sum"),
     '01-27': (1984, "An appeals court upheld the Allens' title to All"),
     '01-28': (1912, 'Jackson Pollock was born. Through 1937 he spent '),
