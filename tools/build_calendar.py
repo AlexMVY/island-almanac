@@ -151,7 +151,7 @@ PICK = {
     '07-29': (1908, 'Camping near Menemsha, the Harris family logged '),
     '08-01': (1827, "The first known camp meeting on Martha's Vineyar"),
     '08-04': (1941, 'At dawn in Menemsha Bight, President Roosevelt s'),
-    '08-07': (1992, 'The Queen Elizabeth 2 ran onto uncharted rocks s'),
+    '08-07': (2024, 'George Clinton brought Parliament-Funkadelic'),
     '08-08': (2004, 'Vern Laux spotted a red-footed falcon over Katam'),
     '08-09': (2019, 'The first Beach Road Weekend festival opened in '),
     '08-25': (2011, 'Hurricane Irene scrubbed the Bucket Regatta'),

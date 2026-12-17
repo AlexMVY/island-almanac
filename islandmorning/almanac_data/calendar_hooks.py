@@ -224,7 +224,7 @@ HOOKS = {
     "08-04": ("1941", "FDR slips off to meet Churchill"),
     "08-05": ("1874", "First train can't make the turn"),
     "08-06": ("1879", "Tabernacle dedicated"),
-    "08-07": ("1992", "QE2 runs aground"),
+    "08-07": ("2024", "George Clinton plays the Strand"),
     "08-08": ("2004", "A first for North America"),
     "08-09": ("2019", "First Beach Road Weekend"),
     "08-10": ("1918", "U-boat sinks the Progress"),
