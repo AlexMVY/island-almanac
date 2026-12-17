@@ -338,6 +338,21 @@ TOPICS = [
     ("war", "Martha's Vineyard in Wartime", "Wartime",
      "The Revolution, the Civil War and the world wars as the island lived them.",
      r"revolution|british|grey'?s raid|civil war|union soldier|confederate|world war|d-day|v-e day|armistice|navy|air station|liberty pole", None),
+    ("famous-visitors", "Famous Visitors to Martha's Vineyard", "Famous visitors",
+     "Presidents, writers, artists and performers who came to the Vineyard, and the ones who stayed.",
+     r"president (?:ulysses|chester arthur|franklin roosevelt|roosevelt|kennedy|nixon|clinton|obama)|former president|presidential visit"
+     r"|vice president calvin coolidge|eleanor roosevelt|michelle obama|\bobamas\b|\bclintons\b|jacqueline kennedy|lindbergh"
+     r"|frederick douglass|dorothy west|carly simon|james taylor|spike lee|george clinton|cagney|ted danson|princess diana"
+     r"|king hussein|althea gibson|matthew henson|ethel waters|burleigh|paul robeson|clayton powell|thomas hart benton"
+     r"|jackson pollock|mccullough|buchwald|john hersey|edward (?:w\. )?brooke|katharine cornell|alexander graham bell"
+     r"|ray ellis|willy mason|huntington|suydam cutting|mailou jones|james walker tufts|edward rowe snow"
+     r"|judy blume|mike wallace|scotty\" reston|leopold mannes|jessica b\. harris|eddie heywood|\bbeck\b", None),
+    ("farms", "Martha's Vineyard Farms and Food", "Farms & food",
+     "Sheep, cattle, grist mills and the Ag Fair: the island's farms, and what islanders have grown, caught and eaten.",
+     r"\bfarms?\b|farmers?\b|agricultur|\bag fair|\bag hall|grange hall|sheep|oxen|cattle|\bcows?\b|dairy|creamery|cheese"
+     r"|nancy luce|bantam|grist ?mill|\bold mill|\bmill (?:brook|privilege|site)|\bcorn\b|\bwool|satinet|\bhay\b|\bpig\b|\bpork"
+     r"|cranberr|winery|vineyards closed|wine (?:festival|region)|\bbeer\b|\bwine\b|grocery|grain store|general store|\balley's"
+     r"|fish market|fudge|restaurant|food historian|meat ball|scallop|quahog|oyster|lobster", None),
     ("edgartown", "Edgartown History", "Edgartown", "Stories from Edgartown.", None, {"Edgartown"}),
     ("chappaquiddick", "Chappaquiddick History", "Chappaquiddick",
      "Stories from Chappaquiddick, Edgartown's island across the harbor: Cape Poge, Wasque, Norton Point and the Chappy ferry.",
@@ -356,6 +371,10 @@ EXCLUDE = {
     "shipwrecks": r"drug store|went ashore and named|waterfront|hellcat|lifesaving station went into",
     "ferries": r"telegraph cable|snow closed the airport",
     "chappaquiddick": r"film festival",
+    "famous-visitors": r"^[^.]*\bdied\b|lindbergh baby|chappaquiddick accident|naacp|blizzard|which puppy|red gate farm|parkland",
+    "farms": (r"^[^.]*\bdied\b|wind farm|farm neck|farm pond|married|obama|lindbergh|mccullough|red gate|paris|pygmy|briers|film festival"
+              r"|carly simon|christmas|\blens\b|windlass|privateer|\bsued\b|cow bay|heath hen|no nukes|nautilus|hurricane|bookstore"
+              r"|swordfish|derby|wreck|aground|\bsank\b|\bsunk\b"),
     "edgartown": r"^(?!.*film festival).*(?:chappaquiddick|\bchappy\b|cape poge|wasque|norton point|mytoi|dike bridge)",   # Chappaquiddick has its own page
 }
 
@@ -394,7 +413,7 @@ def build_topics(urls):
             '<p class="lede">Island history gathered by subject and by town, each as a timeline with sources.</p>'
             f'<ul class="events">{"".join(cards)}</ul>')
     (SITE / "topics" / "index.html").write_text(page("/topics/", "Martha's Vineyard History by Topic · Island Almanac",
-        "Martha's Vineyard history by subject: lighthouses, whaling, shipwrecks, Jaws, storms, Wampanoag history, ferries, wartime and each town.",
+        "Martha's Vineyard history by subject: lighthouses, whaling, shipwrecks, Jaws, storms, Wampanoag history, ferries, wartime, famous visitors, farms and food, and each town.",
         body, [("Island Almanac", "/"), ("Topics", "/topics/")], collection=True))
     urls.append((f"{BASE}/topics/", "0.8"))
     return len(cards)

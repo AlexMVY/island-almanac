@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="120" height="120"><style>
+  path, rect, circle, ellipse { fill: none; stroke: #042C53; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+  .thin { stroke-width: 4; }
+  .bold { stroke-width: 12; }
+  .a { fill: #EF9F27; stroke: #042C53; stroke-width: 5; }
+  .dot { fill: #042C53; }
+  .island { fill: none; }
+  .accentline { stroke: #EF9F27; stroke-width: 12; }
+</style>
+      <path d="M100 330 L100 200 L140 150 L260 150 L300 200 L300 330 Z"/>
+      <path d="M90 206 L140 144 L260 144 L310 206"/>
+      <path d="M160 330 L160 240 L240 240 L240 330 M160 240 L240 330 M240 240 L160 330"/>
+      <path d="M185 190 L215 190 L215 214 L185 214 Z"/>
+      <circle cx="320" cy="90" r="26" class="a"/>
+      <path d="M40 330 L360 330 M60 330 q10 -30 20 0 M330 330 q10 -30 20 0" class="thin"/></svg>
