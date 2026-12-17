@@ -29,7 +29,16 @@ gaps = [day for day in days if (day.month, day.day) not in dated]
 rng = random.Random(1602)                      # fixed seed: same calendar every build
 
 # Days already posted keep their entry, so nothing that went out repeats later in the year.
-LOCKED = {"12-06", "12-07", "12-08", "12-09", "12-10", "12-11", "12-12", "12-13", "12-14"}
+# Every date from the first post (Dec 6, 2026) through today, Eastern time, locks itself,
+# so the list never goes stale. Once a full year has posted, every day is locked.
+FIRST_POST = dt.date(2026, 12, 6)
+try:
+    from zoneinfo import ZoneInfo
+    _today = dt.datetime.now(ZoneInfo("America/New_York")).date()
+except Exception:
+    _today = dt.date.today()
+LOCKED = {(FIRST_POST + dt.timedelta(n)).strftime("%m-%d")
+          for n in range(min(366, max(0, (_today - FIRST_POST).days + 1)))}
 kept = {}
 if OUT.exists():
     with OUT.open() as f:
