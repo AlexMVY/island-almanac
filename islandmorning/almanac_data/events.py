@@ -3074,7 +3074,7 @@ SOURCES.update({
     'm20_20220806_348': ('College Baseball Daily', 'https://www.collegebaseballdaily.com/2022/08/06/marthas-vineyard-wins-2022-necbl-title/'),
     'm20_20120807_350': ("Martha's Vineyard Magazine — African American Film Fest Marks Ten Years", 'https://mvmagazine.com/category-island-life/arts-industry/07/26/african-american-film-fest-marks-ten-years/'),
     'm20_20220807_352': ("Academy of Achievement, 'David McCullough'", 'https://achievement.org/achiever/david-mccullough/'),
-    'm20_20240807_353': ("Martha's Vineyard Times coverage via Storm Ascher mirror (first on-island performance); Inkwell Inspirations and Oak Bluffs Parks Commission minutes (2024 date)", 'https://stormascher.com/blog/inkwell-inspirations-hosts-inaugural-august-program-marthas-vineyard-times'),
+    'm20_20240807_353': ("Martha's Vineyard Times, Inkwell Inspirations hosts inaugural August program, 2024", 'https://stormascher.com/blog/inkwell-inspirations-hosts-inaugural-august-program-marthas-vineyard-times'),
     'm20_20100808_354': ('Television Academy (date, Edgartown home, Hud Oscar); Partners In Health family statement (island she so loved)', 'https://www.televisionacademy.com/features/news/news/emmy-nominated-actress-patricia-neal-dies'),
     'm20_20190809_356': ('Grateful Web — inaugural Beach Road Weekend announcement', 'https://www.gratefulweb.com/articles/inaugural-marthas-vineyard-festival-to-feature-phil-lesh-and-friends-john-fogerty-grace-potter-dispatch-and-more/'),
     'm20_20250809_357': ('Black Enterprise post-event festival coverage', 'https://www.blackenterprise.com/marthas-vineyard-african-american-film-festival/'),
