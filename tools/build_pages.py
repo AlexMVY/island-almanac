@@ -241,6 +241,15 @@ def clip(text: str, n: int = 155) -> str:
     return text if len(text) <= n else text[:n - 1].rsplit(" ", 1)[0].rstrip(",;:") + "…"
 
 
+def facts_n(n: int) -> str:
+    return f"{n} Fact" if n == 1 else f"{n} Facts"
+
+
+def seo_title(*options: str) -> str:
+    """First option that fits a search-result title (about 62 characters), else the shortest."""
+    return next((o for o in options if len(o) <= 62), min(options, key=len))
+
+
 def topics_for(text: str, town: str) -> list[tuple[str, str]]:
     """Topic hubs a story belongs to (slug, label)."""
     out = []
@@ -287,12 +296,14 @@ def page(path: str, title: str, desc: str, body: str, crumbs: list[tuple[str, st
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{url}">
 <meta property="og:title" content="{esc(title)}">
+<meta name="twitter:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:type" content="article">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{BASE}{og_image or '/brand/og.png'}">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:description" content="{esc(desc)}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link href="/brand/fonts/fonts.css" rel="stylesheet">
 <style>{CSS}</style>
@@ -403,8 +414,11 @@ def build_topics(urls):
         path = f"/topics/{slug_}/"
         out = SITE / "topics" / slug_ / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
-        full = f"{title}: A Timeline · Island Almanac"
-        out.write_text(page(path, full if len(full) <= 62 else f"{title} · Island Almanac", lede, body,
+        n_f = facts_n(len(dated))
+        head = f"{title}: {n_f}" if "History" in title else f"{title}: History and {n_f}"
+        seo_desc = (f"{title}: {len(dated)} dated facts from island history, {dated[0][0]} to {dated[-1][0]}, "
+                    f"with sources. {desc}")
+        out.write_text(page(path, seo_title(f"{head} · Island Almanac", head, f"{title}: {n_f}"), seo_desc, body,
                             [("Island Almanac", "/"), ("Topics", "/topics/"), (label, path)],
                             stories=[story(y, m, d, t, town, key) for y, m, d, t, town, key, _a in dated]))
         urls.append((f"{BASE}{path}", "0.7"))
@@ -450,12 +464,16 @@ def build():
             gentle = [ev for ev in evs if (m, d, ev[0]) not in SOMBER] or evs
             listing = f'<ol class="cards">{items}</ol>'
             frame_year = max(y for y, *_ in gentle)
-            desc = f"What happened on Martha's Vineyard on {name}? {gentle[-1][1]}"
+            desc = (f"{facts_n(len(evs)).lower()} from Martha's Vineyard history on {name}, {span}. {gentle[-1][1]}"
+                    if len(evs) > 1 else f"What happened on Martha's Vineyard on {name}? {gentle[-1][1]}")
+            day_title = seo_title(f"{name} in Martha's Vineyard History: {facts_n(len(evs))} · Island Almanac",
+                                  f"{name} in Martha's Vineyard History: {facts_n(len(evs))}")
         else:
             lede = f"No dated event from Martha's Vineyard history is on record for {name} yet."
             listing = '<p>Know a story for this date? <a href="https://www.instagram.com/island_almanac/">Send it on Instagram</a>.</p>'
             frame_year = 1990
             desc = f"Martha's Vineyard on {name}: Edgartown weather records and island history from Island Almanac."
+            day_title = f"{name} in Martha's Vineyard History · Island Almanac"
         rec_html = ("<div class=\"box\"><strong>Edgartown weather on " + esc(name) + "</strong><ul>"
                     + "".join(f"<li>{esc(r)}</li>" for r in recs) + "</ul></div>") if recs else ""
         sun_html = daylight(m, d, name)
@@ -495,7 +513,7 @@ def build():
         path = f"/on-this-day/{slug(m, d)}/"
         out = SITE / path.strip("/") / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(page(path, f"{name} in Martha's Vineyard History · Island Almanac", desc, body,
+        out.write_text(page(path, day_title, desc, body,
                             [("Island Almanac", "/"), ("On this day", "/on-this-day/"), (name, path)],
                             stories=[story(y, m, d, t, town, k) for y, t, town, k, _a in evs],
                             og_image=f"/share/{m:02d}-{d:02d}.jpg"))
@@ -565,8 +583,9 @@ addEventListener("scroll",mark,{{passive:true}});mark()}})()</script>"""
         path = f"/year/{y}/"
         out = SITE / "year" / str(y) / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(page(path, f"Martha's Vineyard in {y} · Island Almanac",
-                            f"What happened on Martha's Vineyard in {y}: {evs[0][2]}", body,
+        out.write_text(page(path, seo_title(f"{y} in Martha's Vineyard History: {facts_n(len(evs))} · Island Almanac",
+                                            f"{y} in Martha's Vineyard History: {facts_n(len(evs))}"),
+                            f"{facts_n(len(evs)).lower()} from Martha's Vineyard history in {y}: {evs[0][2]}", body,
                             [("Island Almanac", "/"), ("By year", "/year/"), (str(y), path)],
                             stories=[story(y, m, d, t, town) for m, d, t, town in evs]))
         urls.append((f"{BASE}{path}", "0.5"))
