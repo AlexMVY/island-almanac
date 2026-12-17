@@ -178,11 +178,11 @@ PICK = {
     '11-29': (1908, 'Adam Clayton Powell Jr. was born. He and his wif'),
     '11-30': (1667, 'Rev. John Cotton left the Vineyard for Plymouth '),
     '12-15': (1882, 'The Gazette announced a lending library at Quits'),
-    '12-18': (1931, 'The rumrunner Nola refused to stop off Gay Head,'),
+    '12-18': (2019, 'Chilmark Chocolates closed after 33 years'),
     '12-19': (1715, "Referees ruled that Chappaquiddick's Native peop"),
     '12-21': (1891, "Vineyard Haven residents met at Charles Strahan'"),
     '12-23': (1974, 'The Wampanoag Tribal Council filed its land clai'),
-    '12-24': (1891, 'In a mild December, George Burgess picked a dand'),
+    '12-24': (1891, 'A company proposed an electric trolley'),
     '12-31': (1808, "Just before midnight, Edgartown's Baptists woke "),
 }
 
