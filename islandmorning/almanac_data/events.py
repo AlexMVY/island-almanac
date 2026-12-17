@@ -2680,7 +2680,6 @@ DATED += [
     (1, 30, 1907, "Polly Hill was born. Her family's West Tisbury farm became the Polly Hill Arboretum, famed for its North Tisbury azaleas.", 'West Tisbury', 'flower', 'm20_19070130_46'),
     (1, 30, 2001, 'A Cape Air flight crashed in the woods short of the Vineyard airport runway. The pilot and passenger were badly hurt but survived.', 'West Tisbury', 'plane', 'm20_20010130_47'),
     (2, 2, 1883, 'Cottage City officials came to remove Eunice Rocker, a Chappaquiddick woman of African and Wampanoag descent, from her Campground home. She resisted.', 'Oak Bluffs', 'campground', 'm20_18830202_49'),
-    (2, 6, 1849, 'The schooner Rialto sailed from Holmes Hole for the California gold fields. Each member of her mining company later got a $2,200 dividend.', 'Tisbury', 'ship', 'm20_18490206_51'),
     (2, 8, 1762, "A new law sent the county's October court to Tisbury instead of Edgartown, a compromise that pleased neither town.", 'Island-wide', 'scroll', 'm20_17620208_52'),
     (2, 9, 1888, 'The Herald joked that the government trespassed every time it entered the Vineyard Haven Marine Hospital, which had no land of its own.', 'Tisbury', 'newspaper', 'm20_18880209_53'),
     (2, 9, 1888, "The Sons of Martha's Vineyard club in Boston moved to petition Congress for a Vineyard Haven breakwater.", 'Tisbury', 'vhharbor', 'm20_18880209_54'),
@@ -2770,7 +2769,6 @@ DATED += [
     (3, 4, 1949, 'The state let Dukes County spend up to $10,000 a year advertising the island and running information booths.', 'Island-wide', 'newspaper', 'm20_19490304_81'),
     (3, 5, 1946, 'A Navy Bearcat practicing carrier landings ran off the runway and flipped. The pilot was pulled out with minor injuries.', 'West Tisbury', 'plane', 'm20_19460305_82'),
     (3, 6, 2002, 'Chilmark broke ground to expand its library in a 1790 house, bought from the estate of Katie West, among the last who knew island sign language.', 'Chilmark', 'book', 'm20_20020306_84'),
-    (3, 7, 1870, 'Sirson Coffin became postmaster of the new Vineyard Grove post office, opened for the camp-meeting crowds.', 'Oak Bluffs', 'campground', 'm20_18700307_85'),
     (3, 9, 1855, "A state resolve named commissioners to draw the line between Gay Head's Wampanoag lands and Chilmark, following Squibnocket Pond and an old stone wall.", 'Aquinnah', 'stonewall', 'm20_18550309_86'),
     (3, 9, 1883, 'Charles Hine was licensed to build a causeway and bridge from Little Neck to the beach between Vineyard Haven Harbor and Lagoon Pond.', 'Tisbury', 'dikebridge', 'm20_18830309_87'),
     (3, 10, 1920, 'The cutter Acushnet towed the abandoned, leaking steamer Guilford, worth $630,000, into Vineyard Haven.', 'Tisbury', 'ship', 'm20_19200310_88'),
@@ -3041,7 +3039,6 @@ DATED += [
     (7, 9, 1942, "The steamer Naushon, 'Queen of the Island Fleet,' was taken for war service with less than a day's notice.", 'Island-wide', 'ferry', 'm20_19420709_290'),
     (7, 10, 1939, 'Jessie Benton was born. She spent every year of her life at the family home in Chilmark.', 'Chilmark', 'greatplain', 'm20_19390710_291'),
     (7, 10, 2018, 'Five electric buses arrived for the Vineyard Transit Authority, replacing diesel.', 'Island-wide', 'train', 'm20_20180710_293'),
-    (7, 11, 1833, "Today's Vineyard Playhouse was dedicated as a Methodist meeting house, built for $2,000.", 'Tisbury', 'church', 'm20_18330711_294'),
     (7, 11, 2012, 'The fishing boat Sherry Ann went aground at Squibnocket. The crew got ashore, and salvage had to work around nesting plovers.', 'Chilmark', 'ship', 'm20_20120711_296'),
     (7, 12, 1724, 'Chilmark minister William Homes wrote of raising the new meetinghouse, and a young man who fell from the third story and lived.', 'Chilmark', 'church', 'm20_17240712_297'),
     (7, 12, 1812, 'Weeks into the War of 1812, Tisbury chose a nine-man Committee of Safety instead of backing the government.', 'Tisbury', 'flag', 'm20_18120712_298'),
@@ -3594,4 +3591,41 @@ DATED += [
     (5, 7, 1975, "Tisbury created the island's first historic district on William Street, the hillside of captains' houses the Great Fire of 1883 had spared.", 'Tisbury', 'captainhouse', 'm29_19750507'),
     (4, 14, 1987, "After three defeats in the 1970s, Edgartown voted 251 to 14 to create a historic district around its old captains' houses.", 'Edgartown', 'captainhouse', 'm29_19870414'),
     (4, 8, 2003, 'Oak Bluffs voters unanimously created the Cottage City Historic District, protecting 386 Victorian houses and 12 parks.', 'Oak Bluffs', 'gingerbread', 'm29_20030408'),
+]
+
+# m30 (Dec 16 2026): from history.vineyard.net (Chris Baer's Dukes County history site; report in
+# project files). Also dropped: the Feb 6, 1849 Rialto card (Feb 7 is backed by two sources) and
+# duplicate cards for Mar 7, 1870 and Jul 11, 1833.
+SOURCES.update({
+    'm30_forrett': ("James Forrett's deed to Thomas Mayhew, Oct 23, 1641, in Hough, Papers Relating to the Island of Nantucket (1856); Banks, History of Martha's Vineyard I, 82-83", 'https://archive.org/details/papersrelating00houg'),
+    'm30_vines': ("Richard Vines's grant to Thomas Mayhew, Oct 25, 1641, in Hough, Papers Relating to the Island of Nantucket (1856); Banks, History of Martha's Vineyard I, 82-83", 'https://archive.org/details/papersrelating00houg'),
+    'm30_shire': ("Banks, History of Martha's Vineyard I, 271-273, The Shire Town (citing Acts and Resolves, Mass. Bay, I, 73)", 'http://history.vineyard.net/dukes/bnk1_271.htm'),
+    'm30_police': ("Chris Baer, Main Street, Vineyard Haven, Site 28 1/2: The Police Office Alley; Mrs. Howes Norris, Sketches of Old Homes in Our Village (DAR, 1921), reference notes", 'http://history.vineyard.net/mainst/six/28-5/index.html'),
+    'm30_hfn_tis': ("Henry Franklin Norton, The History of Tisbury, in Martha's Vineyard (1923)", 'http://history.vineyard.net/hfnorton/tisbury.htm'),
+    'm30_sketches': ("Mrs. Howes Norris, Sketches of Old Homes in Our Village (DAR, 1921)", 'http://history.vineyard.net/sketches.htm'),
+    'm30_manter': ("Chris Baer, Main Street, Vineyard Haven: North of Drummer Lane (notes by Stan Lair and Walter Renear)", 'http://history.vineyard.net/mainst/seven/36plus/index.html'),
+    'm30_lair_north': ("Stan Lair, From Martha's Vineyard National Bank to Around West Chop (oral history, transcribed 1996)", 'http://history.vineyard.net/fmmvnb.htm'),
+    'm30_name': ("Charles E. Banks, What Is the Correct Name of the Vineyard? (History of Martha's Vineyard I, 73-77)", 'http://history.vineyard.net/banks1na.htm'),
+    'm30_gaz49': ("John Hayward, A Gazetteer of Massachusetts (1849), Dukes County", 'http://history.vineyard.net/dukes/gaz49.htm'),
+    'm30_1870': ("1870 U.S. Census, Social Statistics of the County of Dukes County", 'http://history.vineyard.net/dukes1870.htm'),
+    'm30_lair_union': ("Stan Lair, Union Street, Water Street, Beach Road, and Beach Street (oral history, May 16, 1979)", 'http://history.vineyard.net/union.htm'),
+})
+DATED += [
+    (10, 23, 1641, "Lord Stirling's agent granted Thomas Mayhew and his son the right to settle 'Martins Vinyard and Elizabeth Isles,' ten days after selling them Nantucket.", 'Island-wide', 'scroll', 'm30_forrett'),
+    (10, 25, 1641, "To be doubly sure, Mayhew got a second grant for 'Capawock alias Martins Vineyard' from Richard Vines, agent of the rival claimant Sir Ferdinando Gorges.", 'Island-wide', 'scroll', 'm30_vines'),
+    (11, 25, 1692, "A new Massachusetts law named Edgartown as the place for the county's courts, the first official word that it was the shire town.", 'Edgartown', 'scroll', 'm30_shire'),
+]
+FACTS += [
+    ("Tisbury's police station, first used in 1965, stands about where the Great House stood, the Chase family's tavern and the village's center for a century.", 'Tisbury', 'saltbox', 'm30_police'),
+    ("Huzzelton's Head is named for Francis Usselton, said to be the first Englishman at Holmes Hole. He left after buying land without Mayhew's leave.", 'Tisbury', 'vhharbor', 'm30_hfn_tis'),
+    ("The first house on Vineyard Haven's William Street was Capt. Richard Luce's, built in 1833.", 'Tisbury', 'captainhouse', 'm30_sketches'),
+    ("Joseph Claghorn's Holmes Hole tavern sign, dated 1792 and painted with beer mugs and a funnel, hung in Vineyard Haven's DAR building by 1921.", 'Tisbury', 'saltbox', 'm30_sketches'),
+    ("E. H. Manter's little shoe shop on Vineyard Haven's Main Street was moved at least four times. By 2002 it was a paint store on Lagoon Pond Road.", 'Tisbury', 'shinglecottage', 'm30_manter'),
+    ("The Vineyard Haven Yacht Club building began as a beach casino, with bathhouses downstairs and a dance hall upstairs.", 'Tisbury', 'sailboat', 'm30_lair_north'),
+    ("Dutch mapmakers labeled the Vineyard 'Texel,' after an island off the Netherlands. A 1688 English map called it 'Maertens Wyngert.'", 'Island-wide', 'compass', 'm30_name'),
+    ("In 1849 the Vineyard, the Elizabeth Islands and Nomans Land had about 11,000 sheep, and wool and woolen cloth were shipped off-island every year.", 'Island-wide', 'sheep', 'm30_gaz49'),
+    ("In 1870 the Vineyard Gazette, the county's only newspaper, printed about 850 copies a week.", 'Edgartown', 'newspaper', 'm30_1870'),
+    ("Opera star Lillian Nordica, descended from Vineyard Nortons, Mayhews, Allens and Athearns, sang for her island cousins at Vineyard Haven's Methodist church in 1908.", 'Tisbury', 'church', 'm30_hfn_tis'),
+    ("In August 1913 more than 150 people staged a pageant of island history on the shore of Lake Tashmoo, many playing their own ancestors.", 'Tisbury', 'flag', 'm30_hfn_tis'),
+    ("Vineyard Haven's Seamen's Bethel ran a launch, the Helen May, to bring sailors in from ships at anchor for services and sings.", 'Tisbury', 'anchor', 'm30_lair_union'),
 ]
