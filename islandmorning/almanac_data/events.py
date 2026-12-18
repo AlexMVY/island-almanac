@@ -84,7 +84,7 @@ DATED = [
     (6, 2, 1907, "Writer Dorothy West was born. She later wrote a weekly column about Oak Bluffs life.", "Oak Bluffs", "book", "w_west"),
     (6, 8, 1671, "Edgar, the three-year-old whose name Edgartown carries, died. The town was incorporated a month later.", "Edgartown", "anchor", "w_edg"),
     (6, 15, 1987, "Gay Head, Edgartown, East Chop and West Chop lights were all added to the National Register on the same day.", "Island-wide", "lighthouse", "w_ghl"),
-    (6, 20, 1975, "Jaws opened in theaters, with Edgartown playing Amity.", "Edgartown", "fin", "w_jaws"),
+    (6, 20, 1975, "Jaws opened in theaters. On the island, 1,000 people filled two sold-out benefit showings at the Island Theatre in Oak Bluffs, raising about $9,500 for the hospital.", "Oak Bluffs", "fin", "m34_premiere75"),
     (7, 8, 1671, "Great Harbor was incorporated as Edgartown, named by New York's governor for the Duke of York's young son Edgar. Tisbury was chartered the same day.", "Edgartown", "scroll", "bk2_edg1671"),
     (7, 18, 1855, "Caleb King won the contract to build Gay Head's new brick tower and keeper's house.", "Aquinnah", "lighthouse", "w_ghl"),
     (8, 1, 1948, "Foster B. Silva of Chappaquiddick took over the Chappy ferry service.", "Edgartown", "ferry", "w_edg"),
@@ -3720,4 +3720,49 @@ FACTS += [
     ("James Cagney bought a Chilmark farm in 1936. The taxes were $39 a year, which he called an ideal place to land if the movie business ever dropped him.", 'Chilmark', 'barn', 'm33_cagney'),
     ("Adam Clayton Powell Jr. first stayed at Shearer Cottage at 12, in 1921. In 1933 he came back there on his honeymoon.", 'Oak Bluffs', 'cottage', 'm33_shearer'),
     ("In the 1970s Lionel Richie and the Commodores stayed at Shearer Cottage, managed by a Shearer grandson, and tried out their act in island clubs.", 'Oak Bluffs', 'guitar', 'm33_shearer'),
+]
+
+# m34 (Dec 18 2026): more whaling and Jaws stories, each checked against a contemporary or archival source.
+# Report: project files vetting/whaling-jaws-2026-12-18.md
+SOURCES.update({
+    'm34_spielberg74': ("Vineyard Gazette, '\"Quaint\" Island Ripe for Shark Savagery and Big Movie Stardom,' March 8, 1974", 'https://vineyardgazette.com/news/1974/03/08/quaint-island-ripe-shark-savagery-and-big-movie-stardom'),
+    'm34_selectmen74': ("Vineyard Gazette, 'Jaws Survives a Showdown with Real-Life Selectmen,' April 26, 1974", 'https://vineyardgazette.com/news/1974/04/26/jaws-survives-showdown-real-life-selectmen'),
+    'm34_premiere75': ("Vineyard Gazette, 'Jaws Opens in Its Birthplace, to Capacity Benefit Audiences,' June 20, 1975", 'https://vineyardgazette.com/news/1975/06/20/jaws-opens-its-birthplace-capacity-benefit-audiences'),
+    'm34_revenge': ("Wikipedia: Jaws: The Revenge (production); Vineyard Gazette, Jan. 9, 1987, reprinted Jan. 11, 2024", 'https://en.wikipedia.org/wiki/Jaws:_The_Revenge'),
+    'm34_jaws2': ("Wikipedia: Jaws 2 (filming), citing The Jaws 2 Log (1978)", 'https://en.wikipedia.org/wiki/Jaws_2'),
+    'm34_alves': ("Martha's Vineyard Magazine, 'Hippies with Hammers,' June 20, 2025", 'https://mvmagazine.com/news/2025/06/20/hippies-hammers'),
+    'm34_benchley': ("AFI Catalog: Jaws (1975)", 'https://catalog.afi.com/Film/55193-JAWS'),
+    'm34_morgan41': ("Mystic Seaport, Synopsis of the Voyages of the Charles W. Morgan; Vineyard Gazette, June 20, 2014", 'https://library.mysticseaport.org/info/ib66-1'),
+    'm34_hattie': ("Vineyard Gazette, 'For Whaling Captains, Diversity Flourished,' Aug. 16, 2018; MV Museum Quarterly, Feb. 2021", 'https://vineyardgazette.com/news/2018/08/16/whaling-captains-diversity-flourished'),
+    'm34_belain': ("National Park Service, New Bedford Communities of Whaling (2022), ch. 4; MV Museum, Joseph Belain portrait", 'https://www.nps.gov/nebe/learn/historyculture/upload/NEBE_Ethnographic_1825-1925_FY22_508.pdf'),
+    'm34_smalley': ("National Park Service, New Bedford Communities of Whaling (2022), ch. 4", 'https://www.nps.gov/nebe/learn/historyculture/upload/NEBE_Ethnographic_1825-1925_FY22_508.pdf'),
+    'm34_pease': ("Dukes County Intelligencer, Nov. 1979 (quoting the Gazette death notice)", 'https://mvmuseum.org/wp-content/uploads/2020/04/1979-D-Nov.pdf'),
+    'm34_aurora': ("Joan Druett, 'Rough Medicine: Doctoring the Whalemen,' Dukes County Intelligencer, Nov. 1988", 'https://mvmuseum.org/wp-content/uploads/2020/04/1988-D-Nov.pdf'),
+    'm34_bodfish91': ("Hartson H. Bodfish, 'A Letter Home from Herschel Island, 1891,' Dukes County Intelligencer, Feb. 1967", 'https://mvmuseum.org/wp-content/uploads/2020/04/1967-A-Feb.pdf'),
+    'm34_hector': ("Vineyard Gazette, Oct. 14, 1853, as reprinted in Lewis Holmes, The Arctic Whaleman (1857)", 'https://www.gutenberg.org/cache/epub/43959/pg43959-images.html'),
+    'm34_mattapoisett': ("Vineyard Gazette, 'Riches of Whaling Industry Came to Frigid End,' July 30, 1999", 'https://vineyardgazette.com/news/1999/07/30/riches-whaling-industry-came-frigid-end-vineyard-captains-lost-ships-alaska'),
+    'm34_voyages': ("MV Museum Quarterly, 'The Last Voyage of Captain William Martin,' Feb. 2021", 'https://mvmuseum.org/wp-content/uploads/2021/09/MVMQ-Feb-May-2021-Go-Green-editionLowRes.pdf'),
+    'm34_ru207': ("Martha's Vineyard Museum, Whaling and the Vineyard finding aid (Record Unit 207)", 'https://www.mvmuseum.org/fa_pdfs/RU%20207--Whaling.pdf'),
+})
+DATED += [
+    (3, 6, 1974, "At the Kelley House, young director Steven Spielberg told islanders he'd film Jaws here. \"We want a small island, because we want to give the feeling that the shark is absolutely everywhere.\"", 'Edgartown', 'fin', 'm34_spielberg74'),
+    (4, 24, 1974, "Jaws nearly sailed home before a frame was shot. Caught without permits, Universal's manager told Edgartown's selectmen he might as well pack up. By nightfall a deal was struck.", 'Edgartown', 'fin', 'm34_selectmen74'),
+    (2, 2, 1987, "Jaws: The Revenge started filming in snowy Edgartown, the third time the town played Amity. Extras wore winter coats for a change.", 'Edgartown', 'fin', 'm34_revenge'),
+    (9, 6, 1841, "The Charles W. Morgan sailed on her first whaling voyage under Edgartown's Capt. Thomas Norton, her crew full of Vineyarders. She is now the last wooden whaleship afloat.", 'Edgartown', 'ship', 'm34_morgan41'),
+    (11, 18, 1894, "The little schooner Hattie E. Smith came home to Edgartown with her sperm oil. No whaling voyage ever sailed from the Vineyard again.", 'Edgartown', 'whale', 'm34_hattie'),
+    (10, 20, 1926, "Joseph G. Belain of Gay Head died at 77. In more than 50 years of whaling he rose from harpooner to master. At his funeral, it's said, a pigeon landed on his casket and stayed.", 'Aquinnah', 'whale', 'm34_belain'),
+    (3, 7, 1961, "Amos Smalley died at Gay Head at 84. The harpooner who killed a white whale in 1902 had been introduced at the Moby Dick premiere as 'the man who killed Moby Dick.'", 'Aquinnah', 'whale', 'm34_smalley'),
+    (9, 9, 1870, "Valentine Pease died at his Edgartown home, aged 72. As captain of the Acushnet he had taken a young Herman Melville whaling.", 'Edgartown', 'captainhouse', 'm34_pease'),
+    (11, 5, 1837, "The whaleship Aurora sailed from Edgartown. While she waited out a gale, her young surgeon pulled two teeth for a lighthouse keeper's little daughter.", 'Edgartown', 'whale', 'm34_aurora'),
+    (2, 8, 1891, "Wintering at Herschel Island, among the first whalers to stay through an Arctic winter on purpose, West Tisbury's Hartson Bodfish wrote his mother he was 'trying to kill time.'", 'West Tisbury', 'whale', 'm34_bodfish91'),
+]
+FACTS += [
+    ("In 1832 a sperm whale took Edgartown captain John O. Morse's whaleboat in its mouth and shook it to pieces. His Edgartown mate, Thomas Norton, killed it on the second try.", 'Edgartown', 'whale', 'm34_hector'),
+    ("The Edgartown Yacht Club stands on Osborn's Wharf, where the old whaling bark Mattapoisett lay rotting after her last voyage from Edgartown in 1886.", 'Edgartown', 'sailboat', 'm34_mattapoisett'),
+    ("Vineyard whaling began in 1738, when the sloop Diamond sailed from Edgartown. In all, 98 vessels made 247 whaling voyages from Vineyard ports.", 'Edgartown', 'whale', 'm34_voyages'),
+    ("An old island boast: Nantucket had the money, New Bedford the ships, but the men were Vineyarders.", 'Island-wide', 'whale', 'm34_ru207'),
+    ("Leaving the island after the last day of Jaws filming in 1974, Steven Spielberg is said to have cried, \"I shall not return!\"", 'Edgartown', 'fin', 'm34_premiere75'),
+    ("Peter Benchley first told the Jaws designer to try Nantucket, not the Vineyard: \"I don't think there's anything there.\"", 'Island-wide', 'fin', 'm34_alves'),
+    ("Peter Benchley, who wrote Jaws, plays the TV reporter on the beach in the film.", 'Island-wide', 'fin', 'm34_benchley'),
+    ("When Jaws 2 came to film in June 1977, some islanders wore 'Universal Go Home' T-shirts.", 'Edgartown', 'fin', 'm34_jaws2'),
 ]

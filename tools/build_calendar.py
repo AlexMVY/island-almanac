@@ -186,6 +186,11 @@ PICK = {
     '12-23': (1974, 'The Wampanoag Tribal Council filed its land clai'),
     '12-24': (1891, 'A company proposed an electric trolley'),
     '12-31': (1922, "Vineyard Haven's 1845 Methodist church burned."),
+    # m34 whaling and Jaws picks (Dec 18 2026)
+    '02-08': (1891, 'Wintering at Herschel Island'),
+    '03-06': (1974, 'At the Kelley House, young director'),
+    '04-24': (1974, 'Jaws nearly sailed home'),
+    '11-05': (1837, 'The whaleship Aurora sailed'),
 }
 
 for (m, d), items in dated.items():
