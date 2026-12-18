@@ -3689,3 +3689,35 @@ FACTS += [
     ("Edgartown's Ocean Heights, laid out on the old Weeks farm in 1901, had a 15th Street and a 16th Street. In 1940 owners asked to rename them Anthier's Way and Weeks Lane.", 'Edgartown', 'compass', 'm32_oceanhts'),
     ("Caleb Cheeshahteaumuck, son of a sachem from Holmes Hole, was the only student of Harvard's Indian College to graduate.", 'Tisbury', 'book', 'm32_caleb'),
 ]
+
+# m33 (Dec 18 2026): famous visitors. Each checked against a contemporary report where one exists.
+# Report: project files vetting/famous-visitors-2026-12-18.md
+SOURCES.update({
+    'm33_grant': ("Vineyard Gazette, 'Sea View Reception,' Sept. 4, 1874", 'https://vineyardgazette.com/news/1874/09/04/sea-view-reception'),
+    'm33_coolidge': ("The Vineyard News, Aug. 28, 1919 (Oak Bluffs column)", 'http://www.masshistory.com/wp-content/uploads/2013/04/The-Vineyard-News-8-28-1919-MassHistory.pdf'),
+    'm33_henson': ("Vineyard Gazette, 'Too \"Young\" Now for Arctic Exploration,' March 25, 1939", 'https://vineyardgazette.com/news/1939/03/25/too-young-now-arctic-exploration-he-was-peary-8-expeditions-raised-flag-pole'),
+    'm33_jfk62': ("Vineyard Gazette, 'Like Bugs to a Bulb Vacationers Rally to the Lure of Caroline, Jackie and the President,' July 17, 1962", 'https://vineyardgazette.com/news/1962/07/17/bugs-bulb-vacationers-rally-lure-caroline-jackie-and-president'),
+    'm33_sinatra': ("Vineyard Gazette, August 1965 editions, reprinted as 'Star Struck,' July 31, 2014; AP photo, Edgartown harbor, Aug. 5, 1965", 'https://vineyardgazette.com/news/2014/07/31/star-struck'),
+    'm33_jackie93': ("Dallas Morning News via Seattle Times, Aug. 25, 1993", 'https://archive.seattletimes.com/archive/19930825/1717693/jacqueline-kennedy-onassis-reaches-out-to-president-clinton----she-ends-long-political-isolation'),
+    'm33_diana': ("UPI, 'Diana heads home after Mass. vacation,' Aug. 18, 1994", 'https://www.upi.com/Archives/1994/08/18/Diana-heads-home-after-Mass-vacation/9995777182400'),
+    'm33_cleveland': ("Vineyard Gazette, 'How Grover Cleveland Landed on Vineyard in Emphatic Sense,' Aug. 29, 1961", 'https://vineyardgazette.com/news/1961/08/29/how-grover-cleveland-landed-vineyard-emphatic-sense'),
+    'm33_jfk41': ("Vineyard Gazette, 'President Kennedy Slept in Room L at Ocean View,' Dec. 29, 1961, and Jan. 26, 1962", 'https://vineyardgazette.com/news/1961/12/29/president-kennedy-slept-room-l-ocean-view-and-how-it-happened-rep-sylvia-recalls'),
+    'm33_cagney': ("Martha's Vineyard Magazine, 'James Cagney's Island Refuge,' May 1, 2011 (quoting Cagney by Cagney, 1976)", 'https://mvmagazine.com/news/2011/05/01/james-cagney%E2%80%99s-island-refuge'),
+    'm33_shearer': ("Martha's Vineyard Magazine, 'The Shearer Family, Keepers of the Inn,' June 22, 2012", 'https://mvmagazine.com/news/2012/06/22/shearer-family-keepers-inn'),
+})
+DATED += [
+    (8, 29, 1874, "President Grant and his wife held a reception at the Sea View House. In one hour a thousand people shook the president's hand, and the dancing went on until midnight.", 'Oak Bluffs', 'gingerbread', 'm33_grant'),
+    (8, 24, 1919, "Gov. Calvin Coolidge spoke at the Tabernacle's Sunday morning service. That night a storm put out the lights mid-sermon, and the preacher kept going in the dark.", 'Oak Bluffs', 'tabernacle', 'm33_coolidge'),
+    (3, 25, 1939, "Matthew Henson, who reached the North Pole with Peary in 1909, was visiting the Powells in Oak Bluffs. At 72, he told the Gazette, he was 'too young' for the Arctic now.", 'Oak Bluffs', 'compass', 'm33_henson'),
+    (7, 15, 1962, "President Kennedy's cruiser slipped into Edgartown unannounced, with 4-year-old Caroline playing peekaboo under a yellow blanket. Hundreds ran to the harbor.", 'Edgartown', 'sailboat', 'm33_jfk62'),
+    (8, 4, 1965, "Frank Sinatra's chartered 168-foot yacht anchored at Edgartown with Mia Farrow and Rosalind Russell aboard. Wedding rumors jammed Main Street.", 'Edgartown', 'ship', 'm33_sinatra'),
+    (8, 24, 1993, "Jacqueline Kennedy Onassis welcomed the Clintons aboard the yacht Relemar for lunch and a day's sail, then had them to her Gay Head home.", 'Island-wide', 'sailboat', 'm33_jackie93'),
+    (8, 17, 1994, "Princess Diana flew home after two weeks on the Vineyard. She swam, played tennis, sailed with Walter Cronkite and had a farewell dinner at the Charlotte Inn.", 'Island-wide', 'sailboat', 'm33_diana'),
+]
+FACTS += [
+    ("President Grover Cleveland came over to fish for bass at Squibnocket. His carriage lost a wheel, his bed broke that night, and the next day the tide rose over his boots.", 'Chilmark', 'fish', 'm33_cleveland'),
+    ("In July 1941 Jack Kennedy and a friend came ashore at Oak Bluffs barefoot, with a torn sail. He slept in Room L of the Ocean View, then won his race at the Edgartown regatta.", 'Oak Bluffs', 'sailboat', 'm33_jfk41'),
+    ("James Cagney bought a Chilmark farm in 1936. The taxes were $39 a year, which he called an ideal place to land if the movie business ever dropped him.", 'Chilmark', 'barn', 'm33_cagney'),
+    ("Adam Clayton Powell Jr. first stayed at Shearer Cottage at 12, in 1921. In 1933 he came back there on his honeymoon.", 'Oak Bluffs', 'cottage', 'm33_shearer'),
+    ("In the 1970s Lionel Richie and the Commodores stayed at Shearer Cottage, managed by a Shearer grandson, and tried out their act in island clubs.", 'Oak Bluffs', 'guitar', 'm33_shearer'),
+]

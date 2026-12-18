@@ -81,6 +81,8 @@ WEATHERY = re.compile(r"\b(snow|blizzard|hurricane|storm|gale|nor.?easter|coldes
 # Hand-picked Instagram stories: where a day has a stronger story than the first one listed,
 # (year, opening words) names it. Reviewed Dec 2026; the others stay with the first.
 PICK = {
+    '07-15': (1962, "President Kennedy's cruiser"),
+    '08-17': (1994, 'Princess Diana flew home'),
     '04-05': (1933, 'The U.S. Geographic Board gave'),
     '04-22': (1970, 'On the first Earth Day'),
     '04-30': (1870, "Gay Head was incorporated"),
@@ -105,7 +107,7 @@ PICK = {
     '03-16': (1642, "The grant of the township of Martha's Vineyard t"),
     '03-22': (1717, 'Rev. William Homes found sheep buried since the '),
     '03-24': (1921, 'People cut through Norton Point by hand, making '),
-    '03-25': (1878, 'The Vineyard Grove post office renamed itself Oa'),
+    '03-25': (1939, 'Matthew Henson, who reached'),
     '03-26': (1943, "The Martha's Vineyard Naval Auxiliary Air Statio"),
     '03-30': (1891, 'A bill was reported to split Tisbury and make it'),
     '04-01': (1960, 'Steamship Authority crews went on strike. The wa'),
