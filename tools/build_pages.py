@@ -377,6 +377,12 @@ TOPICS = [
 
 
 # Stories a topic's pattern catches that aren't really about it.
+# Undated facts to show first on a topic page (only 12 show). Each swaps places with the fact
+# now at that position, so nothing leaves the almanac. Keys: topic slug -> {position: text start}.
+TOPIC_FACT_PIN = {
+    "chappaquiddick": {0: "In the late 1800s Dr. Frank Marshall", 3: "Chappy's first golf greens"},
+}
+
 EXCLUDE = {
     "whaling": r"whaling church|sankaty",
     "shipwrecks": r"drug store|went ashore and named|waterfront|hellcat|lifesaving station went into",
@@ -400,6 +406,10 @@ def build_topics(urls):
         dated = sorted([(y, m, d, t, town, key, art) for m, d, y, t, town, art, key, *_ in DATED
                         if (m, d, y) not in SOMBER and hit(t, town)])
         facts = [(t, town, key) for t, town, art, key, *_ in FACTS if hit(t, town)]
+        for pos, start in TOPIC_FACT_PIN.get(slug_, {}).items():
+            i = next((n for n, f in enumerate(facts) if f[0].startswith(start)), None)
+            if i is not None and pos < len(facts):
+                facts[pos], facts[i] = facts[i], facts[pos]
         if len(dated) < 3:
             continue
         items = "".join(story_card(y, m, d, t, town, key, a_) for y, m, d, t, town, key, a_ in dated)
