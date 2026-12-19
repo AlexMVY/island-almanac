@@ -3771,9 +3771,14 @@ FACTS += [
 # (the family says 1887 "give or take a few years"; the Gazette in 1949 said about 1900), so undated facts only.
 SOURCES.update({
     'm35_racl': ("Golf Digest, 'The other Royal & Ancient Golf Club,' Aug. 19, 2015; MV Magazine, 'Chappyshack,' 2022", 'https://www.golfdigest.com/story/the-other-royal-and-ancient-golf-club-this-one-in-the-united-states'),
+    'm35_ibws90': ("Island Ball Watchers Society, historical report read at the close of the 1990 season (royalchappy.com)", 'https://www.royalchappy.com/1990'),
+    'm35_gaz12': ("Vineyard Gazette, 'No Fore Is Forever: Chappy Golf Course Goes on the Market,' Aug. 30, 2012", 'https://vineyardgazette.com/news/2012/08/30/no-fore-forever-chappy-golf-course-goes-market'),
     'm35_gaz49': ("Vineyard Gazette, 'Vineyard Got Along Minus Golf Till \u201893,' June 24, 1949", 'https://vineyardgazette.com/news/1949/06/24/vineyard-got-along-minus-golf-till-93'),
 })
 FACTS += [
     ("In the late 1800s Dr. Frank Marshall laid out golf holes on Chappy's North Neck and named them the Royal and Ancient Chappaquiddick Links, a joke borrowed from St Andrews.", 'Edgartown', 'flag', 'm35_racl'),
     ("Chappy's first golf greens were small and made of clay and sand. One was a raised, basin-like green where par was a single stroke.", 'Edgartown', 'flag', 'm35_gaz49'),
+    ("When Chappy's links were revived in the late 1960s, there were five holes with flagpoles, not cups. Within a club's length of the pole, you were in. Players had to pick up roots as they went.", 'Edgartown', 'flag', 'm35_ibws90'),
+    ("Author Vance Packard was the Chappy golf club's historian. He wrote witty readings for its season-ending clambake.", 'Edgartown', 'flag', 'm35_gaz12'),
+    ("Ham Kelley, who cleared much of the revived Chappy golf course, was once seen working on the 5th green at 11 at night, with a lantern hanging in a tree.", 'Edgartown', 'flag', 'm35_ibws90'),
 ]
