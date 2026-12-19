@@ -3766,3 +3766,14 @@ FACTS += [
     ("Peter Benchley, who wrote Jaws, plays the TV reporter on the beach in the film.", 'Island-wide', 'fin', 'm34_benchley'),
     ("When Jaws 2 came to film in June 1977, some islanders wore 'Universal Go Home' T-shirts.", 'Edgartown', 'fin', 'm34_jaws2'),
 ]
+
+# m35 (Dec 19 2026): the Royal and Ancient Chappaquiddick Links. No exact founding day exists
+# (the family says 1887 "give or take a few years"; the Gazette in 1949 said about 1900), so undated facts only.
+SOURCES.update({
+    'm35_racl': ("Golf Digest, 'The other Royal & Ancient Golf Club,' Aug. 19, 2015; MV Magazine, 'Chappyshack,' 2022", 'https://www.golfdigest.com/story/the-other-royal-and-ancient-golf-club-this-one-in-the-united-states'),
+    'm35_gaz49': ("Vineyard Gazette, 'Vineyard Got Along Minus Golf Till \u201893,' June 24, 1949", 'https://vineyardgazette.com/news/1949/06/24/vineyard-got-along-minus-golf-till-93'),
+})
+FACTS += [
+    ("In the late 1800s Dr. Frank Marshall laid out golf holes on Chappy's North Neck and named them the Royal and Ancient Chappaquiddick Links, a joke borrowed from St Andrews.", 'Edgartown', 'flag', 'm35_racl'),
+    ("Chappy's first golf greens were small and made of clay and sand. One was a raised, basin-like green where par was a single stroke.", 'Edgartown', 'flag', 'm35_gaz49'),
+]
