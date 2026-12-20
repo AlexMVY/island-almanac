@@ -229,8 +229,7 @@ def cmd_almanac(args) -> int:
                     log.info("somber card: keeping the Reel's own gentle music")
                 elif (os.environ.get("ALMANAC_TRENDING_MUSIC") or "on").lower() != "off":
                     try:
-                        song = trending.pick(publish.trending_audio(), now.date(), st.get("almanac_audio", {}),
-                                             search=publish.trending_audio)
+                        song = trending.pick(publish.trending_audio(), now.date(), st.get("almanac_audio", {}))
                     except Exception as ex:  # noqa: BLE001 - the composed music is the fallback
                         log.warning("trending music unavailable (%s); using the Reel's own music", ex)
                 if song:
@@ -310,7 +309,7 @@ def cmd_almanac_weekly(args) -> int:
             if (os.environ.get("ALMANAC_TRENDING_MUSIC") or "on").lower() != "off":
                 try:
                     song = trending.pick(publish.trending_audio(), now.date() + dt.timedelta(days=3),
-                                         st.get("almanac_audio", {}), search=publish.trending_audio)
+                                         st.get("almanac_audio", {}))
                 except Exception as ex:  # noqa: BLE001
                     log.warning("trending music unavailable (%s); using the Reel's own music", ex)
             if song:
@@ -404,8 +403,7 @@ def cmd_almanac_special(args) -> int:
     song = None
     if (os.environ.get("ALMANAC_TRENDING_MUSIC") or "on").lower() != "off":
         try:
-            song = trending.pick(publish.trending_audio(), day + dt.timedelta(days=5), st.get("almanac_audio", {}),
-                                 search=publish.trending_audio)
+            song = trending.pick(publish.trending_audio(), day + dt.timedelta(days=5), st.get("almanac_audio", {}))
         except Exception as ex:  # noqa: BLE001 - the composed music is the fallback
             log.warning("trending music unavailable (%s); using the Reel's own music", ex)
     publish.publish_reel(mp4, caption=cap, audio_id=song["audio_id"] if song else None,
@@ -519,8 +517,7 @@ def cmd_almanac_thursday(args) -> int:
     song = None
     if (os.environ.get("ALMANAC_TRENDING_MUSIC") or "on").lower() != "off":
         try:
-            song = trending.pick(publish.trending_audio(), day + dt.timedelta(days=5), st.get("almanac_audio", {}),
-                                 search=publish.trending_audio)
+            song = trending.pick(publish.trending_audio(), day + dt.timedelta(days=5), st.get("almanac_audio", {}))
         except Exception as ex:  # noqa: BLE001 - the composed music is the fallback
             log.warning("trending music unavailable (%s); using the Reel's own music", ex)
     publish.publish_reel(mp4, caption=cap, audio_id=song["audio_id"] if song else None,
@@ -579,19 +576,12 @@ def cmd_almanac_check(args) -> int:
         print(f"trending music available: {len(tracks)} tracks")
         for a in tracks[:25]:
             f = trending.fans(a.get("display_artist", "")) if trending._ok(a) else None
-            tag = "ok  " if trending._ok(a) and not trending._slow(a, trending.prefs()) else "skip"
-            print("   ", tag, f"{f if f is not None else '?':>9}", a.get("display_artist"), "-", a.get("title"))
-        ups = trending.upbeat(publish.trending_audio, dt.date.today(), set(), trending.prefs())
-        print(f"upbeat list songs found in Instagram's library today: {len(ups)}")
-        for q in ("Walking on Sunshine", "Walking on Sunshine Katrina and the Waves", "Here Comes the Sun", "September Earth, Wind & Fire"):
-            try:
-                hits = publish.trending_audio(q)
-                print(f"    search {q!r}: {len(hits)} ->", "; ".join(f"{h.get('display_artist')} - {h.get('title')}" for h in hits[:4]))
-            except Exception as e:  # noqa: BLE001
-                print(f"    search {q!r} failed: {str(e)[:150]}")
-        for a in ups:
-            print("    up  ", a.get("display_artist"), "-", a.get("title"))
-        song = trending.pick(tracks, dt.date.today(), {}, search=publish.trending_audio)
+            from . import tempo
+            tag = "ok  " if trending._ok(a) and not trending._slow(a) else "skip"
+            m = tempo.measure(trending._main_artist(a.get("display_artist", "")), a.get("title", "")) if tag == "ok  " else None
+            feel = f"{m['bpm']:>5} bpm punch {m['punch']:>5} pulse {m['pulse']:.2f}" if m else "   (not measured)"
+            print("   ", tag, f"{f if f is not None else '?':>9}", feel, a.get("display_artist"), "-", a.get("title"))
+        song = trending.pick(tracks, dt.date.today(), {})
         print("today's pick:", f"{song.get('display_artist')} - {song.get('title')}" if song else "none (composed music)")
         if song and os.environ.get("GITHUB_TOKEN"):   # dry run of the song route: build a container, don't publish
             import json as _json
