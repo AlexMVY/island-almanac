@@ -23,9 +23,20 @@ _cache: dict[tuple[str, str], dict | None] = {}
 
 
 def _get(url: str, timeout: int = 8) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (IslandAlmanac music check)"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read()
+    """Fetch from Deezer, waiting and retrying when it turns us away for a moment (403/429)."""
+    import time
+    import urllib.error
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (IslandAlmanac music check)",
+                                               "Accept": "application/json"})
+    for wait in (2, 6, 15, None):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code not in (403, 429) or wait is None:
+                raise
+            time.sleep(wait)
+    raise RuntimeError("unreachable")
 
 
 def _clean(title: str) -> str:

@@ -22,8 +22,12 @@ BLOCK_WORDS = ("fuck", "shit", "bitch", "nigg", "hoe", "pussy", "dick", "$", "gu
 BLOCK_ARTISTS = ("r. kelly", "chris brown")
 MIN_MS = 20_000            # long enough to have a real hook
 RECENT_DAYS = 14
-MIN_BPM = 100              # "upbeat": a quick beat ...
-MIN_PUNCH = 10             # ... that lands hard enough to hear (see tempo.py)
+# "Upbeat" = a steady, strong beat that lands hard (see tempo.py). Set from the Dec 20, 2026 trending list:
+# KATO, BigXthaPlug and DRAM (pulse 0.52-0.59, punch 2.4-2.9) pass; Lana Del Rey, a live Olivia Rodrigo
+# ballad, Jackie Gleason and Sinatra (pulse 0.14-0.35, punch 1.1-1.6) don't.
+MIN_PULSE = 0.45
+MIN_PUNCH = 2.0
+MIN_BPM = 90               # tempo can read half or double, so it only rules out the plainly slow
 # Title words that usually mean a slow or sad song.
 SLOW_WORDS = ("sad", "cry", "crying", "tears", "lonely", "alone", "goodbye", "heartbreak", "broken", "lullaby",
               "sleep", "slowed", "reverb", "piano version", "acoustic", "stripped", "ballad", "sorry", "miss you",
@@ -71,10 +75,8 @@ def fans(artist: str) -> int | None:
         return _fans_cache[a]
     try:
         url = "https://api.deezer.com/search/artist?limit=5&q=" + urllib.parse.quote(a)
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (IslandAlmanac music check)",
-                                                   "Accept": "application/json"})
-        with urllib.request.urlopen(req, timeout=6) as r:
-            data = json.load(r).get("data", [])
+        from .tempo import _get
+        data = json.loads(_get(url, timeout=6)).get("data", [])
         hit = next((x for x in data if x.get("name", "").lower() == a.lower()), None)
         n = int(hit.get("nb_fan", 0)) if hit else 0
     except Exception as e:  # noqa: BLE001
@@ -90,7 +92,7 @@ def upbeat(a: dict) -> bool | None:
     m = tempo.measure(_main_artist(a.get("display_artist", "")), a.get("title", ""))
     if not m:
         return None
-    return m["bpm"] >= MIN_BPM and m["punch"] >= MIN_PUNCH
+    return m["pulse"] >= MIN_PULSE and m["punch"] >= MIN_PUNCH and m["bpm"] >= MIN_BPM
 
 
 def pick(tracks: list[dict], day: dt.date, recent: dict[str, str]) -> dict | None:
@@ -109,8 +111,13 @@ def pick(tracks: list[dict], day: dt.date, recent: dict[str, str]) -> dict | Non
     lively = [a for a in popular if upbeat(a)]
     if lively:
         return random.Random(day.toordinal()).choice(lively[:6])   # the list comes most-trending first
-    unknown = [a for a in popular if upbeat(a) is None]          # couldn't measure: better than a slow one
-    return random.Random(day.toordinal()).choice(unknown[:6]) if unknown else None
+    # Nothing passes today: take the liveliest well-known song rather than lose the reach a song brings.
+    from . import tempo
+    scored = [(tempo.measure(_main_artist(a.get("display_artist", "")), a.get("title", "")), a) for a in popular]
+    measured = [(m["pulse"] * m["punch"], a) for m, a in scored if m]
+    if measured:
+        return max(measured, key=lambda x: x[0])[1]
+    return random.Random(day.toordinal()).choice(popular[:6]) if popular else None
 
 
 def remember(recent: dict[str, str], audio_id: str, day: dt.date) -> dict[str, str]:
