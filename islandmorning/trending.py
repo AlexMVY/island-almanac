@@ -1,14 +1,18 @@
-"""Pick a trending song for the day's Almanac Reel.
+"""Pick an upbeat song for the day's Almanac Reel.
 
 Instagram's trending list changes daily and only includes music cleared for
-apps to attach. We skip anything clearly at odds with a history account and
-don't repeat a song within two weeks; if nothing fits, the Reel keeps its own
-composed music."""
+apps to attach. We skip anything clearly at odds with a history account or
+slow and sad-sounding, mix in a few upbeat songs from almanac_data/music_prefs.json
+found in Instagram's music library, and don't repeat a song within two weeks.
+Somber cards don't get a song (the caller decides); if nothing fits, the Reel
+keeps its own composed music."""
 from __future__ import annotations
 
 import datetime as dt
+import json
 import logging
 import random
+from pathlib import Path
 
 log = logging.getLogger(__name__)
 
@@ -20,6 +24,24 @@ BLOCK_WORDS = ("fuck", "shit", "bitch", "nigg", "hoe", "pussy", "dick", "$", "gu
 BLOCK_ARTISTS = ("r. kelly", "chris brown")
 MIN_MS = 20_000            # long enough to have a real hook
 RECENT_DAYS = 14
+PREFS_PATH = Path(__file__).resolve().parent / "almanac_data" / "music_prefs.json"
+TRENDING_SHARE = 4         # how many top trending songs go in the daily draw
+UPBEAT_SHARE = 3           # how many upbeat-list songs go in the daily draw
+UPBEAT_TRIES = 6           # searches per day at most
+
+
+def prefs() -> dict:
+    try:
+        return json.loads(PREFS_PATH.read_text())
+    except Exception as e:  # noqa: BLE001 - preferences are optional
+        log.warning("music preferences unreadable (%s); using defaults", e)
+        return {}
+
+
+def _slow(a: dict, p: dict) -> bool:
+    import re
+    title = (a.get("title") or "").lower()
+    return any(re.search(r"\b" + re.escape(w) + r"\b", title) for w in p.get("slow_title_words", ()))
 
 
 def _ok(a: dict) -> bool:
@@ -27,7 +49,8 @@ def _ok(a: dict) -> bool:
     artist = (a.get("display_artist") or "").lower()
     if any(w in title for w in BLOCK_WORDS):
         return False
-    if any(b in artist or b in title for b in BLOCK_ARTISTS):
+    blocked = BLOCK_ARTISTS + tuple(x.lower() for x in prefs().get("block_artists", ()))
+    if any(b in artist or b in title for b in blocked):
         return False
     return (a.get("duration_in_ms") or 0) >= MIN_MS
 
@@ -70,22 +93,55 @@ def fans(artist: str) -> int | None:
     return n
 
 
-def pick(tracks: list[dict], day: dt.date, recent: dict[str, str]) -> dict | None:
-    """Choose a real, well-known song from the top of the trending list, seeded by date,
-    skipping recent repeats and production-library filler."""
+def _norm(x: str) -> str:
+    import re
+    x = re.sub(r"\b(and|the)\b|&", " ", (x or "").lower())
+    return re.sub(r"[^a-z0-9]+", "", x)
+
+
+def upbeat(search, day: dt.date, used: set[str], p: dict) -> list[dict]:
+    """Songs from the preferences' upbeat list that Instagram's library has, rotated by date."""
+    songs = p.get("upbeat", [])
+    if not songs or search is None:
+        return []
+    start = day.toordinal() % len(songs)
+    found: list[dict] = []
+    for title, artist in (songs[(start + i) % len(songs)] for i in range(min(UPBEAT_TRIES, len(songs)))):
+        try:
+            hits = search(f"{title} {artist}")
+        except Exception as e:  # noqa: BLE001
+            log.info("music search failed for %s: %s", title, e)
+            continue
+        for h in hits:
+            if (_norm(h.get("title")).startswith(_norm(title)) and _norm(_main_artist(artist)) in _norm(h.get("display_artist"))
+                    and _ok(h) and h.get("audio_id") not in used):
+                found.append(h)
+                break
+        if len(found) >= UPBEAT_SHARE:
+            break
+    return found
+
+
+def pick(tracks: list[dict], day: dt.date, recent: dict[str, str], search=None) -> dict | None:
+    """Choose an upbeat song: the top of the trending list (well-known acts only, nothing slow or
+    sad-sounding) mixed with a few songs from the upbeat list, seeded by date, skipping recent repeats."""
+    p = prefs()
     cutoff = (day - dt.timedelta(days=RECENT_DAYS)).isoformat()
     used = {aid for aid, d in recent.items() if d >= cutoff}
-    good = [a for a in tracks if _ok(a) and a.get("audio_id") not in used]
-    if not good:
+    good = [a for a in tracks if _ok(a) and not _slow(a, p) and a.get("audio_id") not in used]
+    trend: list[dict] = []
+    if good:
+        looked = [(a, fans(a.get("display_artist", ""))) for a in good]
+        if all(n is None for _, n in looked):      # Deezer unreachable: skip the library producers we know of
+            trend = [a for a in good if _main_artist(a.get("display_artist", "")).lower() not in LIBRARY]
+        else:
+            trend = [a for a, n in looked if n and n >= MIN_FANS]
+    pool = trend[:TRENDING_SHARE]                    # the list comes most-trending first
+    seen = {a.get("audio_id") for a in pool}
+    pool += [a for a in upbeat(search, day, used | seen, p) if a.get("audio_id") not in seen]
+    if not pool:
         return None
-    looked = [(a, fans(a.get("display_artist", ""))) for a in good]
-    if all(n is None for _, n in looked):      # Deezer unreachable: skip the library producers we know of
-        known = [a for a in good if _main_artist(a.get("display_artist", "")).lower() not in LIBRARY]
-        return random.Random(day.toordinal()).choice(known[:6]) if known else None
-    popular = [a for a, n in looked if n and n >= MIN_FANS]
-    if not popular:
-        return None
-    return random.Random(day.toordinal()).choice(popular[:6])   # the list comes most-trending first
+    return random.Random(day.toordinal()).choice(pool)
 
 
 def remember(recent: dict[str, str], audio_id: str, day: dt.date) -> dict[str, str]:
