@@ -583,6 +583,12 @@ def cmd_almanac_check(args) -> int:
             print("   ", tag, f"{f if f is not None else '?':>9}", a.get("display_artist"), "-", a.get("title"))
         ups = trending.upbeat(publish.trending_audio, dt.date.today(), set(), trending.prefs())
         print(f"upbeat list songs found in Instagram's library today: {len(ups)}")
+        for q in ("Walking on Sunshine", "Walking on Sunshine Katrina and the Waves", "Here Comes the Sun", "September Earth, Wind & Fire"):
+            try:
+                hits = publish.trending_audio(q)
+                print(f"    search {q!r}: {len(hits)} ->", "; ".join(f"{h.get('display_artist')} - {h.get('title')}" for h in hits[:4]))
+            except Exception as e:  # noqa: BLE001
+                print(f"    search {q!r} failed: {str(e)[:150]}")
         for a in ups:
             print("    up  ", a.get("display_artist"), "-", a.get("title"))
         song = trending.pick(tracks, dt.date.today(), {}, search=publish.trending_audio)
