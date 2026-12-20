@@ -1,9 +1,11 @@
-"""Pick a trending song for the day's Almanac Reel.
+"""Pick an upbeat song for the day's Almanac Reel.
 
 Instagram's trending list changes daily and only includes music cleared for
-apps to attach. We skip anything clearly at odds with a history account and
-don't repeat a song within two weeks; if nothing fits, the Reel keeps its own
-composed music."""
+apps to attach. We skip anything clearly at odds with a history account or
+slow and sad-sounding, keep only songs whose preview has a quick,
+punchy beat (tempo.py), and don't repeat a song within two weeks.
+Somber cards don't get a song (the caller decides); if nothing fits, the Reel
+keeps its own composed music."""
 from __future__ import annotations
 
 import datetime as dt
@@ -20,6 +22,22 @@ BLOCK_WORDS = ("fuck", "shit", "bitch", "nigg", "hoe", "pussy", "dick", "$", "gu
 BLOCK_ARTISTS = ("r. kelly", "chris brown")
 MIN_MS = 20_000            # long enough to have a real hook
 RECENT_DAYS = 14
+# "Upbeat" = a steady, strong beat that lands hard (see tempo.py). Set from the Dec 20, 2026 trending list:
+# KATO, BigXthaPlug and DRAM (pulse 0.52-0.59, punch 2.4-2.9) pass; Lana Del Rey, a live Olivia Rodrigo
+# ballad, Jackie Gleason and Sinatra (pulse 0.14-0.35, punch 1.1-1.6) don't.
+MIN_PULSE = 0.45
+MIN_PUNCH = 2.0
+MIN_BPM = 90               # tempo can read half or double, so it only rules out the plainly slow
+# Title words that usually mean a slow or sad song.
+SLOW_WORDS = ("sad", "cry", "crying", "tears", "lonely", "alone", "goodbye", "heartbreak", "broken", "lullaby",
+              "sleep", "slowed", "reverb", "piano version", "acoustic", "stripped", "ballad", "sorry", "miss you",
+              "funeral", "rain")
+
+
+def _slow(a: dict) -> bool:
+    import re
+    title = (a.get("title") or "").lower()
+    return any(re.search(r"\b" + re.escape(w) + r"\b", title) for w in SLOW_WORDS)
 
 
 def _ok(a: dict) -> bool:
@@ -57,10 +75,8 @@ def fans(artist: str) -> int | None:
         return _fans_cache[a]
     try:
         url = "https://api.deezer.com/search/artist?limit=5&q=" + urllib.parse.quote(a)
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (IslandAlmanac music check)",
-                                                   "Accept": "application/json"})
-        with urllib.request.urlopen(req, timeout=6) as r:
-            data = json.load(r).get("data", [])
+        from .tempo import _get
+        data = json.loads(_get(url, timeout=6)).get("data", [])
         hit = next((x for x in data if x.get("name", "").lower() == a.lower()), None)
         n = int(hit.get("nb_fan", 0)) if hit else 0
     except Exception as e:  # noqa: BLE001
@@ -70,12 +86,21 @@ def fans(artist: str) -> int | None:
     return n
 
 
+def upbeat(a: dict) -> bool | None:
+    """True if the song's preview has a quick, punchy beat; None if it couldn't be measured."""
+    from . import tempo
+    m = tempo.measure(_main_artist(a.get("display_artist", "")), a.get("title", ""))
+    if not m:
+        return None
+    return m["pulse"] >= MIN_PULSE and m["punch"] >= MIN_PUNCH and m["bpm"] >= MIN_BPM
+
+
 def pick(tracks: list[dict], day: dt.date, recent: dict[str, str]) -> dict | None:
-    """Choose a real, well-known song from the top of the trending list, seeded by date,
-    skipping recent repeats and production-library filler."""
+    """Choose an upbeat, well-known song from the top of the trending list, seeded by date: well-known
+    acts only, nothing slow or sad-sounding, a quick punchy beat, no repeats within two weeks."""
     cutoff = (day - dt.timedelta(days=RECENT_DAYS)).isoformat()
     used = {aid for aid, d in recent.items() if d >= cutoff}
-    good = [a for a in tracks if _ok(a) and a.get("audio_id") not in used]
+    good = [a for a in tracks if _ok(a) and not _slow(a) and a.get("audio_id") not in used]
     if not good:
         return None
     looked = [(a, fans(a.get("display_artist", ""))) for a in good]
@@ -83,9 +108,16 @@ def pick(tracks: list[dict], day: dt.date, recent: dict[str, str]) -> dict | Non
         known = [a for a in good if _main_artist(a.get("display_artist", "")).lower() not in LIBRARY]
         return random.Random(day.toordinal()).choice(known[:6]) if known else None
     popular = [a for a, n in looked if n and n >= MIN_FANS]
-    if not popular:
-        return None
-    return random.Random(day.toordinal()).choice(popular[:6])   # the list comes most-trending first
+    lively = [a for a in popular if upbeat(a)]
+    if lively:
+        return random.Random(day.toordinal()).choice(lively[:6])   # the list comes most-trending first
+    # Nothing passes today: take the liveliest well-known song rather than lose the reach a song brings.
+    from . import tempo
+    scored = [(tempo.measure(_main_artist(a.get("display_artist", "")), a.get("title", "")), a) for a in popular]
+    measured = [(m["pulse"] * m["punch"], a) for m, a in scored if m]
+    if measured:
+        return max(measured, key=lambda x: x[0])[1]
+    return random.Random(day.toordinal()).choice(popular[:6]) if popular else None
 
 
 def remember(recent: dict[str, str], audio_id: str, day: dt.date) -> dict[str, str]:

@@ -225,7 +225,9 @@ def cmd_almanac(args) -> int:
             else:
                 from . import trending
                 song = None
-                if (os.environ.get("ALMANAC_TRENDING_MUSIC") or "on").lower() != "off":
+                if almanac._somber(e):
+                    log.info("somber card: keeping the Reel's own gentle music")
+                elif (os.environ.get("ALMANAC_TRENDING_MUSIC") or "on").lower() != "off":
                     try:
                         song = trending.pick(publish.trending_audio(), now.date(), st.get("almanac_audio", {}))
                     except Exception as ex:  # noqa: BLE001 - the composed music is the fallback
@@ -574,7 +576,11 @@ def cmd_almanac_check(args) -> int:
         print(f"trending music available: {len(tracks)} tracks")
         for a in tracks[:25]:
             f = trending.fans(a.get("display_artist", "")) if trending._ok(a) else None
-            print("   ", "ok " if trending._ok(a) else "skip", f"{f if f is not None else '?':>9}", a.get("display_artist"), "-", a.get("title"))
+            from . import tempo
+            tag = "ok  " if trending._ok(a) and not trending._slow(a) else "skip"
+            m = tempo.measure(trending._main_artist(a.get("display_artist", "")), a.get("title", "")) if tag == "ok  " else None
+            feel = f"{m['bpm']:>5} bpm punch {m['punch']:>5} pulse {m['pulse']:.2f}" if m else "   (not measured)"
+            print("   ", tag, f"{f if f is not None else '?':>9}", feel, a.get("display_artist"), "-", a.get("title"))
         song = trending.pick(tracks, dt.date.today(), {})
         print("today's pick:", f"{song.get('display_artist')} - {song.get('title')}" if song else "none (composed music)")
         if song and os.environ.get("GITHUB_TOKEN"):   # dry run of the song route: build a container, don't publish
