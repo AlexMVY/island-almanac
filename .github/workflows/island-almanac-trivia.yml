@@ -1,0 +1,64 @@
+# Island Almanac "Trivia Tuesday" (islandmorning/almanac_data/trivia.json): one question as a Reel with a poll
+# in the caption, Tuesdays at about 5:00 PM ET. A quick check exits when no approved question is due.
+name: island-almanac-trivia
+on:
+  schedule:
+    - cron: "5 21,22 * * 2"          # 17:05 ET on Tuesdays, in both EDT and EST
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Render the question for this Tuesday (YYYY-MM-DD) without posting; leave blank to post today's if due"
+        default: ""
+concurrency: island-almanac          # shares state with the daily and Sunday posts
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ALMANAC_IG_USER_ID: ${{ vars.ALMANAC_IG_USER_ID || secrets.ALMANAC_IG_USER_ID }}
+      ALMANAC_IG_ACCESS_TOKEN: ${{ secrets.ALMANAC_IG_ACCESS_TOKEN }}
+      ALMANAC_IG_GRAPH_HOST: https://graph.facebook.com
+      ALMANAC_BRAND: ${{ vars.ALMANAC_BRAND }}
+      ALMANAC_HANDLE: ${{ vars.ALMANAC_HANDLE }}
+      ALMANAC_TRENDING_MUSIC: ${{ vars.ALMANAC_TRENDING_MUSIC }}
+      IM_HOST_MODE: github
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Is a question due?
+        id: due
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import datetime as dt, json, zoneinfo
+          now = dt.datetime.now(zoneinfo.ZoneInfo("America/New_York"))
+          qs = json.load(open("islandmorning/almanac_data/trivia.json"))["questions"]
+          ok = now.date().isoformat() in {q["date"] for q in qs if q.get("approved") is True}
+          print("due=" + ("true" if ok or "${{ inputs.date }}" else "false"))
+          PY
+      - uses: actions/setup-python@v5
+        if: steps.due.outputs.due == 'true'
+        with: { python-version: "3.12", cache: pip }
+      - if: steps.due.outputs.due == 'true'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg librsvg2-bin
+      - if: steps.due.outputs.due == 'true'
+        run: pip install -r requirements.txt
+      - name: Restore state
+        if: steps.due.outputs.due == 'true'
+        uses: actions/cache/restore@v4
+        with: { path: state.json, key: "almanac-state-${{ github.run_id }}", restore-keys: "almanac-state-" }
+      - name: Post today's question
+        if: steps.due.outputs.due == 'true' && inputs.date == ''
+        run: python -m islandmorning almanac-trivia
+      - name: Render a question (no post)
+        if: steps.due.outputs.due == 'true' && inputs.date != ''
+        run: python -m islandmorning almanac-trivia --date "${{ inputs.date }}" --dry-run
+      - name: Keep the rendered video
+        if: steps.due.outputs.due == 'true' && inputs.date != ''
+        uses: actions/upload-artifact@v4
+        with: { name: trivia, path: out/trivia-* }
+      - name: Save state
+        if: always() && steps.due.outputs.due == 'true' && inputs.date == ''
+        uses: actions/cache/save@v4
+        with: { path: state.json, key: "almanac-state-${{ github.run_id }}" }

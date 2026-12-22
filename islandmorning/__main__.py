@@ -534,6 +534,48 @@ def cmd_almanac_thursday(args) -> int:
     return 0
 
 
+def cmd_almanac_trivia(args) -> int:
+    """Island Almanac "Trivia Tuesday": one question as a Reel with a poll in the caption, Tuesdays at
+    5 PM ET (almanac_data/trivia.json). --date YYYY-MM-DD with --dry-run renders that day's question."""
+    from . import almanac, trivia
+    now = _now(args)
+    st = state.load()
+    if args.date:
+        day = dt.date.fromisoformat(args.date)
+        q = trivia.for_day(day)
+        if not q:
+            log.info("no trivia question on %s", args.date)
+            return 0
+        if not args.dry_run:
+            log.error("--date only renders (add --dry-run); a question posts on its own day")
+            return 2
+    else:
+        q = trivia.due(now, st["posted"].get("almanac_trivia"))
+        if not q:
+            log.info("no trivia question due now")
+            return 0
+        day = now.date()
+    if not args.dry_run:
+        uid, tok = os.environ.get("ALMANAC_IG_USER_ID") or almanac.IG_USER_ID, os.environ.get("ALMANAC_IG_ACCESS_TOKEN", "")
+        if not (uid and tok):
+            log.info("ALMANAC_IG_USER_ID / ALMANAC_IG_ACCESS_TOKEN not set; almanac is off")
+            return 0
+        publish.use_account(uid, tok, os.environ.get("ALMANAC_IG_GRAPH_HOST") or "https://graph.facebook.com")
+    out = C.OUT_DIR / f"trivia-{day:%Y%m%d}"
+    mp4 = trivia.render(q, day, out)
+    cap = trivia.caption(q)
+    (out / "caption.txt").write_text(cap)
+    if args.dry_run:
+        log.info("[dry-run] Trivia Tuesday %s: %s", q["key"], mp4)
+        print(out)
+        return 0
+    publish.publish_reel(mp4, caption=cap, thumb_offset_ms=trivia.COVER_MS, poll=q["options"])
+    st["posted"]["almanac_trivia"] = day.isoformat()
+    state.save(st)
+    print(mp4)
+    return 0
+
+
 def cmd_almanac_check(args) -> int:
     """Confirm the Almanac's token works and print the account it will post to (no posting)."""
     from . import almanac
@@ -570,6 +612,8 @@ def cmd_almanac_check(args) -> int:
                   f"likes={m.get('like_count')} comments={m.get('comments_count')}", stats)
     except Exception as e:  # noqa: BLE001
         print("recent media check failed:", e)
+    print("caption polls (Trivia Tuesday):", publish.poll_supported(
+        "https://raw.githubusercontent.com/AlexMVY/island-almanac/images/posts/2026/12/13/weekly-00-cover.jpg"))
     try:
         from . import trending
         tracks = publish.trending_audio()
@@ -652,7 +696,7 @@ def cmd_avatar(args) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="islandmorning")
-    ap.add_argument("command", choices=["daily", "alerts", "weekend", "traffic", "almanac", "almanac-weekly", "almanac-weekly-story", "almanac-highlights", "almanac-special", "almanac-thursday", "almanac-check", "almanac-report", "refresh-token", "check", "avatar"])
+    ap.add_argument("command", choices=["daily", "alerts", "weekend", "traffic", "almanac", "almanac-weekly", "almanac-weekly-story", "almanac-highlights", "almanac-special", "almanac-thursday", "almanac-trivia", "almanac-check", "almanac-report", "refresh-token", "check", "avatar"])
     ap.add_argument("--dry-run", action="store_true", help="render only; don't upload or publish")
     ap.add_argument("--sample", action="store_true", help="use bundled fixtures (no network)")
     ap.add_argument("--force", action="store_true", help="post even if already posted today")
@@ -660,7 +704,7 @@ def main(argv=None) -> int:
     ap.add_argument("--window", help="only post between HH:MM-HH:MM local time, e.g. 06:25-09:00 (for UTC schedulers)")
     ap.add_argument("--listen", type=int, help="traffic: seconds to listen to AIS (default 300)")
     ap.add_argument("--post-empty", action="store_true", help="traffic: post even if no vessels are reporting")
-    ap.add_argument("--date", help="almanac-special / almanac-thursday: render the post for this date (YYYY-MM-DD), with --dry-run")
+    ap.add_argument("--date", help="almanac-special / almanac-thursday / almanac-trivia: render the post for this date (YYYY-MM-DD), with --dry-run")
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
@@ -671,7 +715,7 @@ def main(argv=None) -> int:
         args.dry_run = True
     try:
         return {"daily": cmd_daily, "alerts": cmd_alerts, "weekend": cmd_weekend,
-                "traffic": cmd_traffic, "almanac": cmd_almanac, "almanac-weekly": cmd_almanac_weekly, "almanac-weekly-story": cmd_almanac_weekly, "almanac-highlights": cmd_almanac_highlights, "almanac-special": cmd_almanac_special, "almanac-thursday": cmd_almanac_thursday, "almanac-check": cmd_almanac_check, "almanac-report": cmd_almanac_report, "refresh-token": cmd_refresh_token, "check": cmd_check, "avatar": cmd_avatar}[args.command](args)
+                "traffic": cmd_traffic, "almanac": cmd_almanac, "almanac-weekly": cmd_almanac_weekly, "almanac-weekly-story": cmd_almanac_weekly, "almanac-highlights": cmd_almanac_highlights, "almanac-special": cmd_almanac_special, "almanac-thursday": cmd_almanac_thursday, "almanac-trivia": cmd_almanac_trivia, "almanac-check": cmd_almanac_check, "almanac-report": cmd_almanac_report, "refresh-token": cmd_refresh_token, "check": cmd_check, "avatar": cmd_avatar}[args.command](args)
     except (fetch.FetchError, publish.PublishError) as e:
         log.error("%s", e)
         return 2

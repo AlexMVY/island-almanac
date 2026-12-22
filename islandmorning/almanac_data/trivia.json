@@ -1,0 +1,94 @@
+{
+ "_about": "Trivia Tuesday: a weekly question Reel (countdown, then the answer and its story), approved by Alex Dec 21, 2026. Reel only, no Story; its own composed quiz music, no trending song. One entry per Tuesday, by date. 'options' are also the caption poll, so 25 characters each at most; 'head' titles the answer slide if the option itself doesn't read well there. Check every story against its source before adding it. 'approved': false holds a question back: it only posts once Alex has said yes to it and this is true.",
+ "post_at": "17:00",
+ "questions": [
+  {
+   "date": "2026-12-22",
+   "approved": false,
+   "key": "submarine",
+   "q": "What did an Oak Bluffs scallop boat snag in its nets in 1962?",
+   "options": [
+    "A Spanish cannon",
+    "A whaler’s anchor",
+    "A nuclear submarine"
+   ],
+   "answer": "C",
+   "town": "Oak Bluffs",
+   "art": "submarine",
+   "story": "The Stanley M. Fisher hooked the USS Nautilus at night, about 80 miles south of Block Island. The sub surfaced, its skipper ordered the net cleared, and it vanished into the fog.",
+   "source": "Vineyard Gazette, April 27, 1962",
+   "url": "https://vineyardgazette.com/news/1962/04/27/fisherman-comes-largest-catch-or-any-season"
+  },
+  {
+   "date": "2026-12-29",
+   "approved": false,
+   "key": "falcon",
+   "q": "Which bird turned up at Katama in 2004, the first ever confirmed in the Americas?",
+   "options": [
+    "A red-footed falcon",
+    "A golden eagle",
+    "A snowy owl"
+   ],
+   "answer": "A",
+   "head": "Red-footed falcon",
+   "town": "Edgartown",
+   "art": "bird",
+   "story": "Vern Laux found it perched on a runway sign at Katama Airfield. Birders came from as far as California, Ohio and Florida to see it.",
+   "source": "Vineyard Gazette, August 13, 2004",
+   "url": "https://vineyardgazette.com/news/2004/08/13/hot-footing-it-see-red-footed-falcon/"
+  },
+  {
+   "date": "2027-01-05",
+   "approved": false,
+   "key": "music-street",
+   "q": "How did Music Street in West Tisbury get its name?",
+   "options": [
+    "A family of fiddlers",
+    "Pianos for daughters",
+    "An old bandstand"
+   ],
+   "answer": "B",
+   "head": "Pianos for daughters",
+   "town": "West Tisbury",
+   "art": "piano",
+   "story": "Sea captains lived on the street, and they brought home pianos for their daughters to play.",
+   "source": "Vineyard Gazette, June 6, 2011",
+   "url": "https://vineyardgazette.com/news/2011/06/06/west-tisbury-marks-heart-connection-land-over-sea"
+  },
+  {
+   "date": "2027-01-12",
+   "approved": false,
+   "key": "wedding-gift",
+   "q": "How did editor Henry Beetle Hough get the Vineyard Gazette in 1920?",
+   "options": [
+    "He won it at cards",
+    "He bought it at auction",
+    "As a wedding present"
+   ],
+   "answer": "C",
+   "head": "A wedding present",
+   "town": "Edgartown",
+   "art": "newspaper",
+   "story": "It came from his father, a New Bedford newspaper editor. Henry and his wife, Betty, took over that June and ran it together for 45 years.",
+   "source": "Vineyard Gazette, July 5, 1996",
+   "url": "https://vineyardgazette.com/news/1996/07/05/founders-vision-root-new-newspaper-deep-island-life/"
+  },
+  {
+   "date": "2027-01-19",
+   "approved": false,
+   "key": "secession",
+   "q": "When the Vineyard tried to leave Massachusetts in 1977, which faraway state wrote to offer ties?",
+   "options": [
+    "Alaska",
+    "Hawaii",
+    "Texas"
+   ],
+   "answer": "B",
+   "town": "The Vineyard",
+   "art": "flag",
+   "story": "Islanders were losing their own seat at the State House. Connecticut, New Hampshire and Vermont courted them too, but the breakaway never happened.",
+   "source": "Martha’s Vineyard Magazine, September 2007",
+   "url": "https://mvmagazine.com/category-island-life/history/09/01/talkin-about-revolution/"
+  }
+ ]
+}

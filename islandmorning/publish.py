@@ -234,9 +234,32 @@ def host_video(video: Path) -> str:
     raise PublishError(f"hosted video not publicly reachable: {url}")
 
 
+def poll_json(options: list[str]) -> str:
+    """Instagram's caption-poll parameter: 2-4 options of 1-25 characters, 200 characters in all."""
+    import json
+    if not 2 <= len(options) <= 4 or any(not 1 <= len(o) <= 25 for o in options):
+        raise ValueError(f"a poll takes 2-4 options of up to 25 characters: {options}")
+    out = json.dumps({f"option_{k}": o for k, o in zip("abcd", options)}, ensure_ascii=False, separators=(",", ":"))
+    if len(out) > 200:
+        raise ValueError(f"poll is {len(out)} characters; the limit is 200")
+    return out
+
+
+def poll_supported(image_url: str) -> str:
+    """Does this account's API accept caption polls? Sends a poll that breaks the rules (option D without C),
+    which a working poll feature must refuse. No Reel or post can come of it."""
+    try:
+        cid = _api("POST", f"{_uid()}/media", image_url=image_url, caption="test",
+                   poll_attachment='{"option_a":"A","option_b":"B","option_d":"D"}').get("id")
+        return f"NOT recognised: the bad poll was ignored (unpublished container {cid})"
+    except PublishError as e:
+        return f"refused, as it should be if polls work: {e}"
+
+
 def publish_reel(video: Path, caption: str | None = None, location_id: str | None = None,
-                 thumb_offset_ms: int = 3800, audio_id: str | None = None) -> str:
-    """Publish an MP4 as a Reel.
+                 thumb_offset_ms: int = 3800, audio_id: str | None = None, poll: list[str] | None = None) -> str:
+    """Publish an MP4 as a Reel. poll = 2-4 short options for a poll in the caption (Reels with their own
+    sound only); if Instagram refuses the poll, the Reel still posts without it.
 
     With audio_id, the video is hosted and fetched by Instagram with the song attached
     (its own sound turned almost all the way down). Without one, or if that fails, the
@@ -263,14 +286,17 @@ def publish_reel(video: Path, caption: str | None = None, location_id: str | Non
                 log.warning("reel with song failed (%s); %s", e,
                             "retrying without location" if not drop else "posting with its own music")
     params = {**base, "upload_type": "resumable"}
+    if poll:
+        params["poll_attachment"] = poll_json(poll)
     created = None
-    for drop in ([], ["location_id"]):
+    for drop in ([], ["location_id"], ["poll_attachment"]):
         if any(k not in params for k in drop):
             continue
         try:
             created = _api("POST", f"{_uid()}/media", **{k: v for k, v in params.items() if k not in drop})
             break
         except PublishError as e:
+            log.warning("reel container failed without %s: %s", drop or "anything dropped", e)
             last = e
     if created is None:
         raise last
@@ -283,7 +309,10 @@ def publish_reel(video: Path, caption: str | None = None, location_id: str | Non
     if r.status_code >= 400:
         raise PublishError(f"video upload failed: {r.status_code} {r.text[:300]}")
     _wait_container(cid)
-    media_id = _api("POST", f"{_uid()}/media_publish", creation_id=cid)["id"]
+    done = _api("POST", f"{_uid()}/media_publish", creation_id=cid)
+    media_id = done["id"]
+    if done.get("caption_add_on_attachment_status"):
+        log.warning("the caption poll didn't attach: %s", done["caption_add_on_attachment_status"])
     log.info("published reel %s", media_id)
     return media_id
 
