@@ -21,13 +21,16 @@ COUNT, SHOW_S, ANS_S = 5, 1.8, 7.0                 # count down from, mark the a
 ASK_BEATS, COUNT_BEATS = 6, 2                       # beats to read the question; beats per count
 COVER_MS = 2300                                     # question and choices up, countdown not started
 
-# Songs from islandmorning/music/ (Pixabay Content License) that suit a quiz. The Reel keeps the song's time:
+# Quiz songs. 'party', 'sunny' and 'dance' come from islandmorning/music/ (Pixabay Content License); the rest are
+# public domain (CC0), kept apart in islandmorning/trivia_music/ so the daily Reels never use them. The Reel keeps the song's time:
 # it opens on a lively stretch ('open'), counts down over the bars before the song's drop, and marks the
 # answer on the drop itself. bpm, open and drop (seconds) were measured from each file; 'bell' is in its key.
 SONGS = {
     "party": dict(file="krasnoshchok-reels-reels-music-642434.mp3", bpm=125, open=20.30, drop=16.46, bell=2),
     "sunny": dict(file="sigmamusicart-summer-background-music-310177.mp3", bpm=100, open=24.02, drop=19.22, bell=5),
     "dance": dict(file="iepmusic-reel-reels-music-641798.mp3", bpm=130, open=14.10, drop=28.87, bell=2, thin=True),
+    # CC0: Kevin MacLeod, FreePD.com
+    "city": dict(file="kevin-macleod-city-sunshine.mp3", bpm=170, open=33.90, drop=22.61, bell=0, ask=8, count=3),
 }
 
 
@@ -36,7 +39,7 @@ class Clock:
 
     def __init__(self, song: dict):
         b = 60 / song["bpm"]
-        self.beat, self.ask, self.count = b, ASK_BEATS * b, COUNT_BEATS * b
+        self.beat, self.ask, self.count = b, song.get("ask", ASK_BEATS) * b, song.get("count", COUNT_BEATS) * b
         self.reveal = self.ask + COUNT * self.count
         self.slide = self.reveal + round(SHOW_S / b) * b
         self.total = self.slide + ANS_S
@@ -252,7 +255,8 @@ def soundtrack(song: dict, k: Clock):
     """The song cut to the clock, with countdown ticks and a bell on the answer."""
     import numpy as np
     from .music import MUSIC_DIR, SR, _hz
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(MUSIC_DIR / song["file"]), "-f", "f32le", "-ac", "2",
+    src = next(d / song["file"] for d in (MUSIC_DIR, C.PKG / "trivia_music") if (d / song["file"]).exists())
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(src), "-f", "f32le", "-ac", "2",
                           "-ar", str(SR), "-"], check=True, capture_output=True).stdout
     x = np.frombuffer(raw, dtype="<f4").reshape(-1, 2)
     n, at = round(k.total * SR), lambda s: round(s * SR)
@@ -286,8 +290,9 @@ def soundtrack(song: dict, k: Clock):
     def tone(freqs, dur, decay):
         t = np.arange(at(dur)) / SR
         return sum(np.sin(2 * np.pi * f * t) * a for f, a in freqs) * np.minimum(1, t / 0.002) * np.exp(-t / decay)
-    for i in range(COUNT * 2):                       # tick, tock on the beat
-        hi = i % 2 == 0
+    per = round(k.count / k.beat)
+    for i in range(COUNT * per):                     # tick, tock on the beat
+        hi = i % per == 0
         put(tone([(1900 if hi else 1450, 1), (2850 if hi else 2175, 0.4)], 0.07, 0.014), k.ask + i * k.beat, 0.4 if hi else 0.28)
     for i, up in enumerate((0, 12)):                 # ding, ding!
         f = _hz(84 + song["bell"] + up)
