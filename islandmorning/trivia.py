@@ -2,8 +2,8 @@
 
 The question and three choices, a five-second countdown, the right choice marked, then the story behind it.
 Questions live in almanac_data/trivia.json by date. The choices are also a poll in the caption, so the
-caption never gives the answer away. The music is composed here to the Reel's own clock: a bouncy opening,
-ticks for the countdown, a bell on the answer."""
+caption never gives the answer away. The music is a song from our own library, cut so its drop lands on the
+answer, with ticks for the countdown and a bell."""
 from __future__ import annotations
 
 import datetime as dt
@@ -17,11 +17,35 @@ from .thursday import _down, _ease, _fade, _layer
 DATA = C.PKG / "almanac_data" / "trivia.json"
 W, H, M, FPS = 1080, 1920, 84, 30
 BG, BG2, CREAM, INK, GOLD, GREEN = "#1D5570", "#0B2A3D", "#F8F4EA", "#0D2F42", "#F4BE4F", "#2E8B62"
-ASK_S, COUNT, SHOW_S, ANS_S = 3.0, 5, 1.8, 7.0      # read, count down, mark the answer, tell the story
-REVEAL = ASK_S + COUNT
-SLIDE = REVEAL + SHOW_S
-TOTAL = SLIDE + ANS_S
-COVER_MS = 2700                                     # question and choices up, countdown not started
+COUNT, SHOW_S, ANS_S = 5, 1.8, 7.0                 # count down from, mark the answer, tell the story
+ASK_BEATS, COUNT_BEATS = 6, 2                       # beats to read the question; beats per count
+COVER_MS = 2300                                     # question and choices up, countdown not started
+
+# Songs from islandmorning/music/ (Pixabay Content License) that suit a quiz. The Reel keeps the song's time:
+# it opens on a lively stretch ('open'), counts down over the bars before the song's drop, and marks the
+# answer on the drop itself. bpm, open and drop (seconds) were measured from each file; 'bell' is in its key.
+SONGS = {
+    "party": dict(file="krasnoshchok-reels-reels-music-642434.mp3", bpm=125, open=20.30, drop=16.46, bell=2),
+    "sunny": dict(file="sigmamusicart-summer-background-music-310177.mp3", bpm=100, open=24.02, drop=19.22, bell=5),
+    "dance": dict(file="iepmusic-reel-reels-music-641798.mp3", bpm=130, open=14.10, drop=28.87, bell=2, thin=True),
+}
+
+
+class Clock:
+    """When things happen, in seconds, on the song's beat."""
+
+    def __init__(self, song: dict):
+        b = 60 / song["bpm"]
+        self.beat, self.ask, self.count = b, ASK_BEATS * b, COUNT_BEATS * b
+        self.reveal = self.ask + COUNT * self.count
+        self.slide = self.reveal + round(SHOW_S / b) * b
+        self.total = self.slide + ANS_S
+
+
+def song_for(q: dict) -> dict:
+    return SONGS[q.get("music") or load()["music"]]
+
+
 MAX_STORY = 200
 
 
@@ -53,6 +77,8 @@ def check(q: dict) -> None:
     if len(q["options"]) != 3 or q["answer"] not in "ABC":
         raise ValueError(f"{q['key']}: needs three options and an answer of A, B or C")
     poll_json(q["options"])
+    if (q.get("music") or load()["music"]) not in SONGS:
+        raise ValueError(f"{q['key']}: no song named {q.get('music')}")
     if len(q["story"]) > MAX_STORY:
         raise ValueError(f"{q['key']}: story is over {MAX_STORY} characters")
     if q["art"] not in art.DRAWINGS or not (q.get("source") and q.get("url")):
@@ -71,10 +97,10 @@ def check_all() -> list[str]:
 
 # ---- drawing --------------------------------------------------------------------------------
 class Slides:
-    def __init__(self, q: dict):
+    def __init__(self, q: dict, clock: Clock):
         from PIL import Image
         from .render import SS, font, gradient, hexrgb, mix, wrap
-        self.q, self.right, self.c = q, "ABC".index(q["answer"]), hexrgb(CREAM)
+        self.q, self.k, self.right, self.c = q, clock, "ABC".index(q["answer"]), hexrgb(CREAM)
         c = self.c
         bg = gradient((W * SS, H * SS), BG, BG2, scale=SS).resize((W, H), Image.LANCZOS).convert("RGBA")
 
@@ -179,8 +205,8 @@ class Slides:
             e = _ease((t - 0.5 - 0.3 * i) / 0.45)
             if e > 0:
                 f.alpha_composite(_fade(o, e), (0, int(50 * (1 - e))))
-        if t >= ASK_S:
-            left = COUNT - (t - ASK_S)
+        if t >= self.k.ask:
+            left = COUNT - (t - self.k.ask) / self.k.count
             f.alpha_composite(self._ring(max(0.0, left) / COUNT), (W // 2 - 90, 1382))
             f.alpha_composite(self.nums[max(1, min(COUNT, int(-(-left // 1))))])
         return f.convert("RGB")
@@ -208,11 +234,11 @@ class Slides:
 
     def frame(self, t: float):
         from PIL import Image
-        if t < REVEAL:
+        if t < self.k.reveal:
             return self.ask(t)
-        if t < SLIDE:
-            return self.reveal(t - REVEAL)
-        k, a = _ease((t - SLIDE) / 0.4), self.answer(t - SLIDE)    # the answer slides in like a swipe
+        if t < self.k.slide:
+            return self.reveal(t - self.k.reveal)
+        k, a = _ease((t - self.k.slide) / 0.4), self.answer(t - self.k.slide)    # the answer slides in like a swipe
         if k >= 1:
             return a
         f, x = Image.new("RGB", (W, H)), int(W * k)
@@ -222,111 +248,93 @@ class Slides:
 
 
 # ---- music ----------------------------------------------------------------------------------
-def compose(seed: int):
-    """A small quiz-show tune at 120 beats a minute, so every beat lands on the Reel's clock."""
+def soundtrack(song: dict, k: Clock):
+    """The song cut to the clock, with countdown ticks and a bell on the answer."""
     import numpy as np
-    from .music import KEYS, SR, _bass, _env, _hz, _marimba, _reverb
-    rng = np.random.default_rng(seed)
-    key = [KEYS[k] for k in ("C", "D", "Eb", "F")][(seed // 7) % 4]
-    n = int(SR * TOTAL)
-    tune, drums = np.zeros(n + 4 * SR), np.zeros(n + 4 * SR)
+    from .music import MUSIC_DIR, SR, _hz
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(MUSIC_DIR / song["file"]), "-f", "f32le", "-ac", "2",
+                          "-ar", str(SR), "-"], check=True, capture_output=True).stdout
+    x = np.frombuffer(raw, dtype="<f4").reshape(-1, 2)
+    n, at = round(k.total * SR), lambda s: round(s * SR)
 
-    def put(bus, sig, at, gain):
-        i = int(round(at * SR))
-        bus[i:i + len(sig)] += gain * sig
+    def cut(start, seconds):
+        """A stretch of the song with 8 ms ramps, so joins on the beat don't click."""
+        i, pad = at(start), at(0.008)
+        c = x[i - pad: i + at(seconds)].copy()
+        c[:pad] *= np.linspace(0, 1, pad)[:, None]
+        c[-pad:] *= np.linspace(1, 0, pad)[:, None]
+        return c, pad
+
+    def put(sig, t, gain=1.0, pad=0):
+        i = max(0, at(t) - pad)
+        sig = sig[pad:] if at(t) < pad else sig
+        sig = sig[: n - i]
+        out[i: i + len(sig)] += gain * (sig if sig.ndim == 2 else sig[:, None])
+
+    out = np.zeros((n, 2))
+    c, pad = cut(song["open"], k.ask)
+    put(c, 0, 1.0, pad)
+    c, pad = cut(song["drop"] - COUNT * k.count, COUNT * k.count)
+    if song.get("thin"):                             # no break in the song: take its bass out until the answer
+        f = np.fft.rfftfreq(len(c), 1 / SR)
+        c = np.fft.irfft(np.fft.rfft(c, axis=0) * (1 / (1 + (350 / np.maximum(f, 1)) ** 4))[:, None], len(c), axis=0)
+    put(c, k.ask, 0.8, pad)
+    c, pad = cut(song["drop"], k.total - k.reveal)
+    put(c, k.reveal, 1.0, pad)
+    out /= np.abs(out).max()
 
     def tone(freqs, dur, decay):
-        t = np.arange(int(SR * dur)) / SR
-        return sum(np.sin(2 * np.pi * f * t) * a for f, a in freqs) * _env(len(t), 0.002, decay)
-
-    def noise(dur, decay, bright=True):
-        x = rng.standard_normal(int(SR * dur))
-        return (np.diff(x, prepend=0) if bright else np.convolve(x, np.ones(6) / 6, "same")) * _env(len(x), 0.001, decay)
-
-    def kick():
-        t = np.arange(int(SR * 0.25)) / SR
-        return np.sin(2 * np.pi * (50 * t + 90 * 0.03 * (1 - np.exp(-t / 0.03)))) * _env(len(t), 0.001, 0.09)
-
-    def bell(m):
-        f = _hz(m)
-        return tone([(f, 1), (2.76 * f, 0.45), (5.4 * f, 0.2)], 1.8, 0.45)
-
-    def stab(root, minor, at, gain=0.2):
-        for iv in (0, 3 if minor else 4, 7, 12):
-            f = _hz(key + root + iv)
-            put(tune, tone([(f, 1), (2 * f, 0.5), (3 * f, 0.3), (4 * f, 0.12)], 0.4, 0.13), at, gain)
-
-    def groove(start, chords, riff):
-        """One chord a second: bass on the beat, chords off it, a marimba hook on top."""
-        for s, (root, minor) in enumerate(chords):
-            at = start + s
-            put(tune, _bass(_hz(key - 24 + root), 0.45), at, 0.6)
-            put(tune, _bass(_hz(key - 24 + root + 7), 0.45), at + 0.5, 0.45)
-            for off in (0.25, 0.75):
-                stab(root, minor, at + off, 0.11)
-            third = 3 if minor else 4
-            for e, deg in enumerate(riff[s % len(riff)]):
-                if deg is not None:
-                    note = key + root + [0, third, 7, 12, 12 + third][deg]
-                    put(tune, _marimba(_hz(note + (12 if note < 67 else 0)), 0.5, 0.9), at + e * 0.25, 0.42)
-            put(drums, kick(), at, 0.8)
-            put(drums, noise(0.18, 0.05, False), at + 0.5, 0.5)          # clap
-            for h in range(4):
-                put(drums, noise(0.05, 0.014), at + h * 0.25, 0.10 if h % 2 else 0.06)
-
-    I, vi, IV, V = (0, False), (9, True), (5, False), (7, False)
-    hooks = [[[2, 3, None, 4], [3, None, 2, 1]], [[0, 1, 2, 3], [None, 4, 3, 2]], [[4, None, 3, 2], [3, 4, None, 3]]]
-    hook = hooks[seed // 7 % len(hooks)]
-    groove(0.0, [I, IV, V], hook)
-    for s in range(COUNT):                         # the countdown: tick-tock, a line that climbs each second
-        at, low = ASK_S + s, key - 12 + [0, 1, 3, 5, 7][s]
-        for k in range(4):
-            put(tune, _marimba(_hz(low + (12 if k % 2 else 0)), 0.3, 0.7), at + k * 0.25, 0.34)
-        put(drums, tone([(1900, 1), (2850, 0.4)], 0.07, 0.014), at, 0.55)
-        put(drums, tone([(1450, 1), (2175, 0.4)], 0.07, 0.014), at + 0.5, 0.4)
-        put(drums, kick(), at, 0.55)
-    for k in range(8):                             # a quick roll into the answer
-        put(drums, noise(0.08, 0.03, False), REVEAL - 0.5 + k / 16, 0.10 + 0.035 * k)
-    put(tune, bell(key + 24), REVEAL, 0.40)          # ding, ding!
-    put(tune, bell(key + 28), REVEAL + 0.25, 0.42)
-    put(drums, noise(1.2, 0.3), REVEAL, 0.10)
-    groove(REVEAL, [I, vi, IV, V, I, vi, V], hook)
-    end = REVEAL + 7
-    stab(0, False, end, 0.30)
-    put(tune, _bass(_hz(key - 24), 1.5), end, 0.8)
-    put(tune, bell(key + 24), end, 0.35)
-    put(drums, kick(), end, 0.8)
-    mix = _reverb(tune[:n], rng, 0.9, 0.12) + 0.55 * drums[:n]
-    mix = np.tanh(1.1 * mix / np.abs(mix).max() * 1.4)
+        t = np.arange(at(dur)) / SR
+        return sum(np.sin(2 * np.pi * f * t) * a for f, a in freqs) * np.minimum(1, t / 0.002) * np.exp(-t / decay)
+    for i in range(COUNT * 2):                       # tick, tock on the beat
+        hi = i % 2 == 0
+        put(tone([(1900 if hi else 1450, 1), (2850 if hi else 2175, 0.4)], 0.07, 0.014), k.ask + i * k.beat, 0.4 if hi else 0.28)
+    for i, up in enumerate((0, 12)):                 # ding, ding!
+        f = _hz(84 + song["bell"] + up)
+        put(tone([(f, 1), (2.76 * f, 0.3)], 1.4, 0.35), k.reveal + i * k.beat / 2, 0.16)
     t = np.arange(n) / SR
-    mix *= np.minimum(1, t / 0.01) * np.minimum(1, (TOTAL - t) / 0.8).clip(0, 1)
-    return (0.85 * mix / np.abs(mix).max()).astype(np.float32)
+    out *= (np.minimum(1, t / 0.01) * np.minimum(1, (k.total - t) / 1.2).clip(0, 1))[:, None]
+    return np.tanh(out * 1.1) * 0.9
+
+
+def _write_wav(x, path: Path) -> Path:
+    import wave
+    import numpy as np
+    from .music import SR
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes((np.clip(x, -1, 1) * 32767).astype("<i2").tobytes())
+    return path
 
 
 # ---- the Reel -------------------------------------------------------------------------------
 def render(q: dict, day: dt.date, out_dir: Path) -> Path:
     """Stills of each stage (for checking) and the Reel with its music."""
-    from . import music
     check(q)
     out_dir.mkdir(parents=True, exist_ok=True)
-    s = Slides(q)
-    for name, t in (("1-question", COVER_MS / 1000), ("2-countdown", 5.4), ("3-reveal", SLIDE - 0.1), ("4-answer", TOTAL)):
+    song = song_for(q)
+    k = Clock(song)
+    s = Slides(q, k)
+    for name, t in (("1-question", COVER_MS / 1000), ("2-countdown", k.ask + 2.4 * k.count),
+                    ("3-reveal", k.slide - 0.1), ("4-answer", k.total)):
         s.frame(t).save(out_dir / f"{name}.jpg", quality=92)
-    track = music.write_wav(compose(day.toordinal()), out_dir / "music.wav")
+    track = _write_wav(soundtrack(song, k), out_dir / "music.wav")
     mp4 = out_dir / "trivia.mp4"
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-                          "-framerate", str(FPS), "-i", "-", "-i", str(track), "-t", f"{TOTAL}",
+                          "-framerate", str(FPS), "-i", "-", "-i", str(track), "-t", f"{k.total}",
                           "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
                           "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2", "-movflags", "+faststart", str(mp4)],
                          stdin=subprocess.PIPE)
     held: dict[str, bytes] = {}                    # nothing moves in these two stretches
     try:
-        for i in range(round(TOTAL * FPS)):
+        for i in range(round(k.total * FPS)):
             t = i / FPS
-            k = "reveal" if REVEAL + 0.4 < t < SLIDE else "answer" if t > SLIDE + 2 else None
-            b = held.get(k) or s.frame(t).tobytes()
-            if k:
-                held[k] = b
+            still = "reveal" if k.reveal + 0.4 < t < k.slide else "answer" if t > k.slide + 2 else None
+            b = held.get(still) or s.frame(t).tobytes()
+            if still:
+                held[still] = b
             p.stdin.write(b)
     finally:
         p.stdin.close()

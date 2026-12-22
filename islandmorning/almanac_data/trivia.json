@@ -1,5 +1,6 @@
 {
- "_about": "Trivia Tuesday: a weekly question Reel (countdown, then the answer and its story), approved by Alex Dec 21, 2026. Reel only, no Story; its own composed quiz music, no trending song. One entry per Tuesday, by date. 'options' are also the caption poll, so 25 characters each at most; 'head' titles the answer slide if the option itself doesn't read well there. Check every story against its source before adding it. 'approved': false holds a question back: it only posts once Alex has said yes to it and this is true.",
+ "_about": "Trivia Tuesday: a weekly question Reel (countdown, then the answer and its story), approved by Alex Dec 21, 2026. Reel only, no Story; a song from our own library ('music', see SONGS in trivia.py), no trending song. One entry per Tuesday, by date. 'options' are also the caption poll, so 25 characters each at most; 'head' titles the answer slide if the option itself doesn't read well there. Check every story against its source before adding it. 'approved': false holds a question back: it only posts once Alex has said yes to it and this is true.",
+ "music": "party",
  "post_at": "17:00",
  "questions": [
   {
