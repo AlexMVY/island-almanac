@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from islandmorning.almanac_data.events import DATED, FACTS, SOMBER, SOURCES  # noqa: E402
+from islandmorning.almanac_data.events import DATED, FACTS, SOURCES, is_somber  # noqa: E402
 
 OUT = ROOT / "islandmorning" / "almanac_data" / "calendar.csv"
 days = [dt.date(2028, 1, 1) + dt.timedelta(d) for d in range(366)]      # 2028 is a leap year
@@ -81,6 +81,9 @@ WEATHERY = re.compile(r"\b(snow|blizzard|hurricane|storm|gale|nor.?easter|coldes
 # Hand-picked Instagram stories: where a day has a stronger story than the first one listed,
 # (year, opening words) names it. Reviewed Dec 2026; the others stay with the first.
 PICK = {
+    '07-30': (1942, 'The Navy blew up a live depth charge'),
+    '09-15': (1946, 'The first Striped Bass Derby began'),
+    '09-16': (1854, 'Around this date, a borrowed dress'),
     '07-15': (1962, "President Kennedy's cruiser"),
     '08-17': (1994, 'Princess Diana flew home'),
     '04-05': (1933, 'The U.S. Geographic Board gave'),
@@ -202,7 +205,7 @@ for (m, d), items in dated.items():
         assert hit, f"PICK for {m:02d}-{d:02d} matches no story"
         first = hit[0]
     if not want and RECORD.search(first[1]):
-        alt = [it for it in items if not WEATHERY.search(it[1]) and (m, d, it[0]) not in SOMBER]
+        alt = [it for it in items if not WEATHERY.search(it[1]) and not is_somber(m, d, it[0], it[1])]
         if alt:
             first = alt[0]
     y, text, town, art, src = first

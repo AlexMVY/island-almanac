@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 import re  # noqa: E402
-from islandmorning.almanac_data.events import DATED, FACTS, SOURCES, SOMBER  # noqa: E402
+from islandmorning.almanac_data.events import DATED, FACTS, SOURCES, is_somber  # noqa: E402
 from tools.build_site import year_events  # noqa: E402
 
 SITE = ROOT / "site"
@@ -91,7 +91,6 @@ DAYPAGE_SOMBER = [
     (6, 1, 1928, 'The liner President Garfield rammed and '),
     (6, 9, 1998, 'Painter Loïs Mailou Jones died at 92 and'),
     (6, 13, 2012, 'Gladys Widdiss, Aquinnah Wampanoag elder'),
-    (6, 19, 1747, 'Zacheus Mayhew of Edgartown sold Peter, '),
     (6, 30, 1984, 'Playwright Lillian Hellman died near her'),
     (7, 4, 2024, "Gus Ben David died. Felix Neck's first d"),
     (7, 16, 1999, "John F. Kennedy Jr.'s plane went down in"),
@@ -404,7 +403,7 @@ def build_topics(urls):
         ex = re.compile(EXCLUDE[slug_], re.I) if slug_ in EXCLUDE else None
         hit = (lambda t, town: (bool(rx and rx.search(t)) or bool(towns and town in towns)) and not (ex and ex.search(t)))
         dated = sorted([(y, m, d, t, town, key, art) for m, d, y, t, town, art, key, *_ in DATED
-                        if (m, d, y) not in SOMBER and hit(t, town)])
+                        if not is_somber(m, d, y, t) and hit(t, town)])
         facts = [(t, town, key) for t, town, art, key, *_ in FACTS if hit(t, town)]
         for pos, start in TOPIC_FACT_PIN.get(slug_, {}).items():
             i = next((n for n, f in enumerate(facts) if f[0].startswith(start)), None)
@@ -451,7 +450,7 @@ def build():
     build_share(SITE)
     by_day = defaultdict(list)
     for m, d, y, t, town, art, key, *_ in DATED:
-        if (m, d, y) not in SOMBER or any((m, d, y) == s[:3] and t.startswith(s[3]) for s in DAYPAGE_SOMBER):
+        if not is_somber(m, d, y, t) or any((m, d, y) == s[:3] and t.startswith(s[3]) for s in DAYPAGE_SOMBER):
             by_day[(m, d)].append((y, t, town, key, art))      # chosen somber stories show, without a Frame link
     by_year = defaultdict(list)
     for y, t, m, d, town, art in year_events():
@@ -469,9 +468,9 @@ def build():
             span = f"from {first} to {last}" if first != last else (f"in {first}" if len(evs) == 1 else f"all in {first}")
             lede = (f"One moment from Martha's Vineyard history on {name}, {span}." if len(evs) == 1
                     else f"{len(evs)} moments from Martha's Vineyard history on {name}, {span}.")
-            items = "\n".join(story_card(y, m, d, t, town, k, a_, with_date=False, somber=(m, d, y) in SOMBER)
+            items = "\n".join(story_card(y, m, d, t, town, k, a_, with_date=False, somber=is_somber(m, d, y, t))
                               for y, t, town, k, a_ in evs)
-            gentle = [ev for ev in evs if (m, d, ev[0]) not in SOMBER] or evs
+            gentle = [ev for ev in evs if not is_somber(m, d, ev[0], ev[1])] or evs
             listing = f'<ol class="cards">{items}</ol>'
             frame_year = max(y for y, *_ in gentle)
             desc = (f"{facts_n(len(evs)).lower()} from Martha's Vineyard history on {name}, {span}. {gentle[-1][1]}"
@@ -492,7 +491,7 @@ def build():
         near = []
         for k in (-2, -1, 1, 2):
             qm, qd = days[(i + k) % len(days)]
-            qe = sorted(ev for ev in by_day.get((qm, qd), []) if (qm, qd, ev[0]) not in SOMBER)
+            qe = sorted(ev for ev in by_day.get((qm, qd), []) if not is_somber(qm, qd, ev[0], ev[1]))
             if qe:
                 yy, tt = qe[-1][0], qe[-1][1]
                 near.append(f'<li><a href="/on-this-day/{slug(qm, qd)}/">{MONTHS[qm - 1]} {qd}, {yy}</a>: {esc(clip(tt, 120))}</li>')

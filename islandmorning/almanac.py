@@ -59,10 +59,10 @@ SKETCH_SHARE = 0.2
 
 def _somber(e: dict) -> bool:
     """Sad stories keep their plain icon rather than a pretty picture of the place."""
-    from .almanac_data.events import SOMBER
+    from .almanac_data.events import is_somber
     try:
         m, d = (int(x) for x in e["date"].split("-"))
-        return (m, d, int(e.get("year") or 0)) in SOMBER
+        return is_somber(m, d, int(e.get("year") or 0), e.get("text", ""))
     except (KeyError, ValueError):
         return False
 

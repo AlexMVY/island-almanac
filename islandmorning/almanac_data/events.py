@@ -854,7 +854,7 @@ FACTS += [
     ("A 17-pound lobster came ashore at Menemsha in April 1987.", "Chilmark", "lobsterpot", "gc890"),
     ("Cranberry Day 1990 in Gay Head was also a celebration of the Wampanoag tribe's nationhood.", "Aquinnah", "cranberry", "gc907"),
     # MV Museum collection
-    ("In 1835 Edgartown sank an old schooner to block Bass Creek. Water Street was built over it.", "Edgartown", "ship", "mvm_coll"),
+    ("In 1835 Holmes Hole, now Vineyard Haven, sank an old schooner full of rocks to block Bass Creek. Water Street was built over it.", "Tisbury", "ship", "m36_basscreek"),
     ("Nomans Land became a wildlife refuge in 1998, after decades as a Navy bombing range.", "Chilmark", "bird", "mvm_coll"),
     ("Chilmark Chocolates opened in 1985.", "Chilmark", "barn", "mvm_coll"),
     ("The Van Ryper ship model shop opened in Vineyard Haven in 1933.", "Tisbury", "sailboat", "mvm_coll"),
@@ -2022,10 +2022,11 @@ DATED += [
     (6, 11, 2022, "The Vineyard's first Pride Parade marched up Circuit Avenue from the Oak Bluffs harbor.", 'Oak Bluffs', 'flag', 'm16_20220611'),
     (6, 17, 2022, "The first Juneteenth Jubilee on Martha's Vineyard opened, with events through June 19.", 'Oak Bluffs', 'tabernacle', 'm16_20220617'),
     (9, 16, 2026, 'The Menemsha Store reopened, with bacon frying in a Menemsha grocery for the first time in seven years.', 'Chilmark', 'fish', 'm16_20260916'),
-    (6, 19, 1747, 'Zacheus Mayhew of Edgartown sold Peter, a ten-year-old enslaved boy, to a Falmouth man. The bill of sale survives.', 'Edgartown', 'scroll', 'm16_17470619'),
+    # Jun 19 1747 sale of Peter taken down Dec 23 2026: the museum, which holds the bill of sale, dates it 1727.
+    # It can come back once the museum confirms the year from the document.
     (12, 20, 1834, "Matthew Mayhew, Cape Poge's first keeper, died. Ice kept his successor from reaching the light for weeks.", 'Chappaquiddick', 'lighthouse', 'm16_18341220'),
 ]
-SOMBER |= {(10, 2, 1769), (12, 26, 1857), (6, 19, 1747), (12, 20, 1834)}
+SOMBER |= {(10, 2, 1769), (12, 26, 1857), (12, 20, 1834)}
 
 # --- MUSE batch (Dec 11, 2026, late): 1880s-90s island papers ---
 SOURCES.update({
@@ -3783,3 +3784,81 @@ FACTS += [
     ("Author Vance Packard was the Chappy golf club's historian. He wrote witty readings for its season-ending clambake.", 'Edgartown', 'flag', 'm35_gaz12'),
     ("Ham Kelley, who cleared much of the revived Chappy golf course, was once seen working on the 5th green at 11 at night, with a lantern hanging in a tree.", 'Edgartown', 'flag', 'm35_ibws90'),
 ]
+
+# m36 (Dec 23 2026): Martha's Vineyard Museum online collection and oral histories, Alex's picks.
+SOURCES.update({
+    'm36_basscreek': ("MV Museum online collection, 'The Harbor of Holmes Hole'", 'https://mvmuseum.org/artwork/the-harbor-of-holmes-hole/'),
+    'm36_burton': ('Vineyard Gazette, September 22, 1854', 'https://vineyardgazette.com/news/1854/09/22/runaway-slave'),
+    'm36_bathhouses': ("MV Museum online collection, 'Bathhouse Debris on Oak Bluffs Steamer Wharf'", 'https://mvmuseum.org/artwork/bathhouse-debris-on-oak-bluffs-steamer-wharf/'),
+    'm36_brickman': ('Vineyard Gazette, June 7, 1946', 'https://vineyardgazette.com/news/1946/06/07/climax-his-career-opening-new-brickmans-will-realize-dreams-founder'),
+    'm36_denniston': ('Vineyard Gazette, August 26, 1941', 'https://vineyardgazette.com/news/1941/08/26/his-dreams-america-have-been-realized-even-if-it-isnt-rosy-his-visions'),
+    'm36_pearls': ("MV Magazine, 'The Fishy Secret Behind Priscilla Pearls,' Sept. 2012", 'https://mvmagazine.com/news/2012/09/01/fishy-secret-behind-priscilla-pearls'),
+    'm36_vanryper': ("MV Magazine, 'Toy Boat, Toy Boat, Toy Boat,' Sept. 2017", 'https://mvmagazine.com/news/2017/09/01/toy-boat-toy-boat-toy-boat'),
+    'm36_coles': ("MV Museum online collection, 'Chappy' by Mary Drake Coles", 'https://mvmuseum.org/artwork/chappy/'),
+    'm36_bunker': ("MV Museum online collection, 'Bunker on South Beach'", 'https://mvmuseum.org/artwork/bunker-on-south-beach/'),
+    'm36_skunks': ('MV Museum oral history, Craig Kingsbury', 'https://mvmuseum.org/artwork/craig-kingsbury-oral-history/'),
+    'm36_ferryboat': ("MV Times, 'This Was Then: Ferry Boat Island,' May 13, 2015", 'https://www.mvtimes.com/2015/05/13/this-was-then-ferry-boat-island'),
+    'm36_fiddle': ("MV Museum online collection, 'Violin'", 'https://mvmuseum.org/artwork/violin/'),
+    'm36_dairy': ("MV Magazine, 'Dairy Farm,' Sept. 2008", 'https://mvmagazine.com/news/2008/09/01/dairy-farm'),
+    'm36_eels': ("MV Museum online collection, 'Eel Pot'", 'https://mvmuseum.org/artwork/eel-pot/'),
+    'm36_monohansett': ("MV Museum online collection, 'Monohansett'", 'https://mvmuseum.org/artwork/monohansett/'),
+    'm36_hoglund': ('MV Museum online collection, Johan Axel Hoglund', 'https://mvmuseum.org/artwork/english-class-certificate-of-completion-johan-axel-hoglund/'),
+    'm36_poster': ("MV Museum online collection, 'Enchanted Isle Poster'", 'https://mvmuseum.org/artwork/enchanted-isle-poster/'),
+    'm36_depthcharge': ('Vineyard Gazette, July 24, 28 and 31, 1942', 'https://vineyardgazette.com/news/1942/07/24/unexploded-depth-charge-lies-edgartown-harbor'),
+    'm36_derby46': ("Vineyard Gazette, September 13, 1946; Martha's Vineyard Derby history", 'https://www.mvderby.com/history'),
+    'm36_niantic': ('National Park Service, Niantic; MV Magazine, Sept. 2010', 'https://mvmagazine.com/news/2010/09/02/niantic'),
+    'm36_bethel98': ("Steven Park, 'Maritime Religion on Martha's Vineyard,' 1999", 'https://digitalcommons.lib.uconn.edu/cgi/viewcontent.cgi?article=1001&context=hist_papers'),
+    'm36_jabberwocky': ('Vineyard Gazette, August 29, 2011', 'https://vineyardgazette.com/news/2011/08/29/visionary-jabberwocky-founder-helen-lamb-heeded-few-rules'),
+    'm36_othello': ('Indiana University Black Film Center & Archive, Liz White Collection', 'https://bfca.indiana.edu/explore-collections/liz-white-collection.html'),
+    'm36_bricks': ("Vineyard Gazette, 'As I Remember the Island 60 Years Ago,' March 25, 1966", 'https://vineyardgazette.com/news/1966/03/25/i-remember-island-60-years-ago'),
+    'm36_jared': ('Dukes County Intelligencer, February 1981', 'https://mvmuseum.org/wp-content/uploads/2020/04/1981-A-Feb.pdf'),
+    'm36_lens': ("MV Magazine, 'Have You Seen the Light, Friend?' May 2019", 'https://mvmagazine.com/news/2019/05/01/have-you-seen-light-friend'),
+    'm36_redcat': ('MV Museum oral history, Stan Hart', 'https://www.youtube.com/watch?v=Q0j4f_iHzOM'),
+    'm36_cranberry': ('Vineyard Gazette, October 14, 2014', 'https://vineyardgazette.com/news/2014/10/15/cranberry-day-honors-ancient-wampanoag-tradition-bogs'),
+    'm36_maybaskets': ('MV Museum oral history, Everett Poole', 'https://www.youtube.com/watch?v=9lnAEvDl9TM'),
+    'm36_goose': ('MV Museum oral history, Charlie Vanderhoop', 'https://www.youtube.com/watch?v=xHecnnF200c'),
+})
+DATED += [
+    (9, 16, 1854, 'Around this date, a borrowed dress and bonnet got Randall Burton, who had escaped slavery, past the sheriff at Gay Head and onto a boat to New Bedford.', 'Aquinnah', 'cliffs', 'm36_burton'),
+    (9, 14, 1944, 'The Great Atlantic Hurricane swept away the bathhouses that had lined the Oak Bluffs beach since its early resort days.', 'Oak Bluffs', 'storm', 'm36_bathhouses'),
+    (6, 8, 1946, "Brickman's reopened in Vineyard Haven as a department store. Judal Brickman had come to the island 33 years earlier as a cobbler earning $8 a week.", 'Tisbury', 'cottage', 'm36_brickman'),
+    (8, 21, 1941, 'Rev. Oscar Denniston marked 40 years as a pastor in Oak Bluffs. He had come from Jamaica in 1901.', 'Oak Bluffs', 'church', 'm36_denniston'),
+    (7, 30, 1942, "The Navy blew up a live depth charge that a PT boat had dropped in Edgartown's outer harbor a week earlier. Mud and water shot 80 feet into the air.", 'Edgartown', 'edgartownlight', 'm36_depthcharge'),
+    (9, 15, 1946, 'The first Striped Bass Derby began at noon. First prize was $1,000. Second prize was a building lot in Gay Head.', 'Island-wide', 'fish', 'm36_derby46'),
+    (7, 5, 1849, 'Capt. Henry Cleaveland of Tisbury brought the whaler Niantic into San Francisco with about 250 Gold Rush passengers. Her buried hull turned up downtown in 1978.', 'Tisbury', 'ship', 'm36_niantic'),
+    (11, 27, 1898, "The Portland Gale wrecked dozens of ships in Vineyard Haven harbor. More than 100 men took shelter at the Seamen's Bethel, and 60 were housed there for days.", 'Tisbury', 'anchor', 'm36_bethel98'),
+]
+FACTS += [
+    ('In the 1920s, herring scales from Edgartown were turned into imitation pearls. Ten pounds of scales made one ounce of the coating for "Priscilla Pearls."', 'Edgartown', 'fish', 'm36_pearls'),
+    ("Vineyard Haven's Van Ryper shop built about 15,000 ship models, including 2,300 of Japan's navy to teach American sailors to recognize enemy ships.", 'Tisbury', 'ship', 'm36_vanryper'),
+    ('Painter Mary Drake Coles moved to Edgartown in 1957 after losing her sight. She kept painting from memory, with her colors always laid out in the same order.', 'Edgartown', 'book', 'm36_coles'),
+    ('A World War II Navy bunker built in the dunes at South Beach now lies underwater offshore. It never moved. The beach did.', 'Edgartown', 'island', 'm36_bunker'),
+    ('Island legend says Craig Kingsbury of Jaws fame brought skunks back to the Vineyard. He always denied it.', 'Tisbury', 'tree', 'm36_skunks'),
+    ("Ferryboat Island in Lagoon Pond is named for the Chase family's sailing ferry, which tied up there for the night in the early 1700s.", 'Tisbury', 'ferry', 'm36_ferryboat'),
+    ('Folk song collector Gale Huntington traded his scallop boat for a fiddle said to have rounded Cape Horn. The museum thinks the fiddle is too new for the tale.', 'Chilmark', 'guitar', 'm36_fiddle'),
+    ('Island farmers started a cooperative dairy in Edgartown in 1946. At its peak it sold more than 750,000 quarts of milk a year.', 'Edgartown', 'barn', 'm36_dairy'),
+    ('Islanders once trapped eels each fall and kept them alive in underwater crates until the holidays, when New York City paid the best price.', 'Island-wide', 'lobsterpot', 'm36_eels'),
+    ('On the last Sunday of the 1863 camp meeting, the steamer Monohansett brought 1,400 worshippers to the island and took 1,800 back that evening.', 'Oak Bluffs', 'ferry', 'm36_monohansett'),
+    ('Swedish immigrant Axel Hoglund, an Edgartown house painter and firefighter for 40 years, painted the Old Whaling Church many times as a volunteer.', 'Edgartown', 'whalingchurch', 'm36_hoglund'),
+    ('A 1934 railroad poster sold the Vineyard as the "Enchanted Isle," drawn by John Held Jr., the artist who helped invent the flapper.', 'Island-wide', 'train', 'm36_poster'),
+    ('Camp Jabberwocky began in July 1953, when Helen Lamb brought six children with disabilities from Fall River to a leaky Campground cottage called Happy Days.', 'Oak Bluffs', 'campground', 'm36_jabberwocky'),
+    ('Liz White staged Othello on the porches of an Oak Bluffs cottage, then filmed it, partly on the island, with an all-Black cast and crew. It premiered in 1980.', 'Oak Bluffs', 'book', 'm36_othello'),
+    ('Passing off Gay Head by boat, Ben Mayhew told his brother Ernest to go pick up some bricks. He did it all in sign language, and a passenger was amazed.', 'Chilmark', 'sailboat', 'm36_bricks'),
+    ("Jared Mayhew of Chilmark, born deaf in 1852, helped found the Martha's Vineyard National Bank. At church, his wife signed the sermon for him.", 'Chilmark', 'church', 'm36_jared'),
+    ("Gay Head's old lens weighed more than a ton but turned at the push of a finger. A 150-pound weight drove it, and the keeper cranked it back up every four hours.", 'Aquinnah', 'lens', 'm36_lens'),
+    ('The Red Cat in North Tisbury opened in 1959 as a bookshop in an old post office. At 5 p.m. the books were cleared away and lobster dinners came out.', 'West Tisbury', 'book', 'm36_redcat'),
+    ("The 1938 hurricane flooded Gay Head's cranberry bogs with salt water. Wampanoag families still gather there every second Tuesday of October for Cranberry Day.", 'Aquinnah', 'cranberry', 'm36_cranberry'),
+    ("Chilmark schoolchildren still give May baskets to their neighbors. Years ago, someone the kids didn't like might get one full of skunk cabbage.", 'Chilmark', 'flower', 'm36_maybaskets'),
+    ("One night a goose crashed through the glass at Gay Head Light. The keeper's family ate goose dinners for a couple of days.", 'Aquinnah', 'bird', 'm36_goose'),
+]
+
+# SOMBER works by date and year. A gentle story that shares its date and year with a somber one is named here:
+# (month, day, year, opening words).
+GENTLE = [
+    (9, 14, 1944, "The Great Atlantic Hurricane swept away the bathhouses"),
+    (11, 27, 1898, "The Portland Gale wrecked dozens of ships"),
+]
+
+
+def is_somber(m: int, d: int, y: int, text: str) -> bool:
+    return (m, d, y) in SOMBER and not any((m, d, y) == g[:3] and text.startswith(g[3]) for g in GENTLE)

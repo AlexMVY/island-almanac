@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 from islandmorning import art  # noqa: E402
-from islandmorning.almanac_data.events import DATED, SOMBER  # noqa: E402
+from islandmorning.almanac_data.events import DATED, is_somber  # noqa: E402
 from build_share import font, rgb, mix, wrap, tracked, tracked_len, story, MONTHS  # noqa: E402
 from build_pages import TOPICS, EXCLUDE  # noqa: E402
 
@@ -73,7 +73,7 @@ def stories(slug: str) -> list[tuple]:
     rx = re.compile(pat, re.I) if pat else None
     ex = re.compile(EXCLUDE[slug], re.I) if slug in EXCLUDE else None
     return sorted((y, m, d, t) for m, d, y, t, town, a, key, *_ in DATED
-                  if (m, d, y) not in SOMBER and ((rx and rx.search(t)) or (towns and town in towns))
+                  if not is_somber(m, d, y, t) and ((rx and rx.search(t)) or (towns and town in towns))
                   and not (ex and ex.search(t)))
 
 
@@ -198,7 +198,7 @@ def series(slug: str, name: str, bg: str, fg: str, picks) -> list[Image.Image]:
 
 
 def start_slides() -> list[Image.Image]:
-    years = [y for m, d, y, *_ in DATED if (m, d, y) not in SOMBER]
+    years = [y for m, d, y, t, *_ in DATED if not is_somber(m, d, y, t)]
     n = len(years)
     out = []
     # 1: welcome

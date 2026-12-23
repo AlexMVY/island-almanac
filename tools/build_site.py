@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from islandmorning import almanac, art, astro, fetch  # noqa: E402
-from islandmorning.almanac_data.events import DATED, FACTS, SOURCES, SOMBER  # noqa: E402
+from islandmorning.almanac_data.events import DATED, FACTS, SOURCES, is_somber  # noqa: E402
 import re  # noqa: E402
 
 logging.basicConfig(level=logging.WARNING)
@@ -57,7 +57,7 @@ YEAR_SKIP = re.compile(r"Nantucket|\bEvery\b|\bsince\b|\bnovel\b", re.I)
 def year_events() -> list:
     """Island events tied to one year, for the keepsake prints: [year, text, month, day, town, art].
     Dated entries carry their month and day; facts that name exactly one year get 0, 0."""
-    out = [[y, t, m, d, town, art_name] for m, d, y, t, town, art_name, *_ in DATED if (m, d, y) not in SOMBER]
+    out = [[y, t, m, d, town, art_name] for m, d, y, t, town, art_name, *_ in DATED if not is_somber(m, d, y, t)]
     for t, town, art_name, *_ in FACTS:
         ys = set(re.findall(r"\b(1[6-9]\d\d|20[0-2]\d)\b", t))
         if len(ys) == 1 and not YEAR_SKIP.search(t):
@@ -133,7 +133,7 @@ def main() -> None:
         if v["kind"] != "dated" or md in SITE_LEAD:
             continue
         m, d = map(int, md.split("-"))
-        if (m, d, int(v["big"])) not in SOMBER:
+        if not is_somber(m, d, int(v["big"]), v["text"]):
             continue
         want = SITE_GENTLE.get(md)
         hit = next(((y, t, town, a, k) for mm, dd, y, t, town, a, k, *_ in DATED
@@ -163,7 +163,7 @@ def main() -> None:
     (OUT.parent / "favicon.svg").parent.mkdir(exist_ok=True)
     (OUT.parent / "favicon.svg").write_text(seal)
     data_today = tides_and_sun(dt.datetime.now(astro.TZ).date())
-    dated = sorted([m, d, y, t] for m, d, y, t, *_ in DATED if (m, d, y) not in SOMBER)   # prints and lookup stay gentle
+    dated = sorted([m, d, y, t] for m, d, y, t, *_ in DATED if not is_somber(m, d, y, t))   # prints and lookup stay gentle
     years = year_events()
     write_history()
     data = {"today": data_today, "dated": dated, "years": years, "seal": " ".join(seal.split()), "built": dt.date.today().isoformat(), "days": days, "drawings": drawings,

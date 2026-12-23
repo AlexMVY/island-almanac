@@ -50,7 +50,6 @@ def _events():
 def resolve(s: dict) -> list[dict]:
     """The special's stories as card entries, checked: found once, not somber, short enough."""
     ev = _events()
-    somber = set(ev.SOMBER)
     out = []
     for ref in s["stories"]:
         if "fact" in ref:
@@ -64,7 +63,7 @@ def resolve(s: dict) -> list[dict]:
             hits = [x for x in ev.DATED if (x[0], x[1], x[2]) == (m, d, y) and x[3].startswith(ref.get("start", ""))]
             if len(hits) != 1:
                 raise ValueError(f"{s['key']}: {ref['date']} matched {len(hits)} stories; add 'start'")
-            if (m, d, y) in somber:
+            if ev.is_somber(m, d, y, hits[0][3]):
                 raise ValueError(f"{s['key']}: {ref['date']} is on the somber list")
             _, _, _, text, town, art, src = hits[0]
             when = dt.date(2000, m, d).strftime("%B %-d,")
