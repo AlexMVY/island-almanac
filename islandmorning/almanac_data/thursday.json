@@ -29,7 +29,8 @@
     {"key": "edgartown-village", "page": "/topics/edgartown/", "title": "Edgartown village", "facts": [
       {"fact": "Edgartown's widow's walks"},
       {"fact": "Capt. Thomas Milton brought home", "text": "Capt. Thomas Milton brought home the pagoda tree that still shades South Water Street in Edgartown."},
-      {"fact": "In 1835 Edgartown sank an old schooner"}
+      {"fact": "The Gazette's Edgartown office is a 1760s house", "credit": "Vineyard Gazette, Oct. 8, 2026",
+       "text": "The Vineyard Gazette\u2019s Edgartown office is a 1760s house built by Capt. Benjamin Smith, who led a militia company in the Revolution. The paper is still printed there."}
     ]},
     {"key": "campground", "page": "/topics/oak-bluffs/", "title": "The Campground", "facts": [
       {"fact": "The Campground's gingerbread cottages began as tents"},
