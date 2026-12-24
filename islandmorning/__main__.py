@@ -530,6 +530,9 @@ def cmd_almanac_thursday(args) -> int:
         st["almanac_audio"] = trending.remember(st.get("almanac_audio", {}), song["audio_id"], day)
     st["posted"]["almanac_thursday"] = day.isoformat()
     state.save(st)
+    if args.no_story:
+        print(mp4)
+        return 0
     try:   # the same video as a Story; never undo the Reel over it
         publish.publish_story_video(mp4)
     except Exception as ex:  # noqa: BLE001
@@ -710,6 +713,7 @@ def main(argv=None) -> int:
     ap.add_argument("--dry-run", action="store_true", help="render only; don't upload or publish")
     ap.add_argument("--sample", action="store_true", help="use bundled fixtures (no network)")
     ap.add_argument("--force", action="store_true", help="post even if already posted today")
+    ap.add_argument("--no-story", action="store_true", help="almanac-thursday: post the Reel without the Story")
     ap.add_argument("--also-story", action="store_true", help="daily: also share the card as a Story")
     ap.add_argument("--window", help="only post between HH:MM-HH:MM local time, e.g. 06:25-09:00 (for UTC schedulers)")
     ap.add_argument("--listen", type=int, help="traffic: seconds to listen to AIS (default 300)")

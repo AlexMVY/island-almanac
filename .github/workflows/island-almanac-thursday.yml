@@ -9,6 +9,10 @@ on:
       date:
         description: "Render the set for this Thursday (YYYY-MM-DD) without posting; leave blank to post today's if due"
         default: ""
+      repost_reel:
+        description: "Post today's Reel again, without the Story (after deleting the first one in the app)"
+        type: boolean
+        default: false
 concurrency: island-almanac          # shares state with the daily and Sunday posts
 permissions:
   contents: write
@@ -50,8 +54,11 @@ jobs:
         uses: actions/cache/restore@v4
         with: { path: state.json, key: "almanac-state-${{ github.run_id }}", restore-keys: "almanac-state-" }
       - name: Post this Thursday's set
-        if: steps.due.outputs.due == 'true' && inputs.date == ''
+        if: steps.due.outputs.due == 'true' && inputs.date == '' && !inputs.repost_reel
         run: python -m islandmorning almanac-thursday
+      - name: Repost today's Reel only
+        if: steps.due.outputs.due == 'true' && inputs.date == '' && inputs.repost_reel
+        run: python -m islandmorning almanac-thursday --force --no-story
       - name: Render a set (no post)
         if: steps.due.outputs.due == 'true' && inputs.date != ''
         run: python -m islandmorning almanac-thursday --date "${{ inputs.date }}" --dry-run
