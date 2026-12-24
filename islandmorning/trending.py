@@ -17,7 +17,7 @@ log = logging.getLogger(__name__)
 
 # Words in a title that don't suit a gentle history post (profanity, violence, money brags, gloom).
 BLOCK_WORDS = ("fuck", "shit", "bitch", "nigg", "hoe", "pussy", "dick", "$", "gun", "kill", "murder",
-               "dead", "death", "grave", "hell", "drug", "weed", "high", "doomsday", "sex", "naked",
+               "dead", "death", "grave", "hell", "drug", "weed", "high", "doomsday", "sex", "naked", "naughty",
                "zig zag", "colt 45", "crazy rap", "#")
 # Artists we'd rather not put on the account.
 BLOCK_ARTISTS = ("r. kelly", "chris brown")
