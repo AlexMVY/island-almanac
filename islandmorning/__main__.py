@@ -406,6 +406,8 @@ def cmd_almanac_special(args) -> int:
             song = trending.pick(publish.trending_audio(), day + dt.timedelta(days=5), st.get("almanac_audio", {}))
         except Exception as ex:  # noqa: BLE001 - the composed music is the fallback
             log.warning("trending music unavailable (%s); using the Reel's own music", ex)
+    if song:
+        log.info("music: %s - %s", song.get("display_artist"), song.get("title"))
     publish.publish_reel(mp4, caption=cap, audio_id=song["audio_id"] if song else None,
                          thumb_offset_ms=special.COVER_MS)   # the finished intro, before the first story slides in
     if song:
@@ -520,6 +522,8 @@ def cmd_almanac_thursday(args) -> int:
             song = trending.pick(publish.trending_audio(), day + dt.timedelta(days=5), st.get("almanac_audio", {}))
         except Exception as ex:  # noqa: BLE001 - the composed music is the fallback
             log.warning("trending music unavailable (%s); using the Reel's own music", ex)
+    if song:
+        log.info("music: %s - %s", song.get("display_artist"), song.get("title"))
     publish.publish_reel(mp4, caption=cap, audio_id=song["audio_id"] if song else None,
                          thumb_offset_ms=thursday.COVER_MS)
     if song:
@@ -624,7 +628,13 @@ def cmd_almanac_check(args) -> int:
             tag = "ok  " if trending._ok(a) and not trending._slow(a) else "skip"
             m = tempo.measure(trending._main_artist(a.get("display_artist", "")), a.get("title", "")) if tag == "ok  " else None
             feel = f"{m['bpm']:>5} bpm punch {m['punch']:>5} pulse {m['pulse']:.2f}" if m else "   (not measured)"
+            if tag == "ok  ":
+                feel += {True: "  clean   ", False: "  EXPLICIT", None: "  unknown "}[trending.clean(a)]
             print("   ", tag, f"{f if f is not None else '?':>9}", feel, a.get("display_artist"), "-", a.get("title"))
+        used = state.load().get("almanac_audio", {})
+        for a in tracks:
+            if a.get("audio_id") in used:
+                print("    used", used[a["audio_id"]], a.get("display_artist"), "-", a.get("title"))
         song = trending.pick(tracks, dt.date.today(), {})
         print("today's pick:", f"{song.get('display_artist')} - {song.get('title')}" if song else "none (composed music)")
         if song and os.environ.get("GITHUB_TOKEN"):   # dry run of the song route: build a container, don't publish
