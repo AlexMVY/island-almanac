@@ -77,7 +77,7 @@ Every other card also gets a short weather-record line in its caption. Each fact
 
 **Image hosting.** The Almanac commits each card to an `images` branch of its own GitHub repository and gives Instagram the raw URL. No Cloudflare is needed, but the repository must be public. Secrets stay private in a public repository.
 
-**Music.** Each Reel uses a 10-second section of one of the songs in `islandmorning/music/`. The songs are Pixabay tracks, used under the Pixabay Content License. The script rotates through the songs by date and picks a different lively section each time. To change the music, add or remove files in that folder. If the folder is empty, the script composes an original tune for each day instead.
+**Music.** Each Reel uses a 10-second section of one of the songs in `islandmorning/music/`. The songs are Pixabay tracks, used under the Pixabay Content License. The script rotates through the songs by date and picks a different lively section each time. The Sunday recap Reel always uses "Turn The Lights Off" by KATO (`THEME` in `trending.py`), and its Story uses one fixed song from the folder (`RECAP_SONG` in `music.py`), which is also the Reel's backup. To change the music, add or remove files in that folder. If the folder is empty, the script composes an original tune for each day instead.
 
 **Token.** The Almanac posts through `graph.facebook.com` with a system-user token from the Island Almanac business portfolio. The token never expires, and no Facebook Page is needed. If Instagram rejects the location tag or alt text, the post goes out without them.
 

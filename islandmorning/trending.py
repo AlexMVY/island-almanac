@@ -198,6 +198,23 @@ def pick(tracks: list[dict], day: dt.date, recent: dict[str, str]) -> dict | Non
     return random.Random(day.toordinal()).choice(rest) if rest else None
 
 
+THEME = ("KATO", "Turn The Lights Off")      # every Sunday recap Reel (Alex, Dec 25 2026)
+
+
+def theme(search) -> dict | None:
+    """The Sunday recap's song in Instagram's list, found by name: search(term) is publish.trending_audio.
+    The original recording only, no remixes or covers; None if it's missing or listed as explicit."""
+    artist, title = THEME
+    for term in (f"{artist} {title}", title):
+        for a in search(term):
+            name = (a.get("title") or "").lower()
+            if (_main_artist(a.get("display_artist", "")).lower() == artist.lower()
+                    and _base_title(name) == _base_title(title) and (a.get("duration_in_ms") or 0) >= MIN_MS
+                    and not any(w in name for w in ("remix", "sped", "slowed", "live", "karaoke", "instrumental"))):
+                return None if clean(a) is False else a
+    return None
+
+
 def remember(recent: dict[str, str], audio_id: str, day: dt.date) -> dict[str, str]:
     cutoff = (day - dt.timedelta(days=60)).isoformat()
     out = {k: v for k, v in recent.items() if v >= cutoff}
