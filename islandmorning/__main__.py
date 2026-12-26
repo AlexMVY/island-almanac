@@ -642,6 +642,20 @@ def cmd_almanac_check(args) -> int:
         for a in tracks:
             if a.get("audio_id") in used:
                 print("    used", used[a["audio_id"]], a.get("display_artist"), "-", a.get("title"))
+        for term in ("KATO Turn The Lights Off", "Turn The Lights Off", "KATO", "KATO, Jon", "Turn The Lights Off (Album Version)", "turn the lights off kato"):
+            try:
+                r = publish.trending_audio(term)
+            except Exception as e:  # noqa: BLE001
+                print("   search", term, "failed:", e); continue
+            print(f"   search {term!r}: {len(r)} results")
+            for a in r[:30]:
+                if "light" in (a.get("title") or "").lower() or "kato" in (a.get("display_artist") or "").lower():
+                    print("       hit", a.get("audio_id"), a.get("display_artist"), "-", a.get("title"), a.get("duration_in_ms"), "clean:", trending.clean(a))
+        for src in (trending._deezer_ratings, trending._apple_ratings):
+            try:
+                print("   ratings", src.__name__, [x for x in src("kato", "turn the lights off")][:12])
+            except Exception as e:  # noqa: BLE001
+                print("   ratings", src.__name__, "failed", e)
         th = trending.theme(publish.trending_audio)
         print("Sunday recap song:", f"{th.get('display_artist')} - {th.get('title')} ({trending.clean(th)=})" if th else "NOT FOUND (own music)")
         song = trending.pick(tracks, dt.date.today(), {})
