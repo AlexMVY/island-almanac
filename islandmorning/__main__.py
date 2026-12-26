@@ -311,7 +311,7 @@ def cmd_almanac_weekly(args) -> int:
             song = None
             if (os.environ.get("ALMANAC_TRENDING_MUSIC") or "on").lower() != "off":
                 try:
-                    song = trending.theme(publish.trending_audio)   # the same song every Sunday
+                    song = trending.theme(publish.audio, publish.trending_audio)   # the same song every Sunday
                 except Exception as ex:  # noqa: BLE001
                     log.warning("theme song unavailable (%s); using the Reel's own music", ex)
             if not song:
@@ -642,28 +642,9 @@ def cmd_almanac_check(args) -> int:
         for a in tracks:
             if a.get("audio_id") in used:
                 print("    used", used[a["audio_id"]], a.get("display_artist"), "-", a.get("title"))
-        import json as _j, subprocess as _sp
-        from pathlib import Path as _Q
-        old = [k for k, d in used.items() if d == "2026-12-20"]
-        print("   dec20 ids", old, "all", used)
-        t0 = publish.trending_audio()
-        print("   KATO trending now:", [a for a in t0 if "kato" in (a.get("display_artist") or "").lower()])
-        c0 = _Q("out/t.mp4"); c0.parent.mkdir(exist_ok=True)
-        _sp.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=0xFAEEDA:s=1080x1920:d=6", "-f", "lavfi", "-i", "sine=f=440:d=6", "-shortest", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", str(c0)], check=True)
-        for k in old + ["1356236634516969", "1"]:
-            for fields in ("audio_id,title,display_artist,duration_in_ms", None):
-                try:
-                    print("   lookup", k, publish._api("GET", k, **({"fields": fields} if fields else {})))
-                except Exception as e:  # noqa: BLE001
-                    print("   lookup", k, "failed:", str(e)[:300])
-            try:
-                cid = publish.reel_container_from_url(c0, {"media_type": "REELS", "audio_configuration": _j.dumps({"audio_id": k, "audio_volume": 100, "video_volume": 1})})
-                print("   attach", k, "container OK", cid)
-            except Exception as e:  # noqa: BLE001
-                print("   attach", k, "failed:", str(e)[:300])
-        return 0
-        th = trending.theme(publish.trending_audio)
-        print("Sunday recap song:", f"{th.get('display_artist')} - {th.get('title')} ({trending.clean(th)=})" if th else "NOT FOUND (own music)")
+        th = trending.theme(publish.audio, publish.trending_audio)
+        print("Sunday recap song:", f"{th.get('display_artist')} - {th.get('title')} (id {th['audio_id']}, clean: {trending.clean(th)})"
+              if th else "not available (the recap will use its own music)")
         song = trending.pick(tracks, dt.date.today(), {})
         print("today's pick:", f"{song.get('display_artist')} - {song.get('title')}" if song else "none (composed music)")
         if song and os.environ.get("GITHUB_TOKEN"):   # dry run of the song route: build a container, don't publish

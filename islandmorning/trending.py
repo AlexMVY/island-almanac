@@ -198,21 +198,34 @@ def pick(tracks: list[dict], day: dt.date, recent: dict[str, str]) -> dict | Non
     return random.Random(day.toordinal()).choice(rest) if rest else None
 
 
-THEME = ("KATO", "Turn The Lights Off")      # every Sunday recap Reel (Alex, Dec 25 2026)
+# Every Sunday recap Reel (Alex, Dec 25 2026). Instagram's search doesn't return it, so it's kept by the id
+# it had when it was trending, on the Dec 20 recap.
+THEME, THEME_IDS = ("KATO", "Turn The Lights Off"), ("2102573137042366", "9232213250155726")
 
 
-def theme(search) -> dict | None:
-    """The Sunday recap's song in Instagram's list, found by name: search(term) is publish.trending_audio.
-    The original recording only, no remixes or covers; None if it's missing or listed as explicit."""
-    artist, title = THEME
-    for term in (f"{artist} {title}", title):
-        for a in search(term):
-            name = (a.get("title") or "").lower()
-            if (_main_artist(a.get("display_artist", "")).lower() == artist.lower()
-                    and _base_title(name) == _base_title(title) and (a.get("duration_in_ms") or 0) >= MIN_MS
-                    and not any(w in name for w in ("remix", "sped", "slowed", "live", "karaoke", "instrumental"))):
-                return None if clean(a) is False else a
-    return None
+def _is_theme(a: dict) -> bool:
+    """The original recording only, no remixes or covers."""
+    name = (a.get("title") or "").lower()
+    return (_main_artist(a.get("display_artist", "")).lower() == THEME[0].lower()
+            and _base_title(name) == _base_title(THEME[1])
+            and not any(w in name for w in ("remix", "sped", "slowed", "live", "karaoke", "instrumental")))
+
+
+def theme(lookup, trending_now) -> dict | None:
+    """The Sunday recap's song: by id (lookup is publish.audio), else from today's trending list
+    (trending_now is publish.trending_audio). None if Instagram has dropped it or it's listed as explicit."""
+    found = None
+    for i in THEME_IDS:
+        try:
+            a = lookup(i)
+        except Exception as e:  # noqa: BLE001
+            log.info("theme song lookup failed for %s: %s", i, e)
+            continue
+        if _is_theme(a):
+            found = a
+            break
+    found = found or next((a for a in trending_now() if _is_theme(a)), None)
+    return None if found is None or clean(found) is False else found
 
 
 def remember(recent: dict[str, str], audio_id: str, day: dt.date) -> dict[str, str]:
