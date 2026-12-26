@@ -12,6 +12,8 @@ from pathlib import Path
 import requests
 
 from . import almanac, render
+from .almanac_data.calendar_hooks import HOOKS
+from .almanac_data.recap_hooks import RECAP_HOOKS
 from .render import Canvas, font, hexrgb, mix, wrap, fit_font, label, almanac_theme, SS
 
 ARCHIVE_RAW = "https://raw.githubusercontent.com/AlexMVY/island-almanac/archive/archive/"
@@ -49,7 +51,7 @@ _LEAD_DATE = re.compile(r"^(?:(?:In|On|By|From|At|During|Early|Late)\b[^,.]{0,40
 
 
 def headline(e: dict, limit: int = 115) -> str:
-    """A short, complete line for the cover and caption: no mid-sentence cut-offs.
+    """A short, complete line for the caption (and a cover day with no short line): no mid-sentence cut-offs.
 
     Dated stories drop a leading "In March 1959" (the year is already shown), then
     the first sentence is kept; if that's still long, it ends at a natural break."""
@@ -72,13 +74,23 @@ def headline(e: dict, limit: int = 115) -> str:
     return t
 
 
+def cover_line(e: dict) -> str:
+    """The day's story in a few words, for the overview slide; its first sentence if no line fits the story."""
+    key, year = e["day"].strftime("%m-%d"), str(e.get("year") or "") if e["kind"] == "dated" else ""
+    if e["kind"] != "weather":
+        for hooks in (RECAP_HOOKS, HOOKS if year else {}):   # an undated calendar line may be another fact
+            if key in hooks and hooks[key][0] == year:
+                return hooks[key][1]
+    return headline(e, 62)
+
+
 def render_cover(entries: list[dict], path: Path, handle: str) -> Path:
     days = [e["day"] for e in entries]
     t = almanac_theme(days[-1])
     bg, fg, lab = hexrgb(t["bg"]), hexrgb(t["fg"]), hexrgb(t["label"])
-    muted, rule = mix(t["fg"], t["bg"], 0.30), mix(t["fg"], t["bg"], 0.78)
+    rule = mix(t["fg"], t["bg"], 0.78)
     cv = Canvas(1080, 1350, bg)
-    M = 84
+    M = 70
     from . import art
     seal = art.seal(62 * SS, ring=False, navy=t["fg"], sand=t["bg"], accent=t["accent"])
     cv.img.paste(seal, (int(M * SS), int(54 * SS)), seal)
@@ -86,27 +98,26 @@ def render_cover(entries: list[dict], path: Path, handle: str) -> Path:
     cv.text((M + 76, 124), "MARTHA'S VINEYARD", font("sans-sb", 15), lab, anchor="ls", tracking=3.2)
     cv.line((M, 150), (cv.w - M, 150), rule, 2)
     rng = f"{days[0]:%B %-d} – {days[-1]:%B %-d}" if days[0].month == days[-1].month else f"{days[0]:%b %-d} – {days[-1]:%b %-d}"
-    label(cv, (M, 214), rng, color=lab, size=22)
-    cv.text((M - 4, 330), "This week in", font("serif-md", 96), fg, anchor="ls")
-    cv.text((M - 4, 440), "island history", font("serif-md", 96), fg, anchor="ls")
-    y = 540
-    for e in entries:
-        cv.line((M, y - 44), (cv.w - M, y - 44), rule, 1)
-        cv.text((M, y), e["day"].strftime("%a").upper(), font("sans-sb", 18), lab, anchor="ls", tracking=2)
-        lbl = short_label(e)
-        cv.text((M + 80, y), lbl, fit_font(cv, lbl, "serif-sb", 28, 190, 18), fg, anchor="ls")
-        head, width = headline(e), cv.w - 2 * M - 290
-        tf = font("serif", 26)
-        lines = wrap(cv, head, tf, width)
-        if len(lines) == 1:
-            cv.text((M + 290, y), lines[0], tf, muted, anchor="ls")
-        else:                                 # two smaller lines rather than a cut-off sentence
-            tf = font("serif", 22)
-            for k, ln in enumerate(wrap(cv, head, tf, width, 2)):
-                cv.text((M + 290, y - 13 + 28 * k), ln, tf, muted, anchor="ls")
-        y += 88
-    cv.text((M, 1249), "The week, day by day  →", font("sans-sb", 22), fg, anchor="ls")
-    cv.text((cv.w - M, 1249), handle, font("sans-md", 19), lab, anchor="rs")
+    label(cv, (M, 186), rng, color=lab, size=28)
+    cv.text((M - 4, 318), "This week in", font("serif-md", 92), fg, anchor="ls")
+    cv.text((M - 4, 418), "island history", font("serif-md", 92), fg, anchor="ls")
+    top, step, x = 460, 106, M + 218          # one big line a day: the slide is up for under four seconds
+    for i, e in enumerate(entries):
+        y = top + i * step
+        cv.line((M, y), (cv.w - M, y), rule, 1)
+        cv.text((M, y + 66), e["day"].strftime("%a").upper(), font("sans-sb", 26), lab, anchor="ls", tracking=2)
+        lbl = "Fact" if e["kind"] == "fact" else short_label(e)   # a town name would be too small here
+        cv.text((M + 92, y + 68), lbl, fit_font(cv, lbl, "serif-sb", 44, 112, 18), fg, anchor="ls")
+        line, width = cover_line(e), cv.w - M - x
+        tf = fit_font(cv, line, "serif", 46, width, 40)
+        if cv.width(line, tf) <= width:
+            cv.text((x, y + 68), line, tf, fg, anchor="ls")
+        else:
+            tf = font("serif", 36)
+            for k, ln in enumerate(wrap(cv, line, tf, width, 2)):
+                cv.text((x, y + 45 + 42 * k), ln, tf, fg, anchor="ls")
+    cv.text((M, 1262), "The week, day by day  →", font("sans-sb", 30), fg, anchor="ls")
+    cv.text((cv.w - M, 1262), handle, font("sans-md", 24), lab, anchor="rs")
     return cv.save(path)
 
 
