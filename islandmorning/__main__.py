@@ -642,20 +642,26 @@ def cmd_almanac_check(args) -> int:
         for a in tracks:
             if a.get("audio_id") in used:
                 print("    used", used[a["audio_id"]], a.get("display_artist"), "-", a.get("title"))
-        for term in ("KATO Turn The Lights Off", "Turn The Lights Off", "KATO", "KATO, Jon", "Turn The Lights Off (Album Version)", "turn the lights off kato"):
+        import json as _j, subprocess as _sp
+        from pathlib import Path as _Q
+        old = [k for k, d in used.items() if d == "2026-12-20"]
+        print("   dec20 ids", old, "all", used)
+        t0 = publish.trending_audio()
+        print("   KATO trending now:", [a for a in t0 if "kato" in (a.get("display_artist") or "").lower()])
+        c0 = _Q("out/t.mp4"); c0.parent.mkdir(exist_ok=True)
+        _sp.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=0xFAEEDA:s=1080x1920:d=6", "-f", "lavfi", "-i", "sine=f=440:d=6", "-shortest", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", str(c0)], check=True)
+        for k in old + ["1356236634516969", "1"]:
+            for fields in ("audio_id,title,display_artist,duration_in_ms", None):
+                try:
+                    print("   lookup", k, publish._api("GET", k, **({"fields": fields} if fields else {})))
+                except Exception as e:  # noqa: BLE001
+                    print("   lookup", k, "failed:", str(e)[:300])
             try:
-                r = publish.trending_audio(term)
+                cid = publish.reel_container_from_url(c0, {"media_type": "REELS", "audio_configuration": _j.dumps({"audio_id": k, "audio_volume": 100, "video_volume": 1})})
+                print("   attach", k, "container OK", cid)
             except Exception as e:  # noqa: BLE001
-                print("   search", term, "failed:", e); continue
-            print(f"   search {term!r}: {len(r)} results")
-            for a in r[:30]:
-                if "light" in (a.get("title") or "").lower() or "kato" in (a.get("display_artist") or "").lower():
-                    print("       hit", a.get("audio_id"), a.get("display_artist"), "-", a.get("title"), a.get("duration_in_ms"), "clean:", trending.clean(a))
-        for src in (trending._deezer_ratings, trending._apple_ratings):
-            try:
-                print("   ratings", src.__name__, [x for x in src("kato", "turn the lights off")][:12])
-            except Exception as e:  # noqa: BLE001
-                print("   ratings", src.__name__, "failed", e)
+                print("   attach", k, "failed:", str(e)[:300])
+        return 0
         th = trending.theme(publish.trending_audio)
         print("Sunday recap song:", f"{th.get('display_artist')} - {th.get('title')} ({trending.clean(th)=})" if th else "NOT FOUND (own music)")
         song = trending.pick(tracks, dt.date.today(), {})
