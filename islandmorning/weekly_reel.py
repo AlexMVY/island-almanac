@@ -2,7 +2,7 @@
 
 Each day's drawing sketches itself in and then floats, as on the daily Reels;
 every slide eases in slowly, and the next one slides in like a swipe. The Reel
-carries the composed music; when posted, a trending song is laid over it."""
+carries its own music (music.recap_track on Sundays); when posted, the theme song (trending.theme) is laid over it."""
 from __future__ import annotations
 
 import datetime as dt
@@ -60,9 +60,10 @@ def _drawing_segment(entry: dict, d: float, out: Path) -> Path:
 
 
 def render(slides: list[Path], day: dt.date, out: Path, entries: list[dict] | None = None,
-           cover=None, cover_s: float = COVER_S) -> Path:
+           cover=None, cover_s: float = COVER_S, track_for=music.track_for) -> Path:
     """slides = cover, the seven day cards, [archive]. With entries, the day cards' drawings animate.
-    cover(d, path), if given, makes the first slide's video itself (a special's animated intro)."""
+    cover(d, path), if given, makes the first slide's video itself (a special's animated intro).
+    track_for(day, folder, seconds) gives the music under it."""
     out.parent.mkdir(parents=True, exist_ok=True)
     durs = [cover_s] + [CARD_S] * (len(slides) - 2) + [LAST_S]
     segs = []
@@ -76,13 +77,13 @@ def render(slides: list[Path], day: dt.date, out: Path, entries: list[dict] | No
             segs.append(_drawing_segment(e, d, seg) if e and e.get("art") else _still_segment(p, d, seg))
         except Exception:  # noqa: BLE001 - a still card is fine if a drawing can't animate
             segs.append(_still_segment(p, d, seg))
-    return join(segs, durs, day, out)
+    return join(segs, durs, day, out, track_for)
 
 
-def join(segs: list[Path], durs: list[float], day: dt.date, out: Path) -> Path:
+def join(segs: list[Path], durs: list[float], day: dt.date, out: Path, track_for=music.track_for) -> Path:
     """Video segments, each sliding into the next, with the composed music under them."""
     total = sum(durs) - FADE_S * (len(segs) - 1)
-    track = music.track_for(day, out.parent, seconds=total + 0.5)
+    track = track_for(day, out.parent, seconds=total + 0.5)
     cmd = ["ffmpeg", "-v", "error", "-y"]
     for s in segs:
         cmd += ["-i", str(s)]

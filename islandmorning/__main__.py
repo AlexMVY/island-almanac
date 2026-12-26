@@ -254,7 +254,7 @@ def cmd_almanac(args) -> int:
 
 def cmd_almanac_weekly(args) -> int:
     """Island Almanac: Sunday carousel recapping the week's seven stories (+ an archive photo)."""
-    from . import almanac, weekly
+    from . import almanac, music, weekly
     now = _now(args)
     if not _in_window(now, args):
         return 0
@@ -290,7 +290,8 @@ def cmd_almanac_weekly(args) -> int:
         if (os.environ.get("ALMANAC_WEEKLY_FORMAT") or "reel").lower() == "reel":
             from . import weekly_reel
             weekly_reel.render(slides, now.date(), out / "recap.mp4",
-                               entries=[{**e, "brand": almanac.BRAND, "handle": handle} for e in entries])
+                               entries=[{**e, "brand": almanac.BRAND, "handle": handle} for e in entries],
+                               track_for=music.recap_track)
         log.info("[dry-run] %d slides in %s", len(slides), out)
         print(out)
         return 0
@@ -298,20 +299,23 @@ def cmd_almanac_weekly(args) -> int:
     if story_only:
         from . import weekly_reel
         mp4 = weekly_reel.render(slides, now.date(), out / "recap.mp4",
-                                 entries=[{**e, "brand": almanac.BRAND, "handle": handle} for e in entries])
+                                 entries=[{**e, "brand": almanac.BRAND, "handle": handle} for e in entries],
+                               track_for=music.recap_track)
         posted = True
     elif (os.environ.get("ALMANAC_WEEKLY_FORMAT") or "reel").lower() == "reel":
-        try:   # the recap as a Reel (cards swipe by, trending song); the carousel is the fallback
+        try:   # the recap as a Reel (cards swipe by, theme song); the carousel is the fallback
             from . import trending, weekly_reel
             mp4 = weekly_reel.render(slides, now.date(), out / "recap.mp4",
-                               entries=[{**e, "brand": almanac.BRAND, "handle": handle} for e in entries])
+                               entries=[{**e, "brand": almanac.BRAND, "handle": handle} for e in entries],
+                               track_for=music.recap_track)
             song = None
             if (os.environ.get("ALMANAC_TRENDING_MUSIC") or "on").lower() != "off":
                 try:
-                    song = trending.pick(publish.trending_audio(), now.date() + dt.timedelta(days=3),
-                                         st.get("almanac_audio", {}))
+                    song = trending.theme(publish.audio, publish.trending_audio)   # the same song every Sunday
                 except Exception as ex:  # noqa: BLE001
-                    log.warning("trending music unavailable (%s); using the Reel's own music", ex)
+                    log.warning("theme song unavailable (%s); using the Reel's own music", ex)
+            if not song:
+                log.info("music: the Reel's own (%s)", music.RECAP_SONG)
             if song:
                 log.info("music: %s - %s", song.get("display_artist"), song.get("title"))
             publish.publish_reel(mp4, caption=cap, audio_id=song["audio_id"] if song else None,
@@ -638,6 +642,9 @@ def cmd_almanac_check(args) -> int:
         for a in tracks:
             if a.get("audio_id") in used:
                 print("    used", used[a["audio_id"]], a.get("display_artist"), "-", a.get("title"))
+        th = trending.theme(publish.audio, publish.trending_audio)
+        print("Sunday recap song:", f"{th.get('display_artist')} - {th.get('title')} (id {th['audio_id']}, clean: {trending.clean(th)})"
+              if th else "not available (the recap will use its own music)")
         song = trending.pick(tracks, dt.date.today(), {})
         print("today's pick:", f"{song.get('display_artist')} - {song.get('title')}" if song else "none (composed music)")
         if song and os.environ.get("GITHUB_TOKEN"):   # dry run of the song route: build a container, don't publish
@@ -649,9 +656,10 @@ def cmd_almanac_check(args) -> int:
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=0xFAEEDA:s=1080x1920:d=6",
                             "-f", "lavfi", "-i", "sine=f=440:d=6", "-shortest", "-c:v", "libx264", "-pix_fmt", "yuv420p",
                             "-c:a", "aac", str(clip)], check=True)
-            cid = publish.reel_container_from_url(clip, {"media_type": "REELS", "audio_configuration": _json.dumps(
-                {"audio_id": song["audio_id"], "audio_volume": 100, "video_volume": 1})})
-            print("song route OK: container", cid, "finished (not published)")
+            for a in [song] + ([th] if th else []):
+                cid = publish.reel_container_from_url(clip, {"media_type": "REELS", "audio_configuration": _json.dumps(
+                    {"audio_id": a["audio_id"], "audio_volume": 100, "video_volume": 1})})
+                print("song route OK:", a.get("title"), "container", cid, "finished (not published)")
     except Exception as e:  # noqa: BLE001
         print("trending music NOT available with this token:", e)
     return 0

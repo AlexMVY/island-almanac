@@ -159,14 +159,17 @@ def write_wav(samples: np.ndarray, path: Path) -> Path:
     return path
 
 
-def excerpt(src: Path, day: dt.date, seconds: float, out: Path) -> Path:
-    """Cut a lively `seconds`-long section from a song: skip quiet intros, vary the spot by date."""
+def excerpt(src: Path, day: dt.date, seconds: float, out: Path, start: float | None = None) -> Path:
+    """Cut a lively `seconds`-long section from a song: skip quiet intros, vary the spot by date.
+    With `start`, cut from that second of the song instead."""
     import subprocess
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(src), "-f", "s16le", "-ac", "2", "-ar", str(SR), "-"],
                          check=True, capture_output=True).stdout
     x = np.frombuffer(raw, dtype="<i2").reshape(-1, 2).astype(np.float32) / 32768
     need = int(seconds * SR)
-    if len(x) <= need:
+    if start is not None:
+        clip = x[int(start * SR): int(start * SR) + need]
+    elif len(x) <= need:
         clip = x
     else:
         hop = SR // 2
@@ -188,6 +191,19 @@ def excerpt(src: Path, day: dt.date, seconds: float, out: Path) -> Path:
         w.setframerate(SR)
         w.writeframes((np.clip(clip, -1, 1) * 32767).astype("<i2").tobytes())
     return out
+
+
+# The Sunday recap's own music, the same every week (Alex, Dec 25 2026): it plays on the Story, and on the Reel
+# when trending.theme() can't be had. At 100 BPM the slides, 3 s apart, all change on the beat, and starting
+# here the song picks up as the first day's card slides in.
+RECAP_SONG, RECAP_START = "sigmamusicart-summer-background-music-310177.mp3", 15.61
+
+
+def recap_track(day: dt.date, out_dir: Path, seconds: float) -> Path:
+    src = MUSIC_DIR / RECAP_SONG
+    if not src.exists():
+        return track_for(day, out_dir, seconds)
+    return excerpt(src, day, seconds, out_dir / f"music-{day:%m%d}.wav", start=RECAP_START)
 
 
 def track_for(day: dt.date, out_dir: Path, seconds: float = 12.0) -> Path:

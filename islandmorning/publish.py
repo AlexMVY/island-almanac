@@ -193,6 +193,11 @@ def trending_audio(search: str | None = None) -> list[dict]:
     return _api("GET", "ig_audio", **params).get("audio", [])
 
 
+def audio(audio_id: str) -> dict:
+    """One song by its Instagram audio id: title, display_artist, duration_in_ms. Raises if it's gone."""
+    return {**_api("GET", audio_id, user_id=_uid()), "audio_id": audio_id}
+
+
 def _wait_container(cid: str) -> None:
     for _ in range(60):                      # video processing: allow up to ~5 minutes
         status = _api("GET", cid, fields="status_code,status").get("status_code")
