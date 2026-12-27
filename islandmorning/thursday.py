@@ -173,14 +173,14 @@ class Fact:
         y = 150
         seal = art.seal(70 * SS, ring=False, navy=PAL["onbg"], sand=PAL["bg"], accent=PAL["accent"])
         hd.img.paste(seal, (M * SS, (y - 10) * SS), seal)
-        hd.text((M + 86, y + 26), "THREE FOR THURSDAY", font("sans-sb", 24), c, anchor="ls", tracking=4)
-        hd.text((M + 86, y + 58), "Island Almanac", font("serif-it", 26), c, anchor="ls")
+        hd.text((M + 86, y + 26), "THREE FOR THURSDAY", font("sans-sb", 29), c, anchor="ls", tracking=4)
+        hd.text((M + 86, y + 62), "Island Almanac", font("serif-it", 32), c, anchor="ls")
         pill = f"{i} OF 3"
-        pf = font("sans-sb", 20)
-        pw = hd.width(pill, pf, 2.5) + 44
-        hd.rrect((W - M - pw, y + 2, W - M, y + 50), 24, fill=c)
-        hd.text((W - M - 22, y + 34), pill, pf, hexrgb(PAL["pilltext"]), anchor="rs", tracking=2.5)
-        hd.text((W / 2, 1790), handle, font("sans-md", 24), c, anchor="ms")
+        pf = font("sans-sb", 25)
+        pw = hd.width(pill, pf, 2.5) + 52
+        hd.rrect((W - M - pw, y - 2, W - M, y + 54), 28, fill=c)
+        hd.text((W - M - 26, y + 35), pill, pf, hexrgb(PAL["pilltext"]), anchor="rs", tracking=2.5)
+        hd.text((W / 2, 1790), handle, font("sans-md", 29), c, anchor="ms")
         self.head = _down(hd)
         # the numeral
         nm = _layer()
@@ -191,7 +191,7 @@ class Fact:
         top, PM = 860, M + 36
         pn.rrect((M - 24, top, W - M + 24, 1700), 36, fill=hexrgb(PAL["panel"]))
         pn.circle((PM + 10, top + 74), 10, hexrgb(PAL["accent"]))
-        pn.text((PM + 36, top + 84), e["town"].replace("Island-wide", "The Vineyard").upper(), font("sans-sb", 22),
+        pn.text((PM + 36, top + 84), e["town"].replace("Island-wide", "The Vineyard").upper(), font("sans-sb", 26),
                 hexrgb(PAL["lab"]), anchor="ls", tracking=3)
         for ts in (78, 72, 66, 60, 54):
             tf = font("serif", ts)
@@ -233,7 +233,7 @@ class Intro:
         c, acc = hexrgb(PAL["onbg"]), hexrgb(PAL["accent"])
         self.seal = art.seal(300 * SS, ring=True, navy=PAL["onbg"], sand=PAL["bg"], accent=PAL["accent"]).resize((300, 300))
         L = _layer()
-        L.text((W / 2, 760), "ISLAND ALMANAC", font("sans-sb", 26), c, anchor="ms", tracking=6)
+        L.text((W / 2, 760), "ISLAND ALMANAC", font("sans-sb", 29), c, anchor="ms", tracking=6)
         self.kick = _down(L)
         L = _layer()
         L.text((W / 2, 930), "Three", font("serif-md", 190), c, anchor="ms")
@@ -248,8 +248,8 @@ class Intro:
             L.text((W / 2, 1360 + 80 * k), ln, font("serif", 46), hexrgb(PAL["fg"]), anchor="ms")
         self.panel = _down(L)
         L = _layer()
-        L.text((W / 2, 1625), s["title"].upper(), font("sans-sb", 24), c, anchor="ms", tracking=4)
-        L.text((W / 2, 1790), f"{day:%B} {day.day}, {day.year}  \u00b7  {handle}", font("sans-md", 24), c, anchor="ms")
+        L.text((W / 2, 1625), s["title"].upper(), font("sans-sb", 29), c, anchor="ms", tracking=4)
+        L.text((W / 2, 1790), f"{day:%B} {day.day}, {day.year}  \u00b7  {handle}", font("sans-md", 29), c, anchor="ms")
         self.foot = _down(L)
 
     def frame(self, t: float):

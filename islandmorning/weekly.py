@@ -95,7 +95,7 @@ def render_cover(entries: list[dict], path: Path, handle: str) -> Path:
     seal = art.seal(62 * SS, ring=False, navy=t["fg"], sand=t["bg"], accent=t["accent"])
     cv.img.paste(seal, (int(M * SS), int(54 * SS)), seal)
     cv.text((M + 74, 92), "Island Almanac", font("serif-sb", 44), fg, anchor="ls")
-    cv.text((M + 76, 124), "MARTHA'S VINEYARD", font("sans-sb", 15), lab, anchor="ls", tracking=3.2)
+    cv.text((M + 76, 127), "MARTHA'S VINEYARD", font("sans-sb", 22), lab, anchor="ls", tracking=3.4)
     cv.line((M, 150), (cv.w - M, 150), rule, 2)
     rng = f"{days[0]:%B %-d} – {days[-1]:%B %-d}" if days[0].month == days[-1].month else f"{days[0]:%b %-d} – {days[-1]:%b %-d}"
     label(cv, (M, 186), rng, color=lab, size=28)
@@ -117,7 +117,7 @@ def render_cover(entries: list[dict], path: Path, handle: str) -> Path:
             for k, ln in enumerate(wrap(cv, line, tf, width, 2)):
                 cv.text((x, y + 45 + 42 * k), ln, tf, fg, anchor="ls")
     cv.text((M, 1262), "The week, day by day  →", font("sans-sb", 30), fg, anchor="ls")
-    cv.text((cv.w - M, 1262), handle, font("sans-md", 24), lab, anchor="rs")
+    cv.text((cv.w - M, 1262), handle, font("sans-md", 28), lab, anchor="rs")
     return cv.save(path)
 
 
@@ -181,8 +181,8 @@ def render_archive_slide(e: dict, item: dict, path: Path, handle: str) -> Path |
     date = item.get("date", "").strip("[]")
     cv.text((M, yb), f"{date}. {item['credit']}.", fit_font(cv, f"{date}. {item['credit']}.", "sans", 20, cv.w - 2 * M, 14),
             muted, anchor="ls")
-    cv.text((M, 1249), "No known copyright restrictions", font("sans", 18), muted, anchor="ls")
-    cv.text((cv.w - M, 1249), handle, font("sans-md", 19), lab, anchor="rs")
+    cv.text((M, 1249), "No known copyright restrictions", font("sans", 24), muted, anchor="ls")
+    cv.text((cv.w - M, 1249), handle, font("sans-md", 27), lab, anchor="rs")
     return cv.save(path)
 
 

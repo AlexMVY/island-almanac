@@ -116,12 +116,12 @@ class Slides:
             from . import art
             seal = art.seal(70 * SS, ring=False, navy=CREAM, sand=BG, accent=GOLD)
             L.img.paste(seal, (M * SS, 140 * SS), seal)
-            L.text((M + 86, 176), "ISLAND ALMANAC", font("sans-sb", 24), c, anchor="ls", tracking=4)
-            L.text((M + 86, 208), "Martha\u2019s Vineyard", font("serif-it", 26), c, anchor="ls")
-            f = font("sans-sb", 20)
-            w = L.width(pill, f, 2.5) + 44
-            L.rrect((W - M - w, 152, W - M, 200), 24, fill=hexrgb(GOLD))
-            L.text((W - M - 22, 184), pill, f, hexrgb(INK), anchor="rs", tracking=2.5)
+            L.text((M + 86, 176), "ISLAND ALMANAC", font("sans-sb", 29), c, anchor="ls", tracking=4)
+            L.text((M + 86, 212), "Martha\u2019s Vineyard", font("serif-it", 32), c, anchor="ls")
+            f = font("sans-sb", 25)
+            w = L.width(pill, f, 2.5) + 52
+            L.rrect((W - M - w, 148, W - M, 204), 28, fill=hexrgb(GOLD))
+            L.text((W - M - 26, 185), pill, f, hexrgb(INK), anchor="rs", tracking=2.5)
 
         def ask(L):
             chrome(L, "TRIVIA")
@@ -173,7 +173,7 @@ class Slides:
             foot = top + 205 + 74 * len(lines)
             L.rrect((M - 24, top, W - M + 24, foot + 90), 36, fill=c)
             L.circle((P + 10, top + 74), 10, hexrgb(GOLD))
-            L.text((P + 36, top + 84), q["town"].upper(), font("sans-sb", 22), hexrgb("#1E5F7A"), anchor="ls", tracking=3)
+            L.text((P + 36, top + 84), q["town"].upper(), font("sans-sb", 26), hexrgb("#1E5F7A"), anchor="ls", tracking=3)
             y = top + 180
             for ln in lines:
                 L.text((P, y), ln, f, hexrgb(INK), anchor="ls")

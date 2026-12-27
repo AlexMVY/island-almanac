@@ -649,25 +649,29 @@ def render_almanac(e: dict, path: Path, brand: str = "Island Almanac", handle: s
     seal = art.seal(62 * SS, ring=False, navy=t["fg"], sand=t["bg"], accent=t["accent"])
     cv.img.paste(seal, (int(M * SS), int((y - 8) * SS)), seal)
     cv.text((M + 74, y + 30), brand, font("serif-sb", 44), fg, anchor="ls")
-    cv.text((M + 76, y + 62), C.TAGLINE.upper(), font("sans-sb", 15), lab, anchor="ls", tracking=3.2)
+    cv.text((M + 76, y + 65), C.TAGLINE.upper(), font("sans-sb", 22), lab, anchor="ls", tracking=3.4)
     if band:
         cv.d.rectangle((0, 0, cv.w * SS, 22 * SS), fill=hexrgb(band))
     if corner:   # a special's name in a pill where the date usually sits
-        pf = font("sans-sb", 17)
-        pw = cv.width(corner.upper(), pf, 2) + 36
-        cv.rrect((cv.w - M - pw, y - 2, cv.w - M, y + 34), 18, fill=fg)
-        cv.text((cv.w - M - 18, y + 23), corner.upper(), pf, bg, anchor="rs", tracking=2)
+        room = cv.w - 2 * M - 74 - cv.width(brand, font("serif-sb", 44)) - 40     # clear of the wordmark
+        size = 23
+        while size > 17 and cv.width(corner.upper(), font("sans-sb", size), 2) + 44 > room:
+            size -= 1                                      # a long name ("Indigenous Peoples' Day") steps down
+        pf = font("sans-sb", size)
+        pw = cv.width(corner.upper(), pf, 2) + 44
+        cv.rrect((cv.w - M - pw, y - 6, cv.w - M, y + 40), 23, fill=fg)
+        cv.text((cv.w - M - 22, y + 25), corner.upper(), pf, bg, anchor="rs", tracking=2)
     else:
-        cv.text((cv.w - M, y + 26), e["day"].strftime("%B %-d").upper(), font("sans-md", 20), muted,
+        cv.text((cv.w - M, y + 30), e["day"].strftime("%B %-d").upper(), font("sans-md", 28), muted,
                 anchor="rs", tracking=2.5)
     cv.line((M, 150), (cv.w - M, 150), rule, 2)
 
     # kicker + big line
     if e["kind"] == "dated":
-        label(cv, (M, 196), e.get("when") or "On this day in", color=lab, size=22)
+        label(cv, (M, 190), e.get("when") or "On this day in", color=lab, size=27)
         cv.text((M - 4, 350), str(e["year"]), font("serif-md", 150), fg, anchor="ls")
     else:
-        label(cv, (M, 196), e["kicker"], color=lab, size=22)
+        label(cv, (M, 190), e["kicker"], color=lab, size=27)
         big = e["day"].strftime("%B %-d") if e["kind"] == "weather" else e["town"].replace("Island-wide", "The Vineyard")
         cv.text((M - 2, 330), big, fit_font(cv, big, "serif-md", 110, cv.w - 2 * M, 60), fg, anchor="ls")
 
@@ -700,9 +704,9 @@ def render_almanac(e: dict, path: Path, brand: str = "Island Almanac", handle: s
 
     # footer: town chip and handle
     chip = e["town"].upper()
-    cf = font("sans-sb", 18)
-    cw = cv.width(chip, cf, 2) + 40
-    cv.rrect((M, 1222, M + cw, 1262), 20, fill=fg)
-    cv.text((M + 20, 1249), chip, cf, bg, anchor="ls", tracking=2)
-    cv.text((cv.w - M, 1249), handle, font("sans-md", 19), lab, anchor="rs")
+    cf = font("sans-sb", 25)
+    cw = cv.width(chip, cf, 2) + 52
+    cv.rrect((M, 1216, M + cw, 1268), 26, fill=fg)
+    cv.text((M + 26, 1251), chip, cf, bg, anchor="ls", tracking=2)
+    cv.text((cv.w - M, 1251), handle, font("sans-md", 27), lab, anchor="rs")
     return cv.save(path)
