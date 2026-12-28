@@ -1,8 +1,10 @@
-"""Island Almanac's two weekly Instagram Story series: Stories only, never Reels or feed posts.
+"""Island Almanac's Instagram Story series: Stories only, never Reels or feed posts.
 
 The Weekend Almanac (Fridays): this weekend's sunsets, high tides at the four harbors, and one story from the
 weekend in island history, as three short videos that share one song without a break.
 Where on Island (Wednesdays): a close-up of a drawing in the morning, the whole place and its story at 5 PM.
+Then & Now (every other Saturday): an old photo gives way to a recent one. These videos are made ahead of time by
+tools/then_now.py and kept in then_now/.
 What they show, and whether they may post, is in almanac_data/stories.json."""
 from __future__ import annotations
 
@@ -19,6 +21,7 @@ from .thursday import _curly, _ease, _special_dates
 
 DATA = C.PKG / "almanac_data" / "stories.json"
 MUSIC = C.PKG / "story_music"          # public domain (CC0), from FreePD.com; no other post uses these songs
+THEN_NOW = C.PKG / "then_now"         # finished videos, made by tools/then_now.py
 W, H, M, FPS = 1080, 1920, 84, 30
 TOP = 250                              # Instagram's own bar covers the top of a Story
 CREAM, NAVY, GOLD, RUST = "#F8F4EA", "#0D2F42", "#F4BE4F", "#A8432B"
@@ -64,6 +67,13 @@ def place_for_day(day: dt.date) -> dict | None:
     return next((p for d, p in places_schedule(day) if d == day), None)
 
 
+def then_now_for_day(day: dt.date, data: dict | None = None) -> str | None:
+    """The Then & Now video whose turn it is on this day, if any."""
+    s = (data or load())["thennow"]
+    n, off = divmod((day - dt.date.fromisoformat(s["start"])).days, s["every_days"])
+    return s["videos"][n] if off == 0 and 0 <= n < len(s["videos"]) else None
+
+
 def due(now: dt.datetime, posted: dict, data: dict | None = None) -> tuple[str, list[str]] | None:
     """(series, frames still to post) at this moment, or None. `posted` is the state's record of frames
     already up today, so a run that broke off carries on where it stopped."""
@@ -78,6 +88,10 @@ def due(now: dt.datetime, posted: dict, data: dict | None = None) -> tuple[str, 
             return "where", ["ask"]
         if _in_window(now, wh["answer_at"]) and "ask" in done and "answer" not in done:
             return "where", ["answer"]                       # never an answer without its question
+    tn = data["thennow"]
+    key = then_now_for_day(day, data)
+    if key and tn.get("approved") is True and _in_window(now, tn["post_at"]) and key not in done:
+        return "thennow", [key]
     return None
 
 
@@ -337,7 +351,12 @@ def _encode(frame, seconds: float, track: Path, start: float, out: Path) -> Path
 
 
 def render(series: str, day: dt.date, out: Path, frames: list[str] | None = None, song: str | None = None) -> dict[str, Path]:
-    """{frame: mp4}, with a finished still of each beside it. `day` is the Friday or Wednesday it posts."""
+    """{frame: mp4}, with a finished still of each beside it. `day` is the day it posts."""
+    if series == "thennow":                        # already made
+        key = then_now_for_day(day)
+        if not key:
+            raise ValueError(f"no Then & Now for {day}")
+        return {key: THEN_NOW / f"{key}.mp4"}
     from . import music
     out.mkdir(parents=True, exist_ok=True)
     data = load()
@@ -370,6 +389,10 @@ def check_all() -> list[str]:
     for s in ("weekend", "where"):
         if not (MUSIC / data[s]["music"]).exists():
             probs.append(f"{s}: no song {data[s]['music']}")
+    tn = data["thennow"]
+    if dt.date.fromisoformat(tn["start"]).weekday() != 5 or tn["every_days"] % 7:
+        probs.append("thennow: it should fall on Saturdays")
+    probs += [f"thennow: no video {k}.mp4" for k in tn["videos"] if not (THEN_NOW / f"{k}.mp4").exists()]
     sat = dt.date.fromisoformat(data["weekend"]["start"]) + DAY
     for x in data["weekend"]["sunday_story"]:
         if dt.date.fromisoformat(x).weekday() != 5:

@@ -1,16 +1,17 @@
-# Island Almanac's two weekly Story series (islandmorning/almanac_data/stories.json), Stories only:
+# Island Almanac's Story series (islandmorning/almanac_data/stories.json), Stories only:
 # the Weekend Almanac on Fridays at about 5:00 PM ET, and Where on Island on Wednesdays (close-up at about
-# 9:00 AM, answer at about 5:00 PM). Nothing posts for a series until its "approved" is true.
+# 9:00 AM, answer at about 5:00 PM), and Then & Now every other Saturday at about 5:00 PM. Nothing posts for a series until its "approved" is true.
 name: island-almanac-stories
 on:
   schedule:
     - cron: "5 21,22,23 * * 5"       # Fridays 17:05 ET in EDT and EST, and a second try an hour later
     - cron: "5 13,14,15 * * 3"       # Wednesdays 9:05 ET, likewise
     - cron: "5 21,22,23 * * 3"       # Wednesdays 17:05 ET, likewise
+    - cron: "5 21,22,23 * * 6"       # Saturdays 17:05 ET, likewise
   workflow_dispatch:
     inputs:
       date:
-        description: "Render this Friday's or Wednesday's Story (YYYY-MM-DD) without posting; leave blank to post today's if due"
+        description: "Render that day's Story (YYYY-MM-DD) without posting; leave blank to post today's if due"
         default: ""
 concurrency: island-almanac          # shares state with the daily and Sunday posts
 permissions:
@@ -35,8 +36,11 @@ jobs:
           import datetime as dt, json, os, zoneinfo
           day = dt.datetime.now(zoneinfo.ZoneInfo("America/New_York")).date()
           d = json.load(open("islandmorning/almanac_data/stories.json"))
-          s = d.get({4: "weekend", 2: "where"}.get(day.weekday()), {})
+          s = d.get({4: "weekend", 2: "where", 5: "thennow"}.get(day.weekday()), {})
           ok = s.get("approved") is True and day.isoformat() >= s["start"]
+          if ok and day.weekday() == 5:                        # every other Saturday, while videos last
+              n, off = divmod((day - dt.date.fromisoformat(s["start"])).days, s["every_days"])
+              ok = off == 0 and n < len(s["videos"])
           print("due=" + ("true" if ok or os.environ.get("DATE") else "false"))
           PY
       - uses: actions/setup-python@v5
@@ -59,7 +63,7 @@ jobs:
       - name: Keep the rendered videos
         if: steps.due.outputs.due == 'true' && inputs.date != ''
         uses: actions/upload-artifact@v4
-        with: { name: stories, path: out/stories-* }
+        with: { name: stories, path: out/stories-*, if-no-files-found: ignore }
       - name: Put the previews on the images branch, where posts are hosted
         if: steps.due.outputs.due == 'true' && inputs.date != ''
         run: |

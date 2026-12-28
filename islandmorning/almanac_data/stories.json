@@ -1,5 +1,5 @@
 {
- "_about": "The two weekly Instagram Story series (Stories only, never Reels or feed posts), approved by Alex Dec 27, 2026. 'approved' must be true for a series to post at all; it stays false until Alex has seen the first one. Weekend Almanac: Fridays at about 5 PM ET; it tells the Saturday story from calendar.csv unless that Saturday is listed in 'sunday_story'. Where on Island: one place per Wednesday, in order, close-up at about 9 AM ET and answer at about 5 PM ET, skipping Wednesdays that are special days. Check every place's facts against its source before adding it. 'at' is the point of the 400-unit drawing at the middle of the close-up.",
+ "_about": "The Instagram Story series (Stories only, never Reels or feed posts), approved by Alex Dec 27, 2026. 'approved' must be true for a series to post at all; it stays false until Alex has seen the first one. Weekend Almanac: Fridays at about 5 PM ET; it tells the Saturday story from calendar.csv unless that Saturday is listed in 'sunday_story'. Where on Island: one place per Wednesday, in order, close-up at about 9 AM ET and answer at about 5 PM ET, skipping Wednesdays that are special days. Check every place's facts against its source before adding it. 'at' is the point of the 400-unit drawing at the middle of the close-up. Then & Now: every other Saturday at about 5 PM ET, one finished video from islandmorning/then_now/ per turn, in order, until the list runs out; make new ones with tools/then_now.py, which also holds each photo's source and license.",
  "weekend": {
   "approved": false,
   "start": "2027-01-01",
@@ -204,6 +204,17 @@
     "source": "Vineyard Gazette; Wikipedia: The Black Dog",
     "url": "https://vineyardgazette.com/?p=121237"
    }
+  ]
+ },
+ "thennow": {
+  "approved": true,
+  "start": "2027-01-02",
+  "every_days": 14,
+  "post_at": "17:00",
+  "videos": [
+   "gay-head-cliffs",
+   "tucker-cottage",
+   "vineyard-haven-harbor"
   ]
  }
 }

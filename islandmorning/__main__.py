@@ -588,18 +588,18 @@ def cmd_almanac_trivia(args) -> int:
 
 
 def cmd_almanac_stories(args) -> int:
-    """The two weekly Story series (almanac_data/stories.json): the Weekend Almanac on Fridays and Where on
-    Island on Wednesdays. Stories only. --date YYYY-MM-DD with --dry-run renders that day's; --song tries
+    """The Story series (almanac_data/stories.json): the Weekend Almanac on Fridays, Where on Island on
+    Wednesdays, Then & Now every other Saturday. Stories only. --date YYYY-MM-DD with --dry-run renders that day's; --song tries
     another file from story_music/."""
     from . import almanac, stories
     if args.date:
         day = dt.date.fromisoformat(args.date)
-        series = {4: "weekend", 2: "where"}.get(day.weekday())
+        series = {4: "weekend", 2: "where"}.get(day.weekday()) or ("thennow" if stories.then_now_for_day(day) else None)
         if not args.dry_run:
             log.error("--date only renders (add --dry-run); Stories post on their own day")
             return 2
         if not series:
-            log.error("%s is neither a Friday nor a Wednesday", args.date)
+            log.error("no Story series falls on %s", args.date)
             return 2
         out = C.OUT_DIR / f"stories-{day:%Y%m%d}"
         for n, mp4 in stories.render(series, day, out, song=args.song).items():
