@@ -22,7 +22,7 @@
   },
   {
    "date": "2026-12-29",
-   "approved": false,
+   "approved": true,
    "key": "falcon",
    "q": "Which bird turned up at Katama in 2004, the first ever confirmed in the Americas?",
    "options": [
