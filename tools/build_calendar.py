@@ -194,6 +194,18 @@ PICK = {
     '02-08': (1891, 'Wintering at Herschel Island'),
     '03-06': (1974, 'At the Kelley House, young director'),
     '04-24': (1974, 'Jaws nearly sailed home'),
+    '01-04': (1780, 'Jose Diaz, believed'),
+    '01-31': (1931, 'Cape Poge keeper Henry'),
+    '02-04': (1822, 'Deborah Luce'),
+    '02-19': (1862, 'Mary Abba Marchant'),
+    '02-23': (1881, 'The supply ship Verbena'),
+    '03-20': (1906, 'The schooner Rose Mueller'),
+    '07-17': (1912, 'The first car on Chappaquiddick'),
+    '07-22': (1844, 'German fossil hunter'),
+    '10-19': (1825, 'Baptists sailed'),
+    '11-17': (1868, 'Edgartown marched'),
+    '11-21': (1903, 'Arctic ice crushed'),
+    '12-07': (1801, 'Word went out'),
     '11-05': (1837, 'The whaleship Aurora sailed'),
 }
 

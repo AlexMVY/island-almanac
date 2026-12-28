@@ -94,13 +94,15 @@ SITE_LEAD = {"09-02": 2002}
 # share pictures) leads with the best gentle story of the same date: (year, opening words).
 SITE_GENTLE = {
     "01-14": (2015, "The Appeals Court ruled in Kitras"), "01-17": (1889, "Explorer C. Suydam Cutting"),
-    "01-18": (1859, "Nancy Luce's hen"), "01-26": (1789, "Massachusetts passed a law fixing"),
-    "02-10": (1881, "Below zero"), "02-19": (1901, "The state chartered the Cottage City"),
+    "01-18": (1859, "Nancy Luce's hen"), "01-19": (1865, "On his father's whaleship"), "01-26": (1789, "Massachusetts passed a law fixing"),
+    "02-10": (1934, "Gazette editor Henry Beetle Hough"),
+    "02-24": (1921, "The Gazette told readers"),
     "03-09": (1855, "A state resolve named commissioners"), "04-07": (1961, "Fire destroyed the Edgartown Playhouse on Main"),
     "05-08": (1822, "Congress made the road"), "06-14": (2012, "Island Grown Initiative"),
     "10-21": (2013, "Researcher William Waterway"), "11-19": (1669, "Tisbury's oldest town record"),
     "11-24": (2015, "The new Lagoon Pond drawbridge"), "11-27": (1991, "The state let Edgartown"),
-    "12-03": (1884, "A plan was floated"), "12-30": (1895, "The new U.S. Marine Hospital"),
+    "11-06": (1863, "Edgartown soldier"), "11-14": (1820, "Nantucket sailors"),
+    "12-03": (1964, "Oak Bluffs accepted"), "12-30": (1895, "The new U.S. Marine Hospital"),
 }
 
 
