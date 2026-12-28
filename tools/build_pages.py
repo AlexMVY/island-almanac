@@ -364,8 +364,8 @@ TOPICS = [
      r"|cranberr|winery|vineyards closed|wine (?:festival|region)|\bbeer\b|\bwine\b|grocery|grain store|general store|\balley's"
      r"|fish market|fudge|restaurant|food historian|meat ball|scallop|quahog|oyster|lobster", None),
     ("edgartown", "Edgartown History", "Edgartown", "Stories from Edgartown.", None, {"Edgartown"}),
-    ("chappaquiddick", "Chappaquiddick History", "Chappaquiddick",
-     "Stories from Chappaquiddick, Edgartown's island across the harbor: Cape Poge, Wasque, Norton Point and the Chappy ferry.",
+    ("chappaquiddick", "Chappaquiddick Island History", "Chappaquiddick",
+     "Chappaquiddick, the small island across Edgartown harbor: the Chappy ferry, Cape Poge, Wasque, Norton Point and Mytoi.",
      r"chappaquiddick|\bchappy\b|cape poge|wasque|norton point|mytoi|dike bridge", {"Chappaquiddick"}),
     ("oak-bluffs", "Oak Bluffs History", "Oak Bluffs", "Stories from Oak Bluffs, once Cottage City.", None, {"Oak Bluffs"}),
     ("tisbury", "Tisbury and Vineyard Haven History", "Tisbury", "Stories from Tisbury and Vineyard Haven.", None, {"Tisbury", "Vineyard Haven"}),
