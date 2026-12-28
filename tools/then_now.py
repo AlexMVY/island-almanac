@@ -23,7 +23,7 @@ from islandmorning.thursday import _down, _ease, _fade, _layer  # noqa: E402
 
 Image.MAX_IMAGE_PIXELS = None
 OUT = ROOT / "islandmorning" / "then_now"
-SONG = ROOT / "islandmorning" / "story_music" / "ossman-dudley-trio-st-louis-tickle-1906.mp3"
+SONG = ROOT / "islandmorning" / "story_music" / "downtown-boogie-15s.mp3"
 W, H, M, PH, FPS, END = 1080, 1920, 84, 1150, 30, 15.0     # Instagram covers the top 250 and the bottom 310
 BG, INK, ACC, PAPER, GREY = "#F4ECDD", "#1F3044", "#B4512F", "#FFFBF3", "#6A6A66"
 LOC = "https://www.loc.gov/item/"

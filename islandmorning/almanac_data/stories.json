@@ -207,7 +207,7 @@
   ]
  },
  "thennow": {
-  "approved": false,
+  "approved": true,
   "start": "2027-01-02",
   "every_days": 14,
   "post_at": "17:00",
