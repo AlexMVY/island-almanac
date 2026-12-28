@@ -1,0 +1,209 @@
+{
+ "_about": "The two weekly Instagram Story series (Stories only, never Reels or feed posts), approved by Alex Dec 27, 2026. 'approved' must be true for a series to post at all; it stays false until Alex has seen the first one. Weekend Almanac: Fridays at about 5 PM ET; it tells the Saturday story from calendar.csv unless that Saturday is listed in 'sunday_story'. Where on Island: one place per Wednesday, in order, close-up at about 9 AM ET and answer at about 5 PM ET, skipping Wednesdays that are special days. Check every place's facts against its source before adding it. 'at' is the point of the 400-unit drawing at the middle of the close-up.",
+ "weekend": {
+  "approved": false,
+  "start": "2027-01-01",
+  "post_at": "17:00",
+  "music": "bryan-teoh-going-bananas.mp3",
+  "sunday_story": [
+   "2027-01-02",
+   "2027-01-16",
+   "2027-01-23",
+   "2027-01-30",
+   "2027-02-13",
+   "2027-02-20",
+   "2027-04-03",
+   "2027-05-01",
+   "2027-05-08",
+   "2027-05-29",
+   "2027-06-19",
+   "2027-06-26",
+   "2027-07-03",
+   "2027-07-24",
+   "2027-07-31",
+   "2027-08-07",
+   "2027-09-04",
+   "2027-09-25",
+   "2027-10-02",
+   "2027-10-23",
+   "2027-11-06",
+   "2027-11-20",
+   "2027-11-27",
+   "2027-12-04"
+  ]
+ },
+ "where": {
+  "approved": false,
+  "start": "2027-01-06",
+  "ask_at": "09:00",
+  "answer_at": "17:00",
+  "music": "bryan-teoh-busybody.mp3",
+  "places": [
+   {
+    "key": "flying-horses",
+    "art": "carousel",
+    "at": [
+     92,
+     138
+    ],
+    "zoom": 5.6,
+    "hint": "listen for the organ.",
+    "town": "Oak Bluffs",
+    "name": "The Flying Horses",
+    "text": "The carousel dates to 1876, and riders can still grab for the brass ring. The horses have real horsehair manes and tails.",
+    "source": "Vineyard Gazette; Wikipedia: Flying Horses Carousel",
+    "url": "https://vineyardgazette.com/news/2021/05/27/flying-horses-reopen-friday"
+   },
+   {
+    "key": "cliffs",
+    "art": "gayhead",
+    "at": [
+     278,
+     215
+    ],
+    "zoom": 5.6,
+    "hint": "go as far west as you can.",
+    "town": "Aquinnah",
+    "name": "The Gay Head Cliffs",
+    "text": "They belong to the Aquinnah Wampanoag Tribe. Clay washing off the cliffs can tint the sea red, white or gray.",
+    "source": "Wikipedia: Gay Head Cliffs",
+    "url": "https://en.wikipedia.org/wiki/Gay_Head_Cliffs"
+   },
+   {
+    "key": "whaling-church",
+    "art": "whalingchurch",
+    "at": [
+     262,
+     212
+    ],
+    "zoom": 6.2,
+    "hint": "it’s down-island.",
+    "town": "Edgartown",
+    "name": "The Old Whaling Church",
+    "text": "Whaling captains built it for Edgartown’s Methodists, and it was dedicated in October 1843. Today it’s a performing arts hall.",
+    "source": "The Clio: Old Whaling Church; Banks, The History of Martha’s Vineyard, Vol. II",
+    "url": "https://theclio.com/entry/166512"
+   },
+   {
+    "key": "menemsha",
+    "art": "menemsha",
+    "at": [
+     150,
+     272
+    ],
+    "zoom": 5.2,
+    "hint": "it’s up-island.",
+    "town": "Chilmark",
+    "name": "Menemsha",
+    "text": "This fishing village was a backdrop for Amity Island in Jaws. Some families have fished from the harbor for generations.",
+    "source": "Wikipedia: Menemsha",
+    "url": "https://en.wikipedia.org/wiki/Menemsha,_Massachusetts"
+   },
+   {
+    "key": "tabernacle",
+    "art": "tabernacle",
+    "at": [
+     140,
+     262
+    ],
+    "zoom": 5.4,
+    "hint": "there are no walls.",
+    "town": "Oak Bluffs",
+    "name": "The Tabernacle",
+    "text": "The open-air iron Tabernacle was built in 1879 and seats more than 2,000. The one before it was sailcloth, held up by three ship masts.",
+    "source": "Vineyard Gazette, 2004; MV Times, 2015; Wikipedia: Wesleyan Grove",
+    "url": "https://vineyardgazette.com/news/2004/07/02/camp-grounds-tabernacle-125"
+   },
+   {
+    "key": "chappy-ferry",
+    "art": "chappyferry",
+    "at": [
+     192,
+     226
+    ],
+    "zoom": 5.6,
+    "hint": "it’s a short trip.",
+    "town": "Edgartown",
+    "name": "The Chappy Ferry",
+    "text": "Two small boats, On Time II and On Time III, run to Chappaquiddick. Each carries up to three cars.",
+    "source": "Wikipedia: Chappaquiddick Island",
+    "url": "https://en.wikipedia.org/wiki/Chappaquiddick_Island"
+   },
+   {
+    "key": "edgartown-light",
+    "art": "edgartownlight",
+    "at": [
+     214,
+     150
+    ],
+    "zoom": 5.6,
+    "hint": "it came here by barge.",
+    "town": "Edgartown",
+    "name": "Edgartown Light",
+    "text": "The iron tower was built in Ipswich in 1881. It came by barge after the 1938 hurricane and was first lit here in 1939.",
+    "source": "Wikipedia: Edgartown Harbor Light; Lighthouse New England",
+    "url": "https://lighthousenewengland.com/lighthouse/edgartown-harbor-light/"
+   },
+   {
+    "key": "old-mill",
+    "art": "millpond",
+    "at": [
+     235,
+     180
+    ],
+    "zoom": 5.4,
+    "hint": "listen for the brook.",
+    "town": "West Tisbury",
+    "name": "The Old Mill",
+    "text": "Built about 1848, it wove satinet, a tough wool cloth for sailors’ coats, until 1873.",
+    "source": "Wikipedia, 'Old Mill (West Tisbury, Massachusetts)'; National Park Service NRIS 84002303; A. Bowdoin Van Riper, '150 Years of Island Industry,' MV Museum Quarterly, Aug. 2020; Vineyard Gazette, Aug. 28, 2014 (from Aug. 18, 1967)",
+    "url": "https://mvmuseum.org/wp-content/uploads/2021/01/MVM-Quarterly-August-2020-go-green.pdf"
+   },
+   {
+    "key": "cottages",
+    "art": "campground",
+    "at": [
+     155,
+     205
+    ],
+    "zoom": 5.6,
+    "hint": "they started out as tents.",
+    "town": "Oak Bluffs",
+    "name": "The Campground",
+    "text": "Families slowly swapped their canvas tents for wooden cottages. About 318 of them were still standing as of 2019.",
+    "source": "Wikipedia: Wesleyan Grove",
+    "url": "https://en.wikipedia.org/wiki/Wesleyan_Grove"
+   },
+   {
+    "key": "fairgrounds",
+    "art": "fair",
+    "at": [
+     200,
+     200
+    ],
+    "zoom": 5.4,
+    "hint": "come back in August.",
+    "town": "West Tisbury",
+    "name": "The Fairgrounds",
+    "text": "The Ag Hall here began as a 1905 dairy barn in New Hampshire. Islanders took it apart and rebuilt it in 1994.",
+    "source": "Vineyard Gazette",
+    "url": "https://vineyardgazette.com/?p=43345"
+   },
+   {
+    "key": "vineyard-haven",
+    "art": "vhharbor",
+    "at": [
+     238,
+     150
+    ],
+    "zoom": 5.4,
+    "hint": "the ferries land here all year.",
+    "town": "Tisbury",
+    "name": "Vineyard Haven Harbor",
+    "text": "The schooner Shenandoah sailed in at the end of her maiden voyage in July 1964. The Black Dog opened on the waterfront in 1971.",
+    "source": "Vineyard Gazette; Wikipedia: The Black Dog",
+    "url": "https://vineyardgazette.com/?p=121237"
+   }
+  ]
+ }
+}

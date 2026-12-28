@@ -587,6 +587,52 @@ def cmd_almanac_trivia(args) -> int:
     return 0
 
 
+def cmd_almanac_stories(args) -> int:
+    """The two weekly Story series (almanac_data/stories.json): the Weekend Almanac on Fridays and Where on
+    Island on Wednesdays. Stories only. --date YYYY-MM-DD with --dry-run renders that day's; --song tries
+    another file from story_music/."""
+    from . import almanac, stories
+    if args.date:
+        day = dt.date.fromisoformat(args.date)
+        series = {4: "weekend", 2: "where"}.get(day.weekday())
+        if not args.dry_run:
+            log.error("--date only renders (add --dry-run); Stories post on their own day")
+            return 2
+        if not series:
+            log.error("%s is neither a Friday nor a Wednesday", args.date)
+            return 2
+        out = C.OUT_DIR / f"stories-{day:%Y%m%d}"
+        for n, mp4 in stories.render(series, day, out, song=args.song).items():
+            log.info("[dry-run] %s: %s", n, mp4)
+        print(out)
+        return 0
+    now, st = _now(args), state.load()
+    todo = stories.due(now, st.get("almanac_stories", {}))
+    if not todo:
+        log.info("no Story due now")
+        return 0
+    series, frames = todo
+    day = now.date()
+    uid, tok = os.environ.get("ALMANAC_IG_USER_ID") or almanac.IG_USER_ID, os.environ.get("ALMANAC_IG_ACCESS_TOKEN", "")
+    if not args.dry_run and not (uid and tok):
+        log.info("ALMANAC_IG_USER_ID / ALMANAC_IG_ACCESS_TOKEN not set; almanac is off")
+        return 0
+    made = stories.render(series, day, C.OUT_DIR / f"stories-{day:%Y%m%d}", frames)    # all of it, before any goes up
+    if args.dry_run:
+        log.info("[dry-run] %s: %s", series, list(made))
+        return 0
+    publish.use_account(uid, tok, os.environ.get("ALMANAC_IG_GRAPH_HOST") or "https://graph.facebook.com")
+    rec = st.get("almanac_stories", {})
+    if rec.get("day") != day.isoformat():
+        rec = {"day": day.isoformat(), "done": []}
+    for n, mp4 in made.items():
+        publish.publish_story_video(mp4)
+        rec["done"].append(n)                   # saved one by one, so a re-run never posts a frame twice
+        st["almanac_stories"] = rec
+        state.save(st)
+    return 0
+
+
 def cmd_almanac_check(args) -> int:
     """Confirm the Almanac's token works and print the account it will post to (no posting)."""
     from . import almanac
@@ -717,7 +763,7 @@ def cmd_avatar(args) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="islandmorning")
-    ap.add_argument("command", choices=["daily", "alerts", "weekend", "traffic", "almanac", "almanac-weekly", "almanac-weekly-story", "almanac-highlights", "almanac-special", "almanac-thursday", "almanac-trivia", "almanac-check", "almanac-report", "refresh-token", "check", "avatar"])
+    ap.add_argument("command", choices=["daily", "alerts", "weekend", "traffic", "almanac", "almanac-weekly", "almanac-weekly-story", "almanac-highlights", "almanac-special", "almanac-thursday", "almanac-trivia", "almanac-stories", "almanac-check", "almanac-report", "refresh-token", "check", "avatar"])
     ap.add_argument("--dry-run", action="store_true", help="render only; don't upload or publish")
     ap.add_argument("--sample", action="store_true", help="use bundled fixtures (no network)")
     ap.add_argument("--force", action="store_true", help="post even if already posted today")
@@ -726,7 +772,8 @@ def main(argv=None) -> int:
     ap.add_argument("--window", help="only post between HH:MM-HH:MM local time, e.g. 06:25-09:00 (for UTC schedulers)")
     ap.add_argument("--listen", type=int, help="traffic: seconds to listen to AIS (default 300)")
     ap.add_argument("--post-empty", action="store_true", help="traffic: post even if no vessels are reporting")
-    ap.add_argument("--date", help="almanac-special / almanac-thursday / almanac-trivia: render the post for this date (YYYY-MM-DD), with --dry-run")
+    ap.add_argument("--date", help="almanac-special / almanac-thursday / almanac-trivia / almanac-stories: render the post for this date (YYYY-MM-DD), with --dry-run")
+    ap.add_argument("--song", help="almanac-stories: render with this file from story_music/ instead")
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
@@ -737,7 +784,7 @@ def main(argv=None) -> int:
         args.dry_run = True
     try:
         return {"daily": cmd_daily, "alerts": cmd_alerts, "weekend": cmd_weekend,
-                "traffic": cmd_traffic, "almanac": cmd_almanac, "almanac-weekly": cmd_almanac_weekly, "almanac-weekly-story": cmd_almanac_weekly, "almanac-highlights": cmd_almanac_highlights, "almanac-special": cmd_almanac_special, "almanac-thursday": cmd_almanac_thursday, "almanac-trivia": cmd_almanac_trivia, "almanac-check": cmd_almanac_check, "almanac-report": cmd_almanac_report, "refresh-token": cmd_refresh_token, "check": cmd_check, "avatar": cmd_avatar}[args.command](args)
+                "traffic": cmd_traffic, "almanac": cmd_almanac, "almanac-weekly": cmd_almanac_weekly, "almanac-weekly-story": cmd_almanac_weekly, "almanac-highlights": cmd_almanac_highlights, "almanac-special": cmd_almanac_special, "almanac-thursday": cmd_almanac_thursday, "almanac-trivia": cmd_almanac_trivia, "almanac-stories": cmd_almanac_stories, "almanac-check": cmd_almanac_check, "almanac-report": cmd_almanac_report, "refresh-token": cmd_refresh_token, "check": cmd_check, "avatar": cmd_avatar}[args.command](args)
     except (fetch.FetchError, publish.PublishError) as e:
         log.error("%s", e)
         return 2

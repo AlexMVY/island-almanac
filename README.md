@@ -79,6 +79,8 @@ Every other card also gets a short weather-record line in its caption. Each fact
 
 **Music.** Each Reel uses a 10-second section of one of the songs in `islandmorning/music/`. The songs are Pixabay tracks, used under the Pixabay Content License. The script rotates through the songs by date and picks a different lively section each time. The Sunday recap Reel always uses "Turn The Lights Off" by KATO (`THEME` in `trending.py`), and its Story uses one fixed song from the folder (`RECAP_SONG` in `music.py`), which is also the Reel's backup. To change the music, add or remove files in that folder. If the folder is empty, the script composes an original tune for each day instead.
 
+**Weekly Stories.** `stories.py` makes two series that go out only as Stories: the Weekend Almanac (Fridays, about 5 PM) and Where on Island (Wednesdays, close-up about 9 AM and answer about 5 PM). Their content is in `almanac_data/stories.json`. A series posts only while its `approved` is true. After editing the calendar, `events.py` or `stories.json`, run `python -c "from islandmorning import stories; print(stories.check_all())"`; it should print `[]`. To see one without posting, run the `island-almanac-stories` workflow with a date. The songs in `story_music/` are public domain, from FreePD.com, and no other post uses them.
+
 **Token.** The Almanac posts through `graph.facebook.com` with a system-user token from the Island Almanac business portfolio. The token never expires, and no Facebook Page is needed. If Instagram rejects the location tag or alt text, the post goes out without them.
 
 **Renaming the account.** Set `ALMANAC_BRAND` and `ALMANAC_HANDLE`. The account posts with `ALMANAC_IG_USER_ID` and `ALMANAC_IG_ACCESS_TOKEN`. Until those are set, the almanac is off.
