@@ -1,13 +1,11 @@
-# Island Almanac's Story series (islandmorning/almanac_data/stories.json), Stories only:
-# the Weekend Almanac on Fridays at about 5:00 PM ET, and Where on Island on Wednesdays (close-up at about
-# 9:00 AM, answer at about 5:00 PM), and Then & Now every other Saturday at about 5:00 PM. Nothing posts for a series until its "approved" is true.
+# Island Almanac's Story series (islandmorning/almanac_data/stories.json), Stories only. Running: Then & Now,
+# every other Saturday at about 5:00 PM ET. Shelved by Alex on Dec 27, 2026: the Weekend Almanac (Fridays) and
+# Where on Island (Wednesdays); their "approved" stays false, and their schedules were removed from here.
+# Nothing posts for a series until its "approved" is true.
 name: island-almanac-stories
 on:
   schedule:
-    - cron: "5 21,22,23 * * 5"       # Fridays 17:05 ET in EDT and EST, and a second try an hour later
-    - cron: "5 13,14,15 * * 3"       # Wednesdays 9:05 ET, likewise
-    - cron: "5 21,22,23 * * 3"       # Wednesdays 17:05 ET, likewise
-    - cron: "5 21,22,23 * * 6"       # Saturdays 17:05 ET, likewise
+    - cron: "5 21,22,23 * * 6"       # Saturdays 17:05 ET in EDT and EST, and a second try an hour later
   workflow_dispatch:
     inputs:
       date:
