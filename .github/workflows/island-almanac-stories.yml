@@ -60,6 +60,15 @@ jobs:
         if: steps.due.outputs.due == 'true' && inputs.date != ''
         uses: actions/upload-artifact@v4
         with: { name: stories, path: out/stories-* }
+      - name: Put the previews on the images branch, where posts are hosted
+        if: steps.due.outputs.due == 'true' && inputs.date != ''
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from islandmorning import publish
+          for f in sorted(Path("out").glob("stories-*/*.mp4")):
+              print(publish._github_upload(f, f"previews/{f.name}"))
+          PY
       - name: Save state
         if: always() && steps.due.outputs.due == 'true' && inputs.date == ''
         uses: actions/cache/save@v4
