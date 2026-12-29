@@ -232,7 +232,7 @@ HOOKS = {
     "08-13": ("1891", "Union soldier statue unveiled"),
     "08-14": ("1869", "First Illumination Night"),
     "08-15": ("1891", "Chilmark library opens"),
-    "08-16": ("1998", "Dorothy West, Oak Bluffs writer"),
+    "08-16": ("2021", "Island Time cannabis shop opens"),
     "08-17": ("1994", "Princess Diana's farewell"),
     "08-18": ("1987", "Wampanoag land claim settled"),
     "08-19": ("1991", "Hurricane Bob"),
