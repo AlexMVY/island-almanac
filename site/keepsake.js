@@ -315,7 +315,7 @@ export function keepsake({ date, note, fonts, data, history, drawingCss = true, 
   out.push(T.text("inter500", compact ? "islandalmanac.com" : "islandalmanac.com  ·  @island_almanac", W - M, 996, compact ? 16 : 12.5, { anchor: "end", fill: C.muted }));
   rule(1014, 1); rule(1021, 3);
 
-  const css = drawingCss ? `<style>.art path,.art circle,.art rect,.art ellipse,.art polyline,.art line{fill:none;stroke:${C.ink};stroke-width:7;stroke-linecap:round;stroke-linejoin:round}.art .thin{stroke-width:4}.art .bold{stroke-width:12}.art .a{fill:${C.accent};stroke-width:5}.art .dot{fill:${C.ink}}.art .island{fill:${C.disc}}.art .accentline{stroke:${C.accent};stroke-width:12}</style>` : "";
+  const css = drawingCss ? `<style>.art path,.art circle,.art rect,.art ellipse,.art polyline,.art line{fill:none;stroke:${C.ink};stroke-width:7;stroke-linecap:round;stroke-linejoin:round}.art .thin{stroke-width:4}.art .bold{stroke-width:12}.art .a{fill:${C.accent};stroke-width:5}.art .dot{fill:${C.ink}}.art .island{fill:${C.disc}}.art .gull{fill:#fff}.art .accentline{stroke:${C.accent};stroke-width:12}</style>` : "";
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${css}${out.join("")}</svg>`;
   return { svg, title: `${MONTHS[m - 1]} ${d}, ${y}`, fact };
 }

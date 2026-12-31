@@ -578,6 +578,119 @@ DRAWINGS.update({
       <path d="M200 112 L209 134 L232 135 L214 149 L221 171 L200 158 L179 171 L186 149 L168 135 L191 134 Z" class="a"/>""",
 })
 
+# ---- sixth set: rescues, wrecks and local landmarks (Dec 2026) -------------
+# Drawn from references: Shenandoah's raked masts, square topsail and topgallant (Gazette, Jul 1964);
+# the 1895 Marine Hospital's front gable, stepped wings, porch and four chimneys (National Register form);
+# Fran Forman's 1977 flag, a white gull on a red-orange sun; the Oak Bluffs soldier, hands on his rifle barrel.
+DRAWINGS.update({
+    "shipwreck": """
+      <path d="M70 226 Q190 250 322 218 L300 284 L104 284 Q80 260 70 226 Z" transform="rotate(-13 200 250)"/>
+      <path d="M84 246 Q190 266 312 238" class="thin" transform="rotate(-13 200 250)"/>
+      <path d="M322 218 L378 198" transform="rotate(-13 200 250)"/>
+      <path d="M146 236 L146 76 M238 234 L238 150" transform="rotate(-13 200 250)"/>
+      <path d="M238 150 L262 172 L300 128" transform="rotate(-13 200 250)"/>
+      <path d="M146 96 L84 118 L78 214 L146 222" class="thin" transform="rotate(-13 200 250)"/>
+      <path d="M100 150 l16 12 l-10 14 l18 12" class="thin" transform="rotate(-13 200 250)"/>
+      <path d="M146 78 L322 218" class="thin" transform="rotate(-13 200 250)"/>
+      <path d="M36 338 Q44 300 78 304 Q92 278 128 290 Q150 300 156 326 M232 332 Q236 286 276 284 Q300 262 330 280 Q362 292 366 338" />
+      <path d="M96 304 q10 8 8 22 M292 292 q-8 12 0 26" class="thin"/>
+      <path d="M156 326 q36 -34 76 0"/>
+      <path d="M40 356 q20 -12 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0"/>
+      <circle cx="318" cy="66" r="22" class="a"/>""",
+    "surfboat": """
+      <path d="M62 226 Q86 262 118 284 L282 250 Q312 222 326 182 Q196 238 62 226 Z"/>
+      <path d="M92 250 Q206 252 312 212" class="thin"/>
+      <circle cx="136" cy="184" r="13"/><circle cx="188" cy="176" r="13"/><circle cx="240" cy="160" r="13"/>
+      <path d="M120 228 Q122 200 138 198 Q152 200 156 224 M172 222 Q174 192 190 190 Q206 192 208 214 M224 210 Q226 176 242 174 Q258 176 260 200"/>
+      <path d="M150 210 L104 316 M202 204 L170 312 M254 190 L238 300" class="thin"/>
+      <path d="M284 194 L284 122"/>
+      <path d="M270 122 L298 122 L294 92 L274 92 Z" class="a"/>
+      <path d="M30 312 Q80 344 134 304 Q184 270 226 306 Q268 338 312 290 Q342 258 372 276"/>
+      <path d="M40 344 q20 -12 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" class="thin"/>""",
+    "cutter": WAVES + """
+      <path d="M30 238 Q120 254 364 254 L356 322 L84 322 Q50 290 30 238 Z"/>
+      <path d="M96 250 L128 322 L156 322 L126 252 Z" class="a"/>
+      <path d="M140 253 L170 322" class="thin"/>
+      <path d="M140 252 L140 212 L284 212 L284 254 M156 212 L166 168 L228 168 L234 212"/>
+      <path d="M172 188 h12 M194 188 h12 M214 188 h8 M162 232 h12 M192 232 h12 M222 232 h12 M252 232 h12" class="thin"/>
+      <path d="M246 212 L250 172 L274 172 L278 212"/>
+      <path d="M200 168 L200 82 M178 112 L222 112 M186 134 L214 134"/>
+      <path d="M200 82 L356 252 M200 82 L36 236" class="thin"/>
+      <path d="M96 246 L96 226 L116 226 L116 248 M96 232 L70 224" class="thin"/>
+      <path d="M306 254 L306 230 L344 230" class="thin"/>""",
+    "shenandoah": WAVES + """
+      <path d="M44 268 Q180 304 318 262 L296 314 Q200 326 84 314 Q58 296 44 268 Z" class="dot"/>
+      <path d="M318 262 L390 230"/>
+      <path d="M218 284 L188 60 M136 286 L108 72"/>
+      <path d="M128 262 L114 164 L56 142 L26 256 Z"/>
+      <path d="M210 262 L198 178 L154 162 L142 262 Z"/>
+      <path d="M112 150 L104 88 L66 130 Z" class="thin"/>
+      <path d="M160 84 L232 76 M150 124 L250 113 M146 170 L262 157"/>
+      <path d="M162 84 Q168 104 154 123 M230 76 Q246 94 246 113 M154 124 Q164 146 150 169 M246 114 Q264 134 258 157" class="thin"/>
+      <path d="M218 176 L238 262 L312 254 Z M262 178 L326 250 L378 232 Z" class="thin"/>
+      <path d="M108 72 L78 62 L104 52 Z" class="a"/>""",
+    "library": """
+      <path d="M50 330 L350 330 M150 316 L250 316"/>
+      <path d="M76 330 L76 190 L324 190 L324 330"/>
+      <path d="M62 190 L112 128 L288 128 L338 190 Z"/>
+      <path d="M146 190 L200 146 L254 190 Z"/>
+      <path d="M158 190 L158 316 M242 190 L242 316"/>
+      <path d="M176 316 L176 242 Q200 216 224 242 L224 316 M200 230 L200 316" class="thin"/>
+      <path d="M92 222 L140 222 L140 290 L92 290 Z M116 222 L116 290 M92 246 L140 246 M260 222 L308 222 L308 290 L260 290 Z M284 222 L284 290 M260 246 L308 246" class="thin"/>
+      <path d="M200 78 Q172 62 144 72 L144 112 Q172 102 200 116 Q228 102 256 112 L256 72 Q228 62 200 78 Z" class="a"/>
+      <path d="M200 78 L200 116" class="thin"/>""",
+    "easel": """
+      <path d="M200 60 L200 92 M146 270 L112 344 M254 270 L288 344 M200 270 L200 330"/>
+      <path d="M84 270 L316 270"/>
+      <rect x="92" y="92" width="216" height="178"/>
+      <path d="M92 222 Q130 214 160 192 Q196 166 232 166 L258 178 L270 206 L308 212" class="thin"/>
+      <path d="M212 166 L215 138 L229 138 L232 166 M211 138 L222 126 L233 138" class="thin"/>
+      <path d="M92 240 q18 -8 36 0 t36 0 t36 0 t36 0 t36 0 t36 0" class="thin"/>
+      <circle cx="136" cy="134" r="17" class="a"/>
+      <path d="M322 250 L356 176 M322 250 L312 266" class="thin"/>""",
+    "mvmuseum": """
+      <path d="M30 326 L370 326"/>
+      <path d="M46 326 L46 226 L112 226 M354 326 L354 226 L288 226"/>
+      <path d="M34 226 L62 190 L112 190 M366 226 L338 190 L288 190"/>
+      <path d="M112 326 L112 176 M288 326 L288 176"/>
+      <path d="M96 178 L200 104 L304 178 Z"/>
+      <path d="M126 156 L126 96 L146 96 L146 142 M274 156 L274 96 L254 96 L254 142 M160 132 L160 90 L176 90 L176 120 M240 132 L240 90 L224 90 L224 120" class="thin"/>
+      <path d="M184 166 L184 146 Q200 128 216 146 L216 166 Z" class="a"/>
+      <path d="M136 196 h22 v32 h-22 Z M189 196 h22 v32 h-22 Z M242 196 h22 v32 h-22 Z" class="thin"/>
+      <path d="M124 250 L276 250 M124 240 L276 240 M130 250 L130 312 M166 250 L166 312 M234 250 L234 312 M270 250 L270 312 M124 312 L276 312"/>
+      <path d="M186 312 L186 268 L214 268 L214 312 M130 290 L166 290 M234 290 L270 290 M142 290 L142 312 M154 290 L154 312 M246 290 L246 312 M258 290 L258 312" class="thin"/>
+      <path d="M46 276 L112 276 M288 276 L354 276 M68 226 L68 326 M90 226 L90 326 M310 226 L310 326 M332 226 L332 326" class="thin"/>""",
+    "townhall": """
+      <path d="M50 330 L350 330"/>
+      <path d="M96 330 L96 196 L304 196 L304 330"/>
+      <path d="M82 196 L200 134 L318 196 Z"/>
+      <path d="M168 150 L168 98 L232 98 L232 150"/>
+      <path d="M160 98 L240 98 M176 98 Q178 66 200 64 Q222 66 224 98"/>
+      <path d="M200 64 L200 28 M200 30 L226 37 L200 45" class="thin"/>
+      <circle cx="200" cy="121" r="13" class="a"/>
+      <path d="M200 113 L200 121 L206 124" class="thin"/>
+      <path d="M176 330 L176 266 L224 266 L224 330 M200 266 L200 330 M166 266 L200 248 L234 266" class="thin"/>
+      <path d="M116 220 h32 v40 h-32 Z M116 240 h32 M132 220 v40 M252 220 h32 v40 h-32 Z M252 240 h32 M268 220 v40 M116 282 h32 v32 h-32 Z M252 282 h32 v32 h-32 Z" class="thin"/>
+      <path d="M178 172 L222 172" class="thin"/>""",
+    "secessionflag": """
+      <path d="M66 356 L66 48 M42 356 L90 356"/>
+      <path d="M66 66 Q136 40 202 66 T350 66 L350 258 Q270 284 202 258 T66 258"/>
+      <circle cx="210" cy="162" r="72" class="a"/>
+      <path d="M150 238 Q176 218 188 190 Q150 176 126 134 Q168 156 200 158 Q208 116 262 82 Q250 130 230 160 Q246 158 258 148 L276 150 L262 162 Q246 186 214 196 Q190 226 150 238 Z" class="gull"/>""",
+    "soldier": """
+      <path d="M96 356 L304 356 M116 356 L124 326 L276 326 L284 356"/>
+      <path d="M142 326 L150 290 L250 290 L258 326 M132 290 L268 290"/>
+      <path d="M176 304 q24 26 48 0 Z" class="a"/>
+      <path d="M172 62 L178 34 Q202 26 226 36 L230 62 Z M164 66 Q200 50 238 66"/>
+      <path d="M176 68 Q174 104 201 106 Q228 104 226 68"/>
+      <path d="M186 90 q8 -8 15 0 q7 -8 15 0" class="thin"/>
+      <path d="M182 102 Q138 110 124 184 Q152 196 182 186 M220 102 Q264 110 278 184 Q250 196 220 186"/>
+      <path d="M188 106 L201 118 L214 106 M150 192 L144 242 Q200 252 258 242 L252 192"/>
+      <path d="M170 246 L168 284 L154 288 M232 246 L234 284 L248 288"/>
+      <path d="M194 176 L192 288 L210 288 L208 176" class="thin"/>
+      <path d="M182 160 Q201 148 220 160 L218 180 Q201 188 184 180 Z"/>""",
+})
+
 # Stories whose generic icon (a flag, a scroll, a book...) gives way to the place itself.
 GENERIC = {"scroll", "book", "cottage", "flag", "compass", "flame", "island", "anchor", "newspaper",
            "ship", "thermometer", "storm", "snow", "lighthouse"}
@@ -600,6 +713,10 @@ def place_for(text: str, art: str, town: str = "") -> str:
     """Swap a generic icon for a drawing of the place the story happened, when the text names one."""
     import re as _re
     import zlib
+    if art == "newspaper" and _re.search(r"gazette|star was printed", text, _re.I):
+        return art         # a story about the paper itself keeps the paper
+    if art == "flag" and _re.search(r"parade|armistice", text, _re.I):
+        return art
     if art == "cliffs":
         return "gayhead"   # one drawing of the cliffs, the newer one
     if art == "umbrella" and _re.search(r"degrees|inches|wettest|coldest|warmest|hottest", text, _re.I):
@@ -646,6 +763,7 @@ _STYLE = """<style>
   .a {{ fill: {accent}; stroke: {navy}; stroke-width: 5; }}
   .dot {{ fill: {navy}; }}
   .island {{ fill: {fill}; }}
+  .gull {{ fill: #FFFFFF; }}
   .accentline {{ stroke: {accent}; stroke-width: 12; }}
 </style>"""
 
@@ -811,7 +929,7 @@ def svg_progress(name: str, p: float, navy: str = C.NAVY, accent: str = C.ACCENT
         a = dict(attrs)
         style = (f"stroke-dasharray:{length + 2:.1f} {length + 2:.1f};"
                  f"stroke-dashoffset:{(length + 2) * (1 - q):.1f};")
-        if {"a", "dot", "island"} & set(classes):
+        if {"a", "dot", "island", "gull"} & set(classes):
             style += f"fill-opacity:{fill_p:.3f};"
         a["style"] = style
         attr = " ".join(f"{k}={quoteattr(v)}" for k, v in a.items())

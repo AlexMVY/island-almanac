@@ -148,7 +148,13 @@ ART_NAMES = {"gingerbread": "a gingerbread cottage", "tabernacle": "the Campgrou
              "heathhen": "a heath hen", "lobsterpot": "a lobster pot and buoy",
              "captainhouse": "a captain's house with a widow's walk", "compass": "a compass rose",
              "stonewall": "a stone wall", "lens": "a Fresnel lens", "umbrella": "a beach umbrella",
-             "flower": "a dogwood blossom", "scroll": "a charter scroll", "fin": "a shark fin"}
+             "flower": "a dogwood blossom", "scroll": "a charter scroll", "fin": "a shark fin",
+             "shipwreck": "a ship wrecked on the rocks", "surfboat": "lifesavers rowing a surfboat",
+             "cutter": "a Coast Guard cutter", "shenandoah": "the topsail schooner Shenandoah",
+             "library": "a town library", "easel": "a painter's easel",
+             "mvmuseum": "the Martha's Vineyard Museum", "townhall": "a town hall",
+             "secessionflag": "the 1977 secession flag, a white gull on an orange sun",
+             "soldier": "the Oak Bluffs soldier statue"}
 
 
 def weather_art(day: dt.date, rec: dict) -> str:
@@ -257,7 +263,8 @@ def question(e: dict) -> str:
         return ""
     if e["art"] in QUESTIONS:
         return QUESTIONS[e["art"]]
-    if e["town"] in TOWN_TAGS and e["town"] != "Island-wide" and e["art"] not in ("flame", "storm", "snow", "ship"):
+    if e["town"] in TOWN_TAGS and e["town"] != "Island-wide" and e["art"] not in ("flame", "storm", "snow", "ship", "shipwreck", "surfboat",
+                                                                                "cutter", "submarine", "soldier"):
         return f"What's your favorite spot in {e['town']}?"
     return ""
 
