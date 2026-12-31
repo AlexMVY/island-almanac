@@ -157,7 +157,7 @@ const money=c=>"$"+(c/100).toFixed(c%100?2:0);
 async function boot(){
   const [shop,lib,ot,data]=await Promise.all([fetch("/shop.json").then(r=>r.json()),import("/keepsake.js"),import("/vendor/opentype.module.js"),fetch("/data.json").then(r=>r.json())]);
   SHOP=shop;LIB=lib;DATA=data;
-  const entries=await Promise.all(Object.entries(lib.FONT_FILES).map(async([k,f])=>[k,ot.parse(await (await fetch("/fonts/"+f)).arrayBuffer())]));
+  const entries=await Promise.all(Object.entries(lib.FONT_FILES).map(async([k,f])=>[k,ot.parse(await (await fetch(["","fonts",f].join("/"))).arrayBuffer())]));
   FONTS=Object.fromEntries(entries);
   $("kSize").innerHTML=Object.entries(SHOP.sizes).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join("");
   if(SHOP.sizes["6x8"])$("kSize").value="6x8";      // open on the smallest size (the lowest price)
