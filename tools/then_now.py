@@ -5,7 +5,8 @@
 PHOTO_DIR holds the full-size photos named in ITEMS; they are not kept in this public repo, because some of
 the licenses don't allow handing the photo on by itself. Only the finished videos are kept, in
 islandmorning/then_now/. Stories have no caption, so every credit a license asks for is on screen.
-Allowed: public domain, CC0, CC BY (with credit), Pexels, Unsplash. Not CC BY-SA, NC or ND."""
+Allowed: public domain, CC0, CC BY (with credit), Pexels, Unsplash. Not NC or ND. CC BY-SA only where the owner
+of the project agreed (grant-cottage), and that Story says so on screen."""
 from __future__ import annotations
 
 import datetime as dt
@@ -90,6 +91,17 @@ ITEMS = {
         credit=("Photo: Library of Congress", "Photo: Carol M. Highsmith, Library of Congress.\nFact: National Park Service",
                 "Photos: Library of Congress. Fact: National Park Service"),
         sources=(LOC + "2018649919/", LOC + "2019689772/", "https://npgallery.nps.gov/NRHP/GetAsset/NHLS/05000458_text")),
+    "grant-cottage": dict(
+        place="President Grant\u2019s Visit", town="Oak Bluffs", then="1874", now="2009",
+        old=("grant-old.jpg", 509, 34, 408), new=("grant-new.jpg", 0, 0, 999),
+        text=("August 1874: President Ulysses S. Grant, seated at right, on the porch of Bishop Haven\u2019s cottage.",
+              "The cottage still stands at 10 Clinton Avenue. Look for the same pointed door and windows.",
+              "The President and Mrs. Grant stayed here on their visit. Have you walked past it?"),
+        credit=("Photo: C.H. Shute & Son, Library of Congress. Fact: MV Museum",
+                "Photo: Le grand Cricri, Wikimedia Commons, cropped and\nbrightened. CC BY-SA 3.0, creativecommons.org/licenses/by-sa/3.0",
+                "Photos: Library of Congress; Le grand Cricri. This Story:\nCC BY-SA 3.0, creativecommons.org/licenses/by-sa/3.0"),
+        sources=(LOC + "2017660516/", "https://commons.wikimedia.org/wiki/File:Bishop_gilbert_haven_cottage;_Oak_Bluffs,_Martha%27s_Vineyard,_U.S..jpg",
+                 "https://mvmuseum.org/wp-content/uploads/2020/04/1987-C-Aug.pdf", "https://www.hmdb.org/m.asp?m=177684")),
 }
 
 
