@@ -157,7 +157,6 @@ PICK = {
     '08-01': (1827, "The first known camp meeting on Martha's Vineyar"),
     '08-04': (1965, "Frank Sinatra's chartered 168-foot yacht"),
     '08-05': (1941, 'At dawn in Menemsha Bight, President Roosevelt s'),
-    '08-07': (2024, 'George Clinton brought Parliament-Funkadelic'),
     '08-08': (2004, 'Vern Laux spotted a red-footed falcon over Katam'),
     '08-09': (2019, 'The first Beach Road Weekend festival opened in '),
     '08-25': (2011, 'Hurricane Irene scrubbed the Bucket Regatta'),
@@ -211,6 +210,10 @@ PICK = {
     '05-31': (1824, 'Jeremiah Pease of Edgartown wrote'),
     '09-04': (1855, "The Martha's Vineyard Bank"),
     '10-28': (1872, 'People who wanted to break away'),
+    # m39 picks (Jan 2 2027)
+    '01-08': (1847, 'A letter in the Gazette scolded'),
+    '03-12': (1873, 'A Vineyard Haven letter writer'),
+    '08-07': (1849, 'Daniel Webster went bluefishing'),
 }
 
 for (m, d), items in dated.items():
