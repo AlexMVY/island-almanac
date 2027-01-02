@@ -47,7 +47,6 @@ RECAP_HOOKS = {
     "07-17": ("1912", "First car on Chappaquiddick"),
     "07-22": ("1844", "Fossil hunter comes ashore"),
     "07-24": ("2014", "Could the heath hen come back?"),
-    "08-07": ("1849", "Daniel Webster goes bluefishing"),
     "08-16": ("1998", "Writer Dorothy West dies at 91"),
     "08-25": ("2011", "A hurricane party on Chappy"),
     "09-02": ("2017", "Taylor Swift, bridesmaid"),

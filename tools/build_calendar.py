@@ -213,7 +213,7 @@ PICK = {
     # m39 picks (Jan 2 2027)
     '01-08': (1847, 'A letter in the Gazette scolded'),
     '03-12': (1873, 'A Vineyard Haven letter writer'),
-    '08-07': (1849, 'Daniel Webster went bluefishing'),
+    '08-07': (2024, 'George Clinton brought Parliament-Funkadelic'),  # Alex's choice over Webster 1849
 }
 
 for (m, d), items in dated.items():
