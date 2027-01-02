@@ -5,7 +5,7 @@
     {
       "key": "wasque",
       "date": "2027-02-03",
-      "approved": false,
+      "approved": true,
       "title": "Chappaquiddick by the Sea",
       "plan": "wasque-plan.png",
       "now": "wasque-2026.jpg",
