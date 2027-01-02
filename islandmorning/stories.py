@@ -68,7 +68,7 @@ def place_for_day(day: dt.date) -> dict | None:
 
 
 def then_now_for_day(day: dt.date, data: dict | None = None) -> str | None:
-    """The Then & Now video whose turn it is on this day, if any."""
+    """The Then & Now video whose turn it is on this day, if any. A null in the list keeps a Saturday empty."""
     s = (data or load())["thennow"]
     n, off = divmod((day - dt.date.fromisoformat(s["start"])).days, s["every_days"])
     return s["videos"][n] if off == 0 and 0 <= n < len(s["videos"]) else None
@@ -392,7 +392,7 @@ def check_all() -> list[str]:
     tn = data["thennow"]
     if dt.date.fromisoformat(tn["start"]).weekday() != 5 or tn["every_days"] % 7:
         probs.append("thennow: it should fall on Saturdays")
-    probs += [f"thennow: no video {k}.mp4" for k in tn["videos"] if not (THEN_NOW / f"{k}.mp4").exists()]
+    probs += [f"thennow: no video {k}.mp4" for k in tn["videos"] if k and not (THEN_NOW / f"{k}.mp4").exists()]
     sat = dt.date.fromisoformat(data["weekend"]["start"]) + DAY
     for x in data["weekend"]["sunday_story"]:
         if dt.date.fromisoformat(x).weekday() != 5:
