@@ -3925,7 +3925,6 @@ SOURCES.update({
     'm38_18470525': ("Jeremiah Pease's diary (Harvard Forest notes)", 'https://harvardforest1.fas.harvard.edu/files/MV/8-Journal_JeremiahPease-Notes.pdf'),
     'm38_18240531': ("Jeremiah Pease's diary (Harvard Forest notes)", 'https://harvardforest1.fas.harvard.edu/files/MV/8-Journal_JeremiahPease-Notes.pdf'),
     'm38_18590611': ('Vineyard Gazette, June 17, 1859 (Harvard Forest transcription)', 'https://harvardforest1.fas.harvard.edu/files/MV/Vineyard%20Gazette%201846%20-updated.pdf'),
-    'm38_18730623': ('Vineyard Gazette, June 27, 1873 (Harvard Forest transcription)', 'https://harvardforest1.fas.harvard.edu/files/MV/Vineyard%20Gazette%201846%20-updated.pdf'),
     'm38_18700704': ('Vineyard Gazette, July 8, 1870 (Harvard Forest transcription)', 'https://harvardforest1.fas.harvard.edu/files/MV/Vineyard%20Gazette%201846%20-updated.pdf'),
     'm38_18550709': ('Vineyard Gazette, July 13, 1855 (Harvard Forest transcription)', 'https://harvardforest1.fas.harvard.edu/files/MV/Vineyard%20Gazette%201846%20-updated.pdf'),
     'm38_18730802': ('Vineyard Gazette, Aug. 8, 1873 (Harvard Forest transcription)', 'https://harvardforest1.fas.harvard.edu/files/MV/Vineyard%20Gazette%201846%20-updated.pdf'),
@@ -3959,7 +3958,6 @@ DATED += [
     (5, 25, 1847, "After a long spell of east wind, 'probably 200 sail' of ships passed down Vineyard Sound in a day and a night, Jeremiah Pease of Edgartown wrote.", 'Island-wide', 'sailboat', 'm38_18470525'),
     (5, 31, 1824, "Jeremiah Pease of Edgartown wrote in his diary: 'A lion and other animals are exhibited here as a show.'", 'Edgartown', 'book', 'm38_18240531'),
     (6, 11, 1859, 'Prudence Mayhew, in her 81st year, drove her buggy five miles from Pohogonot to sell her own butter in Edgartown. She was there by 8:30 a.m.', 'Edgartown', 'barn', 'm38_18590611'),
-    (6, 23, 1873, 'Early in the morning, Albert Green of Providence caught a 58-pound bass in Squibnocket Pond. It was 53 inches long.', 'Chilmark', 'fish', 'm38_18730623'),
     (7, 4, 1870, "Nancy Luce had many callers on the Fourth, and 'everything went on smoothly.' The year before, visitors had been 'meddlesome and noisy.'", 'West Tisbury', 'chicken', 'm38_18700704'),
     (7, 9, 1855, "Eleven Edgartown boats, two men in each, caught 72 swordfish in one day. 'Gentlemen Editors, take off your hats!' the Gazette crowed.", 'Edgartown', 'fish', 'm38_18550709'),
     (8, 2, 1873, 'Mattakeset Lodge opened at Katama with a band, a grand ball and carriages arriving from Oak Bluffs all day. The railroad reached it a year later.', 'Edgartown', 'captainhouse', 'm38_18730802'),
@@ -4010,7 +4008,6 @@ DATED += [
     (2, 3, 1836, "Edgartown's Davis school building burned after midnight. Jeremiah Pease's diary called it the first fire ever to burn down a building in the village.", 'Edgartown', 'flame', 'm38_mm_house'),
     (3, 1, 1900, 'Long-distance telephone service reached the Vineyard over the first submarine phone cable. The night operator, a teenager, took to chatting with operators in far-off places.', 'Tisbury', 'pole', 'm38_mm_phone'),
     (4, 16, 1966, 'Edgartown could have switched to dial phones a few minutes early. It held out past midnight until word came that Vineyard Haven had gone first.', 'Edgartown', 'pole', 'm38_mm_phone'),
-    (6, 19, 1873, "J. A. Greene landed a 58-pound striped bass at Chilmark's Squibnocket Club, the biggest in the club's log for its first dozen years.", 'Chilmark', 'fish', 'm38_mm_squib'),
     (6, 25, 1842, "Capt. Aaron Luce of Tisbury sailed on the whaler Milwood. His steward, John Thompson, confessed he had escaped slavery and couldn't cook at sea. Luce taught him himself.", 'Tisbury', 'whale', 'm38_mm_milwood'),
     (7, 1, 1891, "Edgartown's Harbor View Hotel ran up its flag and welcomed its first guests, a Boston couple. Rooms were $2.50 or $3.50 a day with three meals.", 'Edgartown', 'cottage', 'm38_mm_harborview'),
     (7, 1, 1963, "James Taylor, 15 and barefoot, played the Monday hootenanny at Oak Bluffs' Moon-Cusser Coffee House. The Gazette saw 'quite a performing career ahead of him.'", 'Oak Bluffs', 'guitar', 'm38_mm_ency_m'),
@@ -4022,6 +4019,7 @@ DATED += [
 ]
 FACTS += [
     ("Chilmark's Squibnocket Club, founded in 1869 for bass fishing, used carrier pigeons to send members' orders to Wall Street and Washington.", 'Chilmark', 'bird', 'm38_mm_squib'),
+    ("In June 1873 an angler named Greene caught a 58-pound striped bass at Squibnocket. It was the biggest in the Squibnocket Club's log between 1869 and 1880.", 'Chilmark', 'fish', 'm38_mm_squib'),
     ("Islanders call spring peepers 'pinkletinks.' In 1908 the Gazette said the name 'runs far back into the early Vineyard past.'", 'Island-wide', 'millpond', 'm38_mm_ency_p'),
     ('Etiquette writer Emily Post summered on Fuller Street in Edgartown from 1927 until her death in 1960, and wrote her newspaper columns there.', 'Edgartown', 'flower', 'm38_mm_ency_p'),
     ("Daniel Pierce, Edgartown's blind town crier, raised his fee for errands from two cents to five in 1891. The Gazette took his side.", 'Edgartown', 'newspaper', 'm38_mm_ency_p2'),
