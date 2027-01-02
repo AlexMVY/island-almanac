@@ -197,6 +197,29 @@ ITEMS = {
         sources=("https://commons.wikimedia.org/wiki/File:Circuit_Ave.,_Oak_Bluffs,_Mass_(77458).jpg",
                  "https://www.flickr.com/photos/47800690@N03/4658348386/",
                  "https://mvmuseum.org/wp-content/uploads/2020/04/1980-A-Feb.pdf")),
+    "old-sculpin": dict(
+        place="Old Sculpin Gallery", town="Edgartown", then="1928\u201343", now="NOW",
+        old=("sculpin-old.png", 0, 0, 1000), new=("sculpin-new.png", 0, 0, 1000),
+        text=("Manuel Swartz Roberts ran his boat shop here for about fifty years. Friends called him \u201cOld Sculpin.\u201d",
+              "Now it\u2019s the Old Sculpin Gallery, dressed for Christmas. It has shown island art since the 1950s.",
+              "The corner post, the door and the slanted barn boards are still here. What else do you spot?"),
+        credit=("Photo: Samuel Chamberlain, Phillips Library, Peabody\nEssex Museum. Fact: Vineyard Preservation Trust",
+                "Photo: Island Almanac. Fact: Vineyard Preservation Trust",
+                "Photos: Samuel Chamberlain, Phillips Library, Peabody\nEssex Museum; Island Almanac"),
+        sources=("https://www.digitalcommonwealth.org/search/commonwealth:ng454966c",
+                 "https://vineyardtrust.org/property/old-sculpin", "https://oldsculpingallery.org/mission-history")),
+    "marine-hospital": dict(
+        place="Old Marine Hospital", town="Vineyard Haven", then="1895", now="2019",
+        old=("marine-old.png", 0, 0, 1000), new=("marine-new.png", 0, 0, 1000),
+        text=("The U.S. Marine Hospital, in the government\u2019s 1895 report. It opened that December to treat sick and injured sailors.",
+              "It closed in 1952 and later housed a summer camp. Since March 2019 it has been the Martha\u2019s Vineyard Museum.",
+              "Same fan window, same porches, same front steps. Have you been inside?"),
+        credit=("Photo: U.S. Marine-Hospital Service annual report.\nFact: Martha\u2019s Vineyard Museum",
+                "Photo: M V D H P, Wikimedia Commons, cropped and\nbrightened. CC BY-SA 4.0, creativecommons.org/licenses/by-sa/4.0",
+                "Photos: U.S. Marine-Hospital Service; M V D H P. This Story:\nCC BY-SA 4.0, creativecommons.org/licenses/by-sa/4.0"),
+        sources=("https://archive.org/details/b31853298/page/n84",
+                 "https://commons.wikimedia.org/wiki/File:Martha%27s_Vineyard_Museum_-_frontside.jpg",
+                 "https://mvmuseum.org/wp-content/uploads/2024/01/2023-B-May-Digital-FINAL-compressed.pdf")),
 }
 
 
