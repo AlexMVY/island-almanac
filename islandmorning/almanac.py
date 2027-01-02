@@ -216,7 +216,6 @@ QUESTIONS = {
     "lens": "Have you seen the Gay Head lens at the Museum?",
     "fin": "Were you, or someone in your family, on the island for Jaws?",
     "ferry": "What's your best (or worst) ferry story?",
-    "ship": "What's your best (or worst) ferry story?",
     "chappyferry": "How many times have you ridden the Chappy ferry?",
     "carousel": "Did you ever catch the brass ring?",
     "gingerbread": "Do you have a favorite cottage in the Campground?",
@@ -258,15 +257,10 @@ def _rng(e: dict, salt: int) -> random.Random:
 
 
 def question(e: dict) -> str:
-    """A conversation starter on roughly two days in five, matched to the drawing or town."""
-    if _rng(e, 1).random() > 0.4:
+    """A conversation starter on roughly two days in five, matched to the drawing."""
+    if _somber(e) or _rng(e, 1).random() > 0.4:
         return ""
-    if e["art"] in QUESTIONS:
-        return QUESTIONS[e["art"]]
-    if e["town"] in TOWN_TAGS and e["town"] != "Island-wide" and e["art"] not in ("flame", "storm", "snow", "ship", "shipwreck", "surfboat",
-                                                                                "cutter", "submarine", "soldier"):
-        return f"What's your favorite spot in {e['town']}?"
-    return ""
+    return QUESTIONS.get(e["art"], "")
 
 
 def _opening(e: dict) -> list[str]:
@@ -283,18 +277,13 @@ def _opening(e: dict) -> list[str]:
             [f"{y}. {text}"],
             [f"{date} on the Vineyard, {y}.", "", text],
             [f"{town}, {y}." if town and not text.startswith(town) else f"Martha's Vineyard, {y}.", "", text],
-            [f"From the island's past, {date}, {y}:", "", text],
-            [f"{y}, this very day.", "", text],
         ]
         return r.choice(styles)
     if e["kind"] == "weather":
         return r.choice([[f"{date}, by the thermometer.", "", text],
                          [f"Edgartown's weather book for {date}:", "", text],
                          [f"For the weather-minded: {text}"]])
-    lead = [f"A little {town} history." if town else "A little island history.",
-            "One for the next ferry ride.", "File this one away.", "Island trivia.",
-            f"From {town}." if town else "From the Vineyard.", "Here's one you might not know.", "", ""]
-    pick = r.choice(lead)
+    pick = r.choice([f"{town}." if town else "Martha's Vineyard.", "", ""])   # no filler leads: the fact opens the caption
     return ([pick, ""] if pick else []) + [text]
 
 
