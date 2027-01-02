@@ -35,7 +35,7 @@ RECAP_HOOKS = {
     "03-20": ("1906", "Ice ship ashore at Cape Poge"),
     "03-23": ("1956", "Steam ferry Nantucket launched"),
     "04-04": ("1898", "Tilton's Arctic trek ends"),
-    "04-07": ("1961", "Edgartown Playhouse burns"),
+    "04-07": ("1702", "Judge Sewall visits Gay Head"),
     "04-08": ("1945", "Hellcat lands with its wheels up"),
     "04-29": ("1929", "Schooner sunk off East Chop"),
     "05-20": ("1922", "Della Hardman born"),

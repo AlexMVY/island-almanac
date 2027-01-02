@@ -94,7 +94,7 @@ PICK = {
     '11-24': (2015, 'The new Lagoon Pond drawbridge'),
     '06-14': (2012, 'Island Grown Initiative'),
     '05-08': (1822, 'Congress made the road'),
-    '04-07': (1961, 'Fire destroyed the Edgartown Playhouse on Main'),
+    '04-07': (1702, 'Judge Samuel Sewall rode to Gay Head'),
     '01-17': (1889, 'Explorer C. Suydam Cutting'),
     '01-01': (1971, 'The Black Dog Tavern opened in Vineyard Haven, C'),
     '01-03': (1841, 'The whaleship Acushnet sailed under Capt. Valent'),
