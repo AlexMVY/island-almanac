@@ -480,6 +480,56 @@ def cmd_almanac_report(args) -> int:
     return 0
 
 
+def cmd_almanac_could_have(args) -> int:
+    """Island Almanac "What Could Have Been": a monthly Reel on an island plan that never happened, first
+    Wednesdays at 5 PM ET (almanac_data/could_have.json), only when the entry is approved.
+    --date YYYY-MM-DD with --dry-run renders that day's Reel for a look before it posts."""
+    from . import almanac, could_have
+    now = _now(args)
+    st = state.load()
+    if args.date:
+        day = dt.date.fromisoformat(args.date)
+        p = could_have.for_day(day)
+        if p and not args.dry_run:
+            log.error("--date only renders (add --dry-run); a Reel posts on its own day")
+            return 2
+    else:
+        day = now.date()
+        p = could_have.due(now, st["posted"].get("almanac_could_have"))
+    if not p:
+        log.info("no What Could Have Been due")
+        return 0
+    if not args.dry_run:
+        uid, tok = os.environ.get("ALMANAC_IG_USER_ID") or almanac.IG_USER_ID, os.environ.get("ALMANAC_IG_ACCESS_TOKEN", "")
+        if not (uid and tok):
+            log.info("ALMANAC_IG_USER_ID / ALMANAC_IG_ACCESS_TOKEN not set; almanac is off")
+            return 0
+        publish.use_account(uid, tok, os.environ.get("ALMANAC_IG_GRAPH_HOST") or "https://graph.facebook.com")
+    out = C.OUT_DIR / f"could-have-{day:%Y%m%d}"
+    mp4 = could_have.render(p, day, out, os.environ.get("ALMANAC_HANDLE") or almanac.HANDLE)
+    cap = could_have.caption(p)
+    (out / "caption.txt").write_text(cap)
+    if args.dry_run:
+        log.info("[dry-run] What Could Have Been %s: %s", p["key"], mp4)
+        print(out)
+        return 0
+    from . import trending
+    song = None
+    if (os.environ.get("ALMANAC_TRENDING_MUSIC") or "on").lower() != "off":
+        try:
+            song = trending.pick(publish.trending_audio(), day + dt.timedelta(days=5), st.get("almanac_audio", {}))
+        except Exception as ex:  # noqa: BLE001 - the composed music is the fallback
+            log.warning("trending music unavailable (%s); using the Reel's own music", ex)
+    publish.publish_reel(mp4, caption=cap, audio_id=song["audio_id"] if song else None,
+                         thumb_offset_ms=could_have.COVER_MS)
+    if song:
+        st["almanac_audio"] = trending.remember(st.get("almanac_audio", {}), song["audio_id"], day)
+    st["posted"]["almanac_could_have"] = day.isoformat()
+    state.save(st)
+    print(mp4)
+    return 0
+
+
 def cmd_almanac_thursday(args) -> int:
     """Island Almanac "Three for Thursday": three undated facts as a Reel, also shared as a Story,
     Thursdays at 5 PM ET (almanac_data/thursday.json), skipped on special days.
@@ -763,7 +813,7 @@ def cmd_avatar(args) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="islandmorning")
-    ap.add_argument("command", choices=["daily", "alerts", "weekend", "traffic", "almanac", "almanac-weekly", "almanac-weekly-story", "almanac-highlights", "almanac-special", "almanac-thursday", "almanac-trivia", "almanac-stories", "almanac-check", "almanac-report", "refresh-token", "check", "avatar"])
+    ap.add_argument("command", choices=["daily", "alerts", "weekend", "traffic", "almanac", "almanac-weekly", "almanac-weekly-story", "almanac-highlights", "almanac-special", "almanac-thursday", "almanac-could-have", "almanac-trivia", "almanac-stories", "almanac-check", "almanac-report", "refresh-token", "check", "avatar"])
     ap.add_argument("--dry-run", action="store_true", help="render only; don't upload or publish")
     ap.add_argument("--sample", action="store_true", help="use bundled fixtures (no network)")
     ap.add_argument("--force", action="store_true", help="post even if already posted today")
@@ -784,7 +834,7 @@ def main(argv=None) -> int:
         args.dry_run = True
     try:
         return {"daily": cmd_daily, "alerts": cmd_alerts, "weekend": cmd_weekend,
-                "traffic": cmd_traffic, "almanac": cmd_almanac, "almanac-weekly": cmd_almanac_weekly, "almanac-weekly-story": cmd_almanac_weekly, "almanac-highlights": cmd_almanac_highlights, "almanac-special": cmd_almanac_special, "almanac-thursday": cmd_almanac_thursday, "almanac-trivia": cmd_almanac_trivia, "almanac-stories": cmd_almanac_stories, "almanac-check": cmd_almanac_check, "almanac-report": cmd_almanac_report, "refresh-token": cmd_refresh_token, "check": cmd_check, "avatar": cmd_avatar}[args.command](args)
+                "traffic": cmd_traffic, "almanac": cmd_almanac, "almanac-weekly": cmd_almanac_weekly, "almanac-weekly-story": cmd_almanac_weekly, "almanac-highlights": cmd_almanac_highlights, "almanac-special": cmd_almanac_special, "almanac-thursday": cmd_almanac_thursday, "almanac-could-have": cmd_almanac_could_have, "almanac-trivia": cmd_almanac_trivia, "almanac-stories": cmd_almanac_stories, "almanac-check": cmd_almanac_check, "almanac-report": cmd_almanac_report, "refresh-token": cmd_refresh_token, "check": cmd_check, "avatar": cmd_avatar}[args.command](args)
     except (fetch.FetchError, publish.PublishError) as e:
         log.error("%s", e)
         return 2
