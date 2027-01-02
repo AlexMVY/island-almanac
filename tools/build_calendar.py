@@ -207,6 +207,10 @@ PICK = {
     '11-21': (1903, 'Arctic ice crushed'),
     '12-07': (1801, 'Word went out'),
     '11-05': (1837, 'The whaleship Aurora sailed'),
+    # m38 picks (Jan 2 2027)
+    '05-31': (1824, 'Jeremiah Pease of Edgartown wrote'),
+    '09-04': (1855, "The Martha's Vineyard Bank"),
+    '10-28': (1872, 'People who wanted to break away'),
 }
 
 for (m, d), items in dated.items():

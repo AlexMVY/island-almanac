@@ -563,7 +563,6 @@ SOURCES.update({
 })
 
 DATED += [
-    (7, 1, 1874, "The Mattakeset Lodge opened at Katama, a lonely resort hotel at the far end of the new island railroad.", "Edgartown", "train", "g_1874"),
 ]
 
 FACTS += [
@@ -3913,6 +3912,78 @@ DATED += [
     (12, 5, 1822, "It was Thanksgiving, and Jeremiah Pease of Edgartown was not impressed: 'It is lamentable that so little attention is paid to it.'", 'Edgartown', 'book', 'm37_18221205'),
     (12, 7, 1801, 'Word went out that President Jefferson had passed over the recommended man and named Matthew Mayhew first keeper of Cape Poge Light, at $200 a year.', 'Chappaquiddick', 'lighthouse', 'm37_18011207'),
     (12, 27, 1619, 'Capt. Thomas Dermer wrote home of landing at Capawek, the Vineyard, and talking with Epenow, who had been taken to England and found his way back.', 'Island-wide', 'gayhead', 'm37_16191227'),
+]
+
+# m38: old Gazettes and diaries transcribed by Harvard Forest, and The Trustees' Cape Poge history (Jan 2 2027)
+SOURCES.update({
+    'm38_18700103': ('Vineyard Gazette, Jan. 7, 1870 (Harvard Forest transcription)', 'https://harvardforest1.fas.harvard.edu/files/MV/Vineyard%20Gazette%201846%20-updated.pdf'),
+    'm38_18610118': ('Vineyard Gazette, Jan. 18, 1861 (Harvard Forest transcription)', 'https://harvardforest1.fas.harvard.edu/files/MV/Vineyard%20Gazette%201846%20-updated.pdf'),
+    'm38_18770203': ('Vineyard Gazette, Feb. 9, 1877 (Harvard Forest transcription)', 'https://harvardforest1.fas.harvard.edu/files/MV/Vineyard%20Gazette%201846%20-updated.pdf'),
+    'm38_18570210': ("Jeremiah Pease's diary (Harvard Forest notes)", 'https://harvardforest1.fas.harvard.edu/files/MV/8-Journal_JeremiahPease-Notes.pdf'),
+    'm38_18250316': ("Jeremiah Pease's diary (Harvard Forest notes)", 'https://harvardforest1.fas.harvard.edu/files/MV/8-Journal_JeremiahPease-Notes.pdf'),
+    'm38_18490331': ('Vineyard Gazette, March 31, 1849 (Harvard Forest transcription)', 'https://harvardforest1.fas.harvard.edu/files/MV/Vineyard%20Gazette%201846%20-updated.pdf'),
+    'm38_18550511': ('Vineyard Gazette, May 11, 1855 (Harvard Forest transcription)', 'https://harvardforest1.fas.harvard.edu/files/MV/Vineyard%20Gazette%201846%20-updated.pdf'),
+    'm38_18600521': ('Vineyard Gazette, May 25, 1860 (Harvard Forest transcription)', 'https://harvardforest1.fas.harvard.edu/files/MV/Vineyard%20Gazette%201846%20-updated.pdf'),
+    'm38_18470525': ("Jeremiah Pease's diary (Harvard Forest notes)", 'https://harvardforest1.fas.harvard.edu/files/MV/8-Journal_JeremiahPease-Notes.pdf'),
+    'm38_18240531': ("Jeremiah Pease's diary (Harvard Forest notes)", 'https://harvardforest1.fas.harvard.edu/files/MV/8-Journal_JeremiahPease-Notes.pdf'),
+    'm38_18590611': ('Vineyard Gazette, June 17, 1859 (Harvard Forest transcription)', 'https://harvardforest1.fas.harvard.edu/files/MV/Vineyard%20Gazette%201846%20-updated.pdf'),
+    'm38_18730623': ('Vineyard Gazette, June 27, 1873 (Harvard Forest transcription)', 'https://harvardforest1.fas.harvard.edu/files/MV/Vineyard%20Gazette%201846%20-updated.pdf'),
+    'm38_18700704': ('Vineyard Gazette, July 8, 1870 (Harvard Forest transcription)', 'https://harvardforest1.fas.harvard.edu/files/MV/Vineyard%20Gazette%201846%20-updated.pdf'),
+    'm38_18550709': ('Vineyard Gazette, July 13, 1855 (Harvard Forest transcription)', 'https://harvardforest1.fas.harvard.edu/files/MV/Vineyard%20Gazette%201846%20-updated.pdf'),
+    'm38_18730802': ('Vineyard Gazette, Aug. 8, 1873 (Harvard Forest transcription)', 'https://harvardforest1.fas.harvard.edu/files/MV/Vineyard%20Gazette%201846%20-updated.pdf'),
+    'm38_18530810': ('Vineyard Gazette, Aug. 13, 1853 (Harvard Forest transcription)', 'https://harvardforest1.fas.harvard.edu/files/MV/Vineyard%20Gazette%201846%20-updated.pdf'),
+    'm38_18660817': ('Vineyard Gazette, Aug. 3, 1866 (Harvard Forest transcription)', 'https://harvardforest1.fas.harvard.edu/files/MV/Vineyard%20Gazette%201846%20-updated.pdf'),
+    'm38_18730823': ('Vineyard Gazette, Aug. 29, 1873 (Harvard Forest transcription)', 'https://harvardforest1.fas.harvard.edu/files/MV/Vineyard%20Gazette%201846%20-updated.pdf'),
+    'm38_18550904': ('Vineyard Gazette, Sept. 7, 1855 (Harvard Forest transcription)', 'https://harvardforest1.fas.harvard.edu/files/MV/Vineyard%20Gazette%201846%20-updated.pdf'),
+    'm38_18690904': ('Vineyard Gazette, Sept. 10, 1869 (Harvard Forest transcription)', 'https://harvardforest1.fas.harvard.edu/files/MV/Vineyard%20Gazette%201846%20-updated.pdf'),
+    'm38_18661005': ('Vineyard Gazette, Oct. 5, 1866 (Harvard Forest transcription)', 'https://harvardforest1.fas.harvard.edu/files/MV/Vineyard%20Gazette%201846%20-updated.pdf'),
+    'm38_18531025': ('Vineyard Gazette, Oct. 28, 1853 (Harvard Forest transcription)', 'https://harvardforest1.fas.harvard.edu/files/MV/Vineyard%20Gazette%201846%20-updated.pdf'),
+    'm38_18721028': ('Vineyard Gazette, Nov. 1, 1872 (Harvard Forest transcription)', 'https://harvardforest1.fas.harvard.edu/files/MV/Vineyard%20Gazette%201846%20-updated.pdf'),
+    'm38_18721104': ('Vineyard Gazette, Nov. 8, 1872 (Harvard Forest transcription)', 'https://harvardforest1.fas.harvard.edu/files/MV/Vineyard%20Gazette%201846%20-updated.pdf'),
+    'm38_18501210': ('Vineyard Gazette, Dec. 6 and 13, 1850 (Harvard Forest transcription)', 'https://harvardforest1.fas.harvard.edu/files/MV/Vineyard%20Gazette%201846%20-updated.pdf'),
+    'm38_18551214': ('Vineyard Gazette, Dec. 14, 1855 (Harvard Forest transcription)', 'https://harvardforest1.fas.harvard.edu/files/MV/Vineyard%20Gazette%201846%20-updated.pdf'),
+    'm38_swim': ('The Trustees: Land-Use History of Cape Poge and Wasque (2001)', 'https://thetrustees.org/wp-content/uploads/2020/07/Land-Use-Cape-Poge.pdf'),
+    'm38_shear': ('The Trustees: Land-Use History of Cape Poge and Wasque (2001)', 'https://thetrustees.org/wp-content/uploads/2020/07/Land-Use-Cape-Poge.pdf'),
+    'm38_wasque': ('The Trustees: Land-Use History of Cape Poge and Wasque (2001)', 'https://thetrustees.org/wp-content/uploads/2020/07/Land-Use-Cape-Poge.pdf'),
+    'm38_tree': ('The Trustees: Land-Use History of Cape Poge and Wasque (2001)', 'https://thetrustees.org/wp-content/uploads/2020/07/Land-Use-Cape-Poge.pdf'),
+    'm38_cutters': ('Alexander Starbuck, History of the American Whale Fishery', 'https://whalesite.org/anthology/starbuck.htm'),
+    'm38_onions': ('Vineyard Gazette, Oct. 19, 1855 (Harvard Forest transcription)', 'https://harvardforest1.fas.harvard.edu/files/MV/Vineyard%20Gazette%201846%20-updated.pdf'),
+})
+DATED += [
+    (1, 3, 1870, "William Huxford brought a load of produce from Chappaquiddick to Edgartown by land. Even 'the veritable oldest inhabitant' couldn't remember anyone doing that before.", 'Chappaquiddick', 'barn', 'm38_18700103'),
+    (1, 18, 1861, "The Gazette printed Nancy Luce's advice on keeping hens: warm milk in winter, a warm clean house, and 'Be good to your hens, and not cruel.'", 'West Tisbury', 'chicken', 'm38_18610118'),
+    (2, 3, 1877, 'Edgartown sold its stock in the island railroad at auction for $315. It had cost the town $15,000.', 'Edgartown', 'train', 'm38_18770203'),
+    (2, 10, 1857, 'Edgartown harbor had been frozen shut since January 6. A hundred men were at work cutting a channel through the ice.', 'Edgartown', 'iceharbor', 'm38_18570210'),
+    (3, 16, 1825, "Jeremiah Pease of Edgartown was fishing off the south side when Benjamin Worth killed a whale close enough for him 'to see all the manoevers.'", 'Edgartown', 'whale', 'm38_18250316'),
+    (3, 31, 1849, 'The Gazette reported that 50 Edgartown men had bought a whaleship, the Walter Scott, for $9,500 to take them to the California gold fields.', 'Edgartown', 'ship', 'm38_18490331'),
+    (5, 11, 1855, 'The Gazette reported that two or three people escaping slavery had been in town the week before. A resident of color from Chappaquiddick took them on to New Bedford.', 'Edgartown', 'lantern', 'm38_18550511'),
+    (5, 21, 1860, 'Seventy mackerel schooners lay at anchor in Menemsha Bight. At about 7 a.m. they raised their sails and headed out to sea, one after another.', 'Chilmark', 'menemsha', 'm38_18600521'),
+    (5, 25, 1847, "After a long spell of east wind, 'probably 200 sail' of ships passed down Vineyard Sound in a day and a night, Jeremiah Pease of Edgartown wrote.", 'Island-wide', 'sailboat', 'm38_18470525'),
+    (5, 31, 1824, "Jeremiah Pease of Edgartown wrote in his diary: 'A lion and other animals are exhibited here as a show.'", 'Edgartown', 'book', 'm38_18240531'),
+    (6, 11, 1859, 'Prudence Mayhew, in her 81st year, drove her buggy five miles from Pohogonot to sell her own butter in Edgartown. She was there by 8:30 a.m.', 'Edgartown', 'barn', 'm38_18590611'),
+    (6, 23, 1873, 'Early in the morning, Albert Green of Providence caught a 58-pound bass in Squibnocket Pond. It was 53 inches long.', 'Chilmark', 'fish', 'm38_18730623'),
+    (7, 4, 1870, "Nancy Luce had many callers on the Fourth, and 'everything went on smoothly.' The year before, visitors had been 'meddlesome and noisy.'", 'West Tisbury', 'chicken', 'm38_18700704'),
+    (7, 9, 1855, "Eleven Edgartown boats, two men in each, caught 72 swordfish in one day. 'Gentlemen Editors, take off your hats!' the Gazette crowed.", 'Edgartown', 'fish', 'm38_18550709'),
+    (8, 2, 1873, 'Mattakeset Lodge opened at Katama with a band, a grand ball and carriages arriving from Oak Bluffs all day. The railroad reached it a year later.', 'Edgartown', 'captainhouse', 'm38_18730802'),
+    (8, 10, 1853, "One boat caught thirty sharks off Cape Poge, some of them very large. The Gazette called them 'ugly customers.'", 'Chappaquiddick', 'fin', 'm38_18530810'),
+    (8, 17, 1866, "The Yale Glee Club, on a yachting trip, was booked to sing at Edgartown's town hall in its yachting uniform. Admission was 25 cents.", 'Edgartown', 'townhall', 'm38_18660817'),
+    (8, 23, 1873, 'Oak Bluffs hung Ocean Avenue with thousands of Chinese lanterns and set off rockets and Roman candles over Ocean Park.', 'Oak Bluffs', 'lantern', 'm38_18730823'),
+    (9, 4, 1855, "The Martha's Vineyard Bank in Edgartown issued its first bills. Daniel Fellows wanted the very first $1 note so much that he paid $2 for it.", 'Edgartown', 'scroll', 'm38_18550904'),
+    (9, 4, 1869, 'The summer post office at the Campground closed for the season. It had handled more than 16,000 letters in about three months.', 'Oak Bluffs', 'campground', 'm38_18690904'),
+    (10, 5, 1866, "The Gazette reported that a Boston house had bought the island's whole cranberry crop: 600 barrels at $12 each, most of it grown in Tisbury.", 'Tisbury', 'cranberry', 'm38_18661005'),
+    (10, 25, 1853, 'A new three-masted schooner loaded with pitch pine went ashore near Gay Head. Wampanoag men took out the lifeboat and rescued her crew.', 'Aquinnah', 'surfboat', 'm38_18531025'),
+    (10, 28, 1872, 'People who wanted to break away from Edgartown picked a name for their new town: Bonaire. When the split came in 1880, it was called Cottage City.', 'Oak Bluffs', 'gingerbread', 'm38_18721028'),
+    (11, 4, 1872, 'There were 192 sailing vessels anchored in Vineyard Haven harbor at once.', 'Tisbury', 'vhharbor', 'm38_18721104'),
+    (12, 10, 1850, 'Gay Head dedicated its new meeting house, painted white with a tower, on a rise overlooking the whole peninsula.', 'Aquinnah', 'church', 'm38_18501210'),
+    (12, 14, 1855, 'The Gazette reported that island women were buying telegraph stock and getting their male friends to buy too. The wire from Edgartown to Holmes Hole was already up.', 'Island-wide', 'pole', 'm38_18551214'),
+]
+FACTS += [
+    ("Farmers once walked their livestock from Edgartown to Chappaquiddick each fall through shallow water called 'the swimming place,' and brought them home by the end of April.", 'Chappaquiddick', 'sheep', 'm38_swim'),
+    ('Hundreds of sheep were washed and sheared at Shear Pen Pond on Cape Poge. The last shearing on record there was in 1854.', 'Chappaquiddick', 'sheep', 'm38_shear'),
+    ('Buildings at Wasque were once moved over the ice to Edgartown to open up pasture. The old foundation holes were filled in to keep the livestock safe.', 'Chappaquiddick', 'saltbox', 'm38_wasque'),
+    ("In 1663 Edgartown set a fine of five shillings for every tree cut without the town's permission.", 'Edgartown', 'tree', 'm38_tree'),
+    ("In November 1652 Edgartown named Thomas Daggett and William Weeks 'whale cutters for this year.' It is the earliest mention of whales in the island's records.", 'Edgartown', 'whale', 'm38_cutters'),
+    ('In October 1855 Cape Poge keeper Daniel Smith harvested 32 bushels of onions from a small garden plot he had planted.', 'Chappaquiddick', 'lighthouse', 'm38_onions'),
 ]
 
 # SOMBER works by date and year. A gentle story that shares its date and year with a somber one is named here:
