@@ -94,6 +94,16 @@ ITEMS = {
                 "Photos: archive.org; Library of Congress. Fact: MV Times"),
         sources=("https://archive.org/details/cottagecityillus00woon/page/n22", LOC + "2019689780/",
                  "https://www.mvtimes.com/2015/08/19/the-tabernacle-turns-180/", "https://www.hmdb.org/m.asp?m=177680")),
+    "edgartown-light": dict(
+        place="Edgartown Harbor Light", town="Edgartown", then="ABOUT 1940", now="NOW",
+        old=("ed-old.png", 0, 0, 1000), new=("ed-new.png", 0, 0, 1000),
+        text=("The light about 1940, on a stone base in the harbor, with a wooden walkway across the water.",
+              "The same spot now: sand, beach grass and wildflowers where the walkway used to run.",
+              "The iron tower stood in Ipswich before it was lit here in June 1939. Have you climbed it?"),
+        credit=("Photo: Samuel Chamberlain, Phillips Library,\nPeabody Essex Museum", "Photo: Philip Ho via Unsplash",
+                "Photos: Samuel Chamberlain, Phillips Library; Philip Ho via\nUnsplash. Fact: MV Museum"),
+        sources=("https://www.digitalcommonwealth.org/search/commonwealth:cz30sk46q", "https://unsplash.com/photos/3dCAU-UzhSo",
+                 "https://lighthousenewengland.com/lighthouse/edgartown-harbor-light/")),
     "union-chapel": dict(
         place="Union Chapel", town="Oak Bluffs", then="LATE 1800s", now="2010",
         old=("union-old.png", 0, 0, 1000), new=("union-new.png", 0, 0, 1000),
