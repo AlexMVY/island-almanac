@@ -623,7 +623,7 @@ def _hex(rgb) -> str:
     return "#%02X%02X%02X" % tuple(rgb)
 
 
-ART_SIZE, ART_CY = 540, 630   # the drawing on an almanac card (the Reels animate it in the same spot)
+ART_SIZE, ART_CY = 430, 568   # the drawing on an almanac card (the Reels animate it in the same spot)
 
 
 def render_almanac(e: dict, path: Path, brand: str = "Island Almanac", handle: str = "@island_almanac",
@@ -662,7 +662,7 @@ def render_almanac(e: dict, path: Path, brand: str = "Island Almanac", handle: s
         cv.rrect((cv.w - M - pw, y - 6, cv.w - M, y + 40), 23, fill=fg)
         cv.text((cv.w - M - 22, y + 25), corner.upper(), pf, bg, anchor="rs", tracking=2)
     else:
-        cv.text((cv.w - M, y + 30), e["day"].strftime("%B %-d").upper(), font("sans-md", 28), muted,
+        cv.text((cv.w - M, y + 30), e["day"].strftime("%B %-d").upper(), font("sans-sb", 38), fg,
                 anchor="rs", tracking=2.5)
     cv.line((M, 150), (cv.w - M, 150), rule, 2)
 
@@ -685,13 +685,13 @@ def render_almanac(e: dict, path: Path, brand: str = "Island Almanac", handle: s
     # the story, then its source as a readable line beneath it
     from .almanac import _source_name
     src = "\u2014 " + _source_name(e["source"]) if e.get("source") else ""
-    for tsize, ssize, top in ((40, 27, 950), (36, 25, 935), (34, 23, 925)):
+    for tsize, ssize, top in ((54, 30, 838), (51, 30, 834), (48, 29, 830), (45, 28, 826), (42, 27, 824), (38, 26, 822)):
         tf, sf = font("serif", tsize), font("serif-it", ssize)
-        lines = wrap(cv, e["text"], tf, cv.w - 2 * M, 5)
+        lines = wrap(cv, e["text"], tf, cv.w - 2 * M, 99)
         slines = wrap(cv, src, sf, cv.w - 2 * M, 2) if src else []
         lh, slh = tsize * 1.34, ssize * 1.3
         bottom = top + lh * (len(lines) - 1) + (18 + slh * len(slines) if slines else 0)
-        if bottom <= 1190:
+        if bottom <= 1188:
             break
     y = top
     for ln in lines:
