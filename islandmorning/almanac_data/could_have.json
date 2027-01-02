@@ -1,0 +1,32 @@
+{
+  "_note": "What Could Have Been: one Reel a month on an island plan that never happened, first Wednesday, about 5 PM ET. An entry posts only on its date and only when approved is true. plan and now are pictures in islandmorning/could_have/ drawn in the same frame, 1080 wide.",
+  "post_at": "17:00",
+  "plans": [
+    {
+      "key": "wasque",
+      "date": "2027-02-03",
+      "approved": false,
+      "title": "Chappaquiddick by the Sea",
+      "plan": "wasque-plan.png",
+      "now": "wasque-2026.jpg",
+      "cards": [
+        {"label": "The plan, 1913", "text": "A Boston trust company offered 775 house lots at Wasque, with parks and seaside drives. The slogan: “Every breeze a sea breeze.”", "source": "Vineyard Gazette, 2013. Plan courtesy of Woody Filley"},
+        {"label": "What happened", "text": "Only a handful of lots sold, and three cottages went up. Around 1914 sales stopped. For the next 15 years, nobody bought a single lot.", "source": "Vineyard Gazette, 2013; The Trustees, 2023"},
+        {"label": "What’s there now", "text": "Most of it is Wasque Reservation, open to everyone. Some of the streets on the plan would be under the ocean today.", "source": "The Trustees. Image: Copernicus Sentinel-2, August 2026"}
+      ],
+      "caption": [
+        "What could have been: Chappaquiddick by the Sea.",
+        "In 1913 a Boston trust company laid out 775 house lots at Wasque, on the southeast corner of Chappaquiddick. The brochure promised “Every breeze a sea breeze.” A handful sold and three cottages were built. Then, for 15 years, no one bought a lot.",
+        "In the late 1960s Islanders raised the money to buy the land, and it became Wasque Reservation, cared for by The Trustees.",
+        "The last card lays the 1913 plan over a 2026 satellite picture. The fit is approximate.",
+        "Sources: Vineyard Gazette, 2013 and 2022; The Trustees, 2023; Martha’s Vineyard Museum map collection. Plan courtesy of Woody Filley, via the Vineyard Gazette. Contains modified Copernicus Sentinel data 2026."
+      ],
+      "urls": [
+        "https://vineyardgazette.com/towns/edgartown/2013/12/04/century-old-chappy-development-plan-swims-fishes/",
+        "https://vineyardgazette.com/news/2022/08/04/after-outcry-trustees-revisit-beach-access-chappy",
+        "https://thetrustees.org/wp-content/uploads/2023/08/Cape-Poge-Leland-Wasque-Beach-Management-Plan.pdf",
+        "http://archive.mvmuseum.org/collections/Maps_Collection_Index.pdf"
+      ]
+    }
+  ]
+}
