@@ -60,6 +60,36 @@ ITEMS = {
         credit=("Photo: Detroit Publishing Co., Library of Congress",
                 "Photo: Carol M. Highsmith, Library of Congress. Fact: Vineyard Gazette", "Photos: Library of Congress"),
         sources=(LOC + "2016794411/", LOC + "2019689751/", "https://vineyardgazette.com/?p=121237")),
+    "gay-head-light": dict(
+        place="Gay Head Light", town="Aquinnah", then="EARLY 1900s", now="NOW",
+        old=("light-old.jpg", 420, 90, 575), new=("light-new.jpg", 455, 75, 410),
+        text=("In the early 1900s, Gay Head Light stood above bare clay, with a cluster of buildings around it.",
+              "The cliff edge crept closer. In 2015, the whole brick tower was moved about 129 feet back.",
+              "Same tower, built in 1856, on a new spot. Have you climbed it?"),
+        credit=("Photo: Detroit Publishing Co., Library of Congress", "Photo: Phil Evenden via Pexels. Fact: MV Museum",
+                "Photos: Library of Congress; Phil Evenden via Pexels"),
+        sources=(LOC + "2016802621/", "https://www.pexels.com/photo/11482413/", "https://gayheadlight.org/")),
+    "ocean-park": dict(
+        place="Ocean Park", town="Oak Bluffs", then="ABOUT 1930\u201345", now="2018",
+        old=("ocean-old.jpg", 306, 46, 514), new=("ocean-new.jpg", 40, 130, 500),
+        text=("A postcard from the 1930s or \u201940s: flower beds, iron posts and a path to the bandstand.",
+              "The park wasn\u2019t in the first plan for Oak Bluffs. Its seven acres were added in the 1867 revision.",
+              "A bandstand and a curving path are still here. What would you bring back from the postcard?"),
+        credit=("Postcard: Tichnor Bros., Boston Public Library",
+                "Photo: Gregg Squeglia on Flickr, cropped. License: CC BY 2.0,\ncreativecommons.org/licenses/by/2.0. Fact: MV Museum",
+                "Images: Boston Public Library; Gregg Squeglia on Flickr,\ncropped, CC BY 2.0, creativecommons.org/licenses/by/2.0"),
+        sources=("https://commons.wikimedia.org/wiki/File:Entrance_to_Ocean_Park,_Oak_Bluffs,_Mass_(62939).jpg",
+                 "https://www.flickr.com/photos/140920246@N08/41161049590",
+                 "https://mvmuseum.org/wp-content/uploads/2020/03/2009-B-May.pdf")),
+    "campground-cottages": dict(
+        place="Campground Cottages", town="Oak Bluffs", then="THEN", now="2019",
+        old=("trinity-old.jpg", 170, 0, 820), new=("trinity-new.jpg", 245, 8, 575),
+        text=("People gather on the front steps in Trinity Park, in an old photo that carries no date.",
+              "A different row in 2019, with similar little balconies. The campground had about 500 cottages in 1880.",
+              "More than 300 are left. Which color would you paint yours?"),
+        credit=("Photo: Library of Congress", "Photo: Carol M. Highsmith, Library of Congress.\nFact: National Park Service",
+                "Photos: Library of Congress. Fact: National Park Service"),
+        sources=(LOC + "2018649919/", LOC + "2019689772/", "https://npgallery.nps.gov/NRHP/GetAsset/NHLS/05000458_text")),
 }
 
 
